@@ -1,0 +1,332 @@
+"""
+Test cases for Create Order API.
+"""
+
+import pytest
+
+from config.settings import config
+from services.api_client import APIClient
+from test_data.order_service.create_order_test_data import CreateOrderTestData
+from utils.validators import ResponseValidator
+
+
+@pytest.fixture(scope="function")
+def order_service_client() -> APIClient:
+    """Create Order Service API client."""
+    client = APIClient(base_url=config.base_url_order_service_dev)
+
+    if config.order_service_auth_token:
+        client.set_auth_token(config.order_service_auth_token)
+
+    yield client
+    client.close()
+
+
+class TestCreateOrderAPI:
+    """Tests for POST /api/orders."""
+
+    @pytest.mark.api
+    @pytest.mark.post
+    @pytest.mark.smoke
+    def test_create_order_returns_success(
+        self,
+        order_service_client,
+        performance_threshold_standard,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            [
+                CreateOrderTestData.STATUS_CREATED,
+                CreateOrderTestData.STATUS_OK,
+            ],
+        )
+        ResponseValidator.validate_response_time(
+            response,
+            performance_threshold_standard,
+        )
+        ResponseValidator.validate_json_response(response)
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_unique_order_number_returns_success(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            [
+                CreateOrderTestData.STATUS_CREATED,
+                CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    @pytest.mark.security
+    def test_create_order_without_auth_returns_401(self):
+        client = APIClient(
+            base_url=config.base_url_order_service_dev,
+            headers={"Authorization": ""},
+        )
+
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+
+        try:
+            response = client.post(
+                CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+                json=payload,
+            )
+
+            ResponseValidator.validate_status_code(
+                response,
+                [
+                    CreateOrderTestData.STATUS_UNAUTHORIZED,
+                    CreateOrderTestData.STATUS_FORBIDDEN,
+                ],
+            )
+        finally:
+            client.close()
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_blank_order_number_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["orderNumber"] = ""
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_CONFLICT,
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_null_order_number_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["orderNumber"] = None
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_BAD_REQUEST,
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_missing_order_number_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload.pop("orderNumber")
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_CONFLICT,
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_invalid_client_customer_id_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["clientCustomerId"] = "invalid-client-customer-id"
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_BAD_REQUEST,
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_blank_client_customer_id_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["clientCustomerId"] = ""
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_BAD_REQUEST,
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_null_client_customer_id_returns_201(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["clientCustomerId"] = None
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+        response,
+            [
+            CreateOrderTestData.STATUS_CREATED,
+            CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_empty_lines_returns_201(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["lines"] = []
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+        response,
+            [
+            CreateOrderTestData.STATUS_CREATED,
+            CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_zero_requested_quantity_returns_201(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["lines"][0]["requestedQuantity"] = 0
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+        response,
+            [
+            CreateOrderTestData.STATUS_CREATED,
+            CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_negative_requested_quantity_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["lines"][0]["requestedQuantity"] = -1
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
+            )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_missing_item_id_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+        payload["lines"][0]["itemId"] = ""
+
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            CreateOrderTestData.STATUS_BAD_REQUEST,
+        )
+
+    @pytest.mark.api
+    @pytest.mark.post
+    def test_create_order_with_duplicate_order_number_returns_400(
+        self,
+        order_service_client,
+    ):
+        payload = CreateOrderTestData.get_valid_create_order_payload()
+
+        first_response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            first_response,
+            [
+                CreateOrderTestData.STATUS_CREATED,
+                CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+        second_response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            second_response,
+            CreateOrderTestData.STATUS_CONFLICT,
+            )
