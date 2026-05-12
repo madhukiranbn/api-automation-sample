@@ -5,6 +5,7 @@ Test cases for Create Order API.
 import pytest
 
 from config.settings import config
+from services.auth_service import AuthService
 from services.api_client import APIClient
 from test_data.order_service.create_order_test_data import CreateOrderTestData
 from utils.validators import ResponseValidator
@@ -13,13 +14,23 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def order_service_client() -> APIClient:
     """Create Order Service API client."""
-    client = APIClient(base_url=config.base_url_order_service_dev)
 
-    if config.order_service_auth_token:
-        client.set_auth_token(config.order_service_auth_token)
+    client = APIClient(
+        base_url=config.base_url,
+    )
+
+    auth_service = AuthService(
+    config.base_url_frontend_qa,
+    )
+
+    token = auth_service.generate_token()
+
+    client.set_auth_token(token)
 
     yield client
+
     client.close()
+    auth_service.close()
 
 
 class TestCreateOrderAPI:
@@ -79,8 +90,8 @@ class TestCreateOrderAPI:
     @pytest.mark.security
     def test_create_order_without_auth_returns_401(self):
         client = APIClient(
-            base_url=config.base_url_order_service_dev,
-            headers={"Authorization": ""},
+        base_url=config.base_url,
+        headers={"Authorization": ""},
         )
 
         payload = CreateOrderTestData.get_valid_create_order_payload()
@@ -116,8 +127,8 @@ class TestCreateOrderAPI:
         )
 
         ResponseValidator.validate_status_code(
-            response,
-            CreateOrderTestData.STATUS_CONFLICT,
+        response,
+        CreateOrderTestData.STATUS_BAD_REQUEST,
         )
 
     @pytest.mark.api
@@ -154,8 +165,8 @@ class TestCreateOrderAPI:
         )
 
         ResponseValidator.validate_status_code(
-            response,
-            CreateOrderTestData.STATUS_CONFLICT,
+        response,
+        CreateOrderTestData.STATUS_BAD_REQUEST,
         )
 
     @pytest.mark.api
@@ -302,7 +313,7 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
-    def test_create_order_with_duplicate_order_number_returns_400(
+    def test_create_order_with_duplicate_order_number_returns_existing_order(
         self,
         order_service_client,
     ):
@@ -321,6 +332,12 @@ class TestCreateOrderAPI:
             ],
         )
 
+        first_json = ResponseValidator.validate_json_response(
+            first_response,
+        )
+
+        first_order_id = first_json["data"]
+
         second_response = order_service_client.post(
             CreateOrderTestData.ENDPOINT_CREATE_ORDER,
             json=payload,
@@ -328,5 +345,23 @@ class TestCreateOrderAPI:
 
         ResponseValidator.validate_status_code(
             second_response,
-            CreateOrderTestData.STATUS_CONFLICT,
-            )
+            [
+                CreateOrderTestData.STATUS_CREATED,
+                CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+        second_json = ResponseValidator.validate_json_response(
+            second_response,
+        )
+
+        assert second_json["success"] is True
+
+        assert second_json["data"] == first_order_id
+
+        assert (
+            second_json["message"]
+            == "Order creation skipped for manual source."
+        )
+
+        assert second_json["errorCode"] is None

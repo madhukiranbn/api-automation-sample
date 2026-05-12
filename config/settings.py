@@ -15,12 +15,29 @@ class Config:
     def __init__(self):
         self.environment = os.getenv("ENVIRONMENT", "qa").lower()
 
+        # Frontend Authentication URLs
+        self.base_url_frontend_qa = os.getenv(
+            "BASE_URL_FRONTEND_QA",
+            "http://pickpro-frontend-qa.azurewebsites.net",
+        )
+
+        self.base_url_frontend_dev = os.getenv(
+            "BASE_URL_FRONTEND_DEV",
+            "https://pickpro-frontend-dev.azurewebsites.net",
+        )
+
+        # Workstation Cookie Details
+        self.workstation_id = os.getenv("WORKSTATION_ID")
+        self.ws_name = os.getenv("WS_NAME")
+
         # Base URLs
         self.base_url = self._get_base_url()
+
         self.base_url_settings_qa = os.getenv(
             "BASE_URL_SETTINGS_QA",
             "https://pickpro-settings-service-qa.azurewebsites.net",
         )
+
         self.base_url_order_service_dev = os.getenv(
             "BASE_URL_ORDER_SERVICE_DEV",
             "https://pickpro-order-service-dev.azurewebsites.net",
@@ -29,15 +46,24 @@ class Config:
         # Authentication
         self.api_key = os.getenv("API_KEY")
         self.auth_token = os.getenv("AUTH_TOKEN")
-        self.settings_auth_token = os.getenv("SETTINGS_AUTH_TOKEN", self.auth_token)
+
+        self.settings_auth_token = os.getenv(
+            "SETTINGS_AUTH_TOKEN",
+            self.auth_token,
+        )
+
         self.order_service_auth_token = os.getenv(
             "ORDER_SERVICE_AUTH_TOKEN",
             self.auth_token,
         )
 
         # Credentials
-        self.username = os.getenv("USERNAME")
-        self.password = os.getenv("PASSWORD")
+        from dotenv import dotenv_values
+
+        env_values = dotenv_values(".env")
+
+        self.username = env_values.get("USERNAME")
+        self.password = env_values.get("PASSWORD")
 
         # Timeout settings
         self.request_timeout = int(os.getenv("REQUEST_TIMEOUT", "30"))

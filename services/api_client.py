@@ -41,7 +41,6 @@ class APIClient:
         )
 
         adapter = HTTPAdapter(max_retries=retry_strategy)
-
         self.session.mount("http://", adapter)
         self.session.mount("https://", adapter)
 
@@ -60,7 +59,7 @@ class APIClient:
         endpoint: str,
         **kwargs,
     ) -> requests.Response:
-        """Execute HTTP request."""
+        """Execute HTTP request with logging."""
 
         url = self._build_url(endpoint)
 
@@ -74,12 +73,21 @@ class APIClient:
 
         payload = kwargs.get("json") or kwargs.get("data")
 
-        logger.log_request(
-            method=method,
-            url=url,
-            headers=request_headers,
-            payload=payload,
-        )
+        logger.info(f"{method.upper()} Request | URL: {url}")
+
+        safe_headers = {
+            key: value
+            for key, value in request_headers.items()
+            if key.lower() not in ["authorization", "x-api-key", "cookie"]
+        }
+
+        logger.info(f"Request Headers: {safe_headers}")
+
+        if kwargs.get("params"):
+            logger.info(f"Request Params: {kwargs.get('params')}")
+
+        if payload is not None:
+            logger.info(f"Request Payload: {payload}")
 
         start_time = time.time()
 
@@ -94,15 +102,24 @@ class APIClient:
 
             duration = time.time() - start_time
 
-            logger.log_response(response, duration)
+            logger.info(
+                f"Response | Status Code: {response.status_code} | "
+                f"URL: {response.url} | Duration: {duration:.3f}s"
+            )
+
+            try:
+                logger.info(f"Response Body: {response.json()}")
+            except ValueError:
+                logger.info(f"Response Text: {response.text}")
 
             return response
 
-        except requests.exceptions.RequestException as exception:
+        except requests.exceptions.RequestException as error:
             duration = time.time() - start_time
 
             logger.error(
-                f"{method} request failed after {duration:.3f}s | Error: {exception}"
+                f"{method.upper()} request failed after "
+                f"{duration:.3f}s | Error: {str(error)}"
             )
 
             raise
@@ -189,7 +206,7 @@ class APIClient:
         """Update authorization token."""
         self.session.headers.update(
             {
-                "Authorization": f"{token_type} {token}"
+                "Authorization": f"{token_type} {token}",
             }
         )
 
@@ -203,7 +220,7 @@ class APIClient:
         """Update API key."""
         self.session.headers.update(
             {
-                header_name: api_key
+                header_name: api_key,
             }
         )
 

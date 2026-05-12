@@ -1,0 +1,223 @@
+"""
+Test cases for GET /api/orderlines API.
+"""
+
+from uuid import uuid4
+
+import pytest
+
+from config.settings import config
+from services.api_client import APIClient
+from services.auth_service import AuthService
+from test_data.order_service.add_order_line_test_data import AddOrderLineTestData
+from test_data.order_service.create_order_test_data import CreateOrderTestData
+from utils.validators import ResponseValidator
+
+
+@pytest.fixture(scope="function")
+def order_service_client() -> APIClient:
+    """Create Order Service API client."""
+    client = APIClient(base_url=config.base_url)
+
+    auth_service = AuthService(config.base_url_frontend_qa)
+    token = auth_service.generate_token()
+    client.set_auth_token(token)
+
+    yield client
+
+    client.close()
+    auth_service.close()
+
+
+@pytest.fixture(scope="function")
+def created_order_id(order_service_client) -> str:
+    """Create order and return order ID."""
+    payload = CreateOrderTestData.get_valid_create_order_payload()
+
+    response = order_service_client.post(
+        CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+        json=payload,
+    )
+
+    ResponseValidator.validate_status_code(
+        response,
+        [
+            CreateOrderTestData.STATUS_CREATED,
+            CreateOrderTestData.STATUS_OK,
+        ],
+    )
+
+    json_data = ResponseValidator.validate_json_response(response)
+
+    assert json_data.get("data"), "Created order ID should be present"
+
+    return json_data["data"]
+
+
+@pytest.fixture(scope="function")
+def created_order_line_id(order_service_client, created_order_id) -> str:
+    """Create order line and return order line ID."""
+    payload = AddOrderLineTestData.get_valid_order_line_payload()
+
+    response = order_service_client.post(
+        AddOrderLineTestData.get_endpoint(created_order_id),
+        json=payload,
+    )
+
+    ResponseValidator.validate_status_code(
+        response,
+        [
+            AddOrderLineTestData.STATUS_CREATED,
+            AddOrderLineTestData.STATUS_OK,
+        ],
+    )
+
+    json_data = ResponseValidator.validate_json_response(response)
+
+    if isinstance(json_data.get("data"), str):
+        return json_data["data"]
+
+    get_response = order_service_client.get(
+        f"/api/orders/{created_order_id}/lines"
+    )
+
+    ResponseValidator.validate_status_code(
+        get_response,
+        AddOrderLineTestData.STATUS_OK,
+    )
+
+    lines_response = ResponseValidator.validate_json_response(get_response)
+
+    assert len(lines_response["data"]) > 0, "Order line should be created"
+
+    return lines_response["data"][0]["id"]
+
+
+class TestGetOrderLinesByQueryAPI:
+    """Tests for GET /api/orderlines."""
+
+    @pytest.mark.api
+    @pytest.mark.get
+    @pytest.mark.smoke
+    def test_get_orderlines_by_id_returns_200(
+        self,
+        order_service_client,
+        created_order_line_id,
+        performance_threshold_standard,
+    ):
+        response = order_service_client.get(
+            "/api/orderlines",
+            params={"Id": created_order_line_id},
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            AddOrderLineTestData.STATUS_OK,
+        )
+
+        ResponseValidator.validate_response_time(
+            response,
+            performance_threshold_standard,
+        )
+
+        ResponseValidator.validate_json_response(response)
+
+    @pytest.mark.api
+    @pytest.mark.get
+    def test_get_orderlines_by_id_response_structure(
+        self,
+        order_service_client,
+        created_order_line_id,
+    ):
+        response = order_service_client.get(
+            "/api/orderlines",
+            params={"Id": created_order_line_id},
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            AddOrderLineTestData.STATUS_OK,
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert "success" in json_data
+        assert "data" in json_data
+        assert "message" in json_data
+        assert "errorCode" in json_data
+        assert isinstance(json_data["data"], list)
+
+    @pytest.mark.api
+    @pytest.mark.get
+    def test_get_orderlines_by_id_returns_matching_line(
+        self,
+        order_service_client,
+        created_order_line_id,
+    ):
+        response = order_service_client.get(
+            "/api/orderlines",
+            params={"Id": created_order_line_id},
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            AddOrderLineTestData.STATUS_OK,
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert len(json_data["data"]) > 0
+        assert json_data["data"][0]["id"] == created_order_line_id
+
+    @pytest.mark.api
+    @pytest.mark.get
+    def test_get_orderlines_by_invalid_id_returns_expected_response(
+        self,
+        order_service_client,
+):
+        response = order_service_client.get(
+        "/api/orderlines",
+        params={"Id": str(uuid4())},
+    )
+
+        ResponseValidator.validate_status_code(
+            response,
+        [
+            AddOrderLineTestData.STATUS_OK,
+            AddOrderLineTestData.STATUS_NOT_FOUND,
+        ],
+    )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert "success" in json_data
+        assert "data" in json_data
+    
+    @pytest.mark.api
+    @pytest.mark.get
+    @pytest.mark.security
+    def test_get_orderlines_without_auth_returns_401(
+        self,
+        created_order_line_id,
+):
+        client = APIClient(
+        base_url=config.base_url,
+    )
+
+        client.session.headers.pop("Authorization", None)
+
+        try:
+            response = client.get(
+            "/api/orderlines",
+            params={"Id": created_order_line_id},
+        )
+
+            ResponseValidator.validate_status_code(
+                response,
+            [
+                    AddOrderLineTestData.STATUS_UNAUTHORIZED,
+                    AddOrderLineTestData.STATUS_FORBIDDEN,
+            ],
+        )
+        finally:
+            client.close()
