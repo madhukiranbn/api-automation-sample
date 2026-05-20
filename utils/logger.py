@@ -114,10 +114,10 @@ class Logger:
                 ]
             }
 
-            self.debug(f"Headers: {safe_headers}")
+            self.info(f"Headers: {safe_headers}")
 
         if payload:
-            self.debug(f"Payload: {payload}")
+            self.info(f"Payload: {payload}")
 
     def log_response(
         self,
@@ -142,12 +142,12 @@ class Logger:
         try:
             response_data = response.json()
 
-            self.debug(f"Response JSON: {response_data}")
+            self.info(f"Response JSON: {response_data}")
 
         except Exception:
             content = response.text[:500]
 
-            self.debug(f"Response Content: {content}")
+            self.info(f"Response Content: {content}")
 
     def log_test_result(
         self,

@@ -13,7 +13,27 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Log separator after every test execution."""
 
+    outcome = yield
+    report = outcome.get_result()
+
+    if report.when == "call":
+        logger.info(
+            "=" * 90
+        )
+
+        logger.info(
+            f"TEST EXECUTED: {item.name} | RESULT: {report.outcome.upper()}"
+        )
+
+        logger.info(
+            "=" * 90
+        )
+
+        
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
     """Log test suite start and completion."""
