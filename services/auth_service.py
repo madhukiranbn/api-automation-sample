@@ -16,26 +16,13 @@ class AuthService:
     def generate_token(self):
         """Generate dynamic auth token."""
 
-        if config.workstation_id:
-            self.client.session.cookies.set(
-                "WorkstationId",
-                config.workstation_id,
-            )
-
-        if config.ws_name:
-            self.client.session.cookies.set(
-                "WSName",
-                config.ws_name,
-            )
-
-        payload = {
-            "username": config.username,
-            "password": config.password,
-        }
+        payload = LoginTestData.get_valid_login_payload()
+        cookies = LoginTestData.get_workstation_cookies()
 
         response = self.client.post(
             LoginTestData.ENDPOINT_LOGIN,
             json=payload,
+            cookies=cookies,
         )
 
         if response.status_code != LoginTestData.STATUS_OK:
@@ -46,8 +33,17 @@ class AuthService:
 
         json_data = response.json()
 
-        assert json_data["isExecuted"] is True, "Login API execution failed."
-        assert json_data["data"]["token"], "Token is missing in login response."
+        assert json_data["isExecuted"] is True, (
+            f"Login API execution failed. Response: {json_data}"
+        )
+
+        assert json_data["data"] is not None, (
+            f"Login response data is missing. Response: {json_data}"
+        )
+
+        assert json_data["data"]["token"], (
+            f"Token is missing in login response. Response: {json_data}"
+        )
 
         return json_data["data"]["token"]
 

@@ -4,6 +4,7 @@ Test cases for Login API.
 
 import pytest
 
+from config.settings import config
 from services.api_client import APIClient
 from test_data.auth.login_test_data import LoginTestData
 from utils.validators import ResponseValidator
@@ -14,10 +15,11 @@ def auth_client():
     """Authentication API client."""
 
     client = APIClient(
-        base_url="https://pickpro-frontend-dev.azurewebsites.net"
+        base_url=config.base_url_frontend_qa,
     )
 
     yield client
+
     client.close()
 
 
@@ -37,6 +39,7 @@ class TestLoginAPI:
         response = auth_client.post(
             LoginTestData.ENDPOINT_LOGIN,
             json=payload,
+            cookies=LoginTestData.get_workstation_cookies(),
         )
 
         ResponseValidator.validate_status_code(
@@ -49,31 +52,34 @@ class TestLoginAPI:
             performance_threshold_standard,
         )
 
-        json_data = ResponseValidator.validate_json_response(
-            response
-        )
+        json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["isExecuted"] is True
         assert json_data["data"]["token"] is not None
+        assert json_data["responseMessage"] == "Successfully Logged In"
 
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.security
     def test_login_with_invalid_credentials_returns_error(
-        self,
-        auth_client,
-    ):
+    self,
+    auth_client,
+):
         payload = LoginTestData.get_invalid_login_payload()
 
         response = auth_client.post(
-            LoginTestData.ENDPOINT_LOGIN,
-            json=payload,
-        )
+        LoginTestData.ENDPOINT_LOGIN,
+        json=payload,
+        cookies=LoginTestData.get_workstation_cookies(),
+    )
 
         ResponseValidator.validate_status_code(
-            response,
-            [
-                LoginTestData.STATUS_UNAUTHORIZED,
-                LoginTestData.STATUS_BAD_REQUEST,
-            ],
-        )
+        response,
+        LoginTestData.STATUS_OK,
+    )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["isExecuted"] is False
+        assert json_data["data"] is None
+        assert json_data["responseMessage"] == "Invalid Username or Password"

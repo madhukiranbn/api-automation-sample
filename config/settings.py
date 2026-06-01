@@ -21,10 +21,7 @@ class Config:
             "http://pickpro-frontend-qa.azurewebsites.net",
         )
 
-        self.base_url_frontend_dev = os.getenv(
-            "BASE_URL_FRONTEND_DEV",
-            "https://pickpro-frontend-dev.azurewebsites.net",
-        )
+
 
         # Workstation Cookie Details
         self.workstation_id = os.getenv("WORKSTATION_ID")
@@ -38,10 +35,6 @@ class Config:
             "https://pickpro-settings-service-qa.azurewebsites.net",
         )
 
-        self.base_url_order_service_dev = os.getenv(
-            "BASE_URL_ORDER_SERVICE_DEV",
-            "https://pickpro-order-service-dev.azurewebsites.net",
-        )
 
         # Authentication
         self.api_key = os.getenv("API_KEY")
@@ -58,12 +51,8 @@ class Config:
         )
 
         # Credentials
-        from dotenv import dotenv_values
-
-        env_values = dotenv_values(".env")
-
-        self.username = env_values.get("USERNAME")
-        self.password = env_values.get("PASSWORD")
+        self.username = os.getenv("PICKPRO_USERNAME")
+        self.password = os.getenv("PICKPRO_PASSWORD")
 
         # Timeout settings
         self.request_timeout = int(os.getenv("REQUEST_TIMEOUT", "30"))
@@ -96,7 +85,8 @@ class Config:
         base_url = os.getenv(env_key)
 
         if not base_url:
-            raise ValueError(f"{env_key} is not configured in .env file.")
+            raise ValueError(
+            f"{env_key} is not configured in environment variables or .env file.")
 
         return base_url.rstrip("/")
 

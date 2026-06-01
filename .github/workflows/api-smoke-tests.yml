@@ -1,0 +1,41 @@
+name: API Smoke Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: qa
+      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+      WS_NAME: ${{ secrets.WS_NAME }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run smoke tests
+        run: python -m pytest -m smoke -v --html=reports/smoke_report.html --self-contained-html
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-report
+          path: reports/
