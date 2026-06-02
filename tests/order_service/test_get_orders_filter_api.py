@@ -8,6 +8,7 @@ from config.settings import config
 from services.api_client import APIClient
 from services.auth_service import AuthService
 from test_data.order_service.create_order_test_data import CreateOrderTestData
+from test_data.order_service.get_orders_test_data import GetOrdersTestData
 from utils.validators import ResponseValidator
 
 
@@ -59,8 +60,6 @@ def created_order(order_service_client) -> dict:
 class TestGetOrdersAPI:
     """Tests for GET /api/orders."""
 
-    ENDPOINT_GET_ORDERS = "/api/orders"
-
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -70,12 +69,13 @@ class TestGetOrdersAPI:
         performance_threshold_standard,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_default_params(),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         ResponseValidator.validate_response_time(
@@ -97,26 +97,22 @@ class TestGetOrdersAPI:
         order_service_client,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_default_params(),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
 
-        assert "success" in json_data
-        assert "data" in json_data
-        assert "message" in json_data
-        assert "errorCode" in json_data
+        for field in GetOrdersTestData.EXPECTED_TOP_LEVEL_FIELDS:
+            assert field in json_data
 
-        assert "totalCount" in json_data["data"]
-        assert "filteredCount" in json_data["data"]
-        assert "startRow" in json_data["data"]
-        assert "endRow" in json_data["data"]
-        assert "items" in json_data["data"]
+        for field in GetOrdersTestData.EXPECTED_DATA_FIELDS:
+            assert field in json_data["data"]
 
     @pytest.mark.api
     @pytest.mark.get
@@ -126,15 +122,15 @@ class TestGetOrdersAPI:
         created_order,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
-            params={
-                "OrderNumber": created_order["order_number"],
-            },
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_order_number_params(
+                created_order["order_number"],
+            ),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
@@ -157,15 +153,15 @@ class TestGetOrdersAPI:
         created_order,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
-            params={
-                "SourceId": created_order["source_id"],
-            },
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_source_id_params(
+                created_order["source_id"],
+            ),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
@@ -184,15 +180,15 @@ class TestGetOrdersAPI:
         created_order,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
-            params={
-                "ClientCustomerId": created_order["client_customer_id"],
-            },
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_client_customer_id_params(
+                created_order["client_customer_id"],
+            ),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
@@ -213,16 +209,13 @@ class TestGetOrdersAPI:
         order_service_client,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
-            params={
-                "StartRow": 0,
-                "EndRow": 5,
-            },
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_pagination_params(),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
@@ -239,15 +232,15 @@ class TestGetOrdersAPI:
         order_service_client,
     ):
         response = order_service_client.get(
-            self.ENDPOINT_GET_ORDERS,
-            params={
-                "OrderNumber": "INVALID_ORDER_NUMBER_999",
-            },
+            GetOrdersTestData.ENDPOINT_GET_ORDERS,
+            params=GetOrdersTestData.get_order_number_params(
+                "INVALID_ORDER_NUMBER_999",
+            ),
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            GetOrdersTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
@@ -270,14 +263,15 @@ class TestGetOrdersAPI:
 
         try:
             response = client.get(
-                self.ENDPOINT_GET_ORDERS,
+                GetOrdersTestData.ENDPOINT_GET_ORDERS,
+                params=GetOrdersTestData.get_default_params(),
             )
 
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
+                    GetOrdersTestData.STATUS_UNAUTHORIZED,
+                    GetOrdersTestData.STATUS_FORBIDDEN,
                 ],
             )
         finally:
