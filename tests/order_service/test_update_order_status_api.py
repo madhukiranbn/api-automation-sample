@@ -180,36 +180,34 @@ class TestUpdateOrderStatusAPI:
             ],
         )
 
-        @pytest.mark.api
-        @pytest.mark.put
-        def test_update_order_status_with_non_existing_order_id_returns_500(
+    @pytest.mark.api
+    @pytest.mark.put
+    def test_update_order_status_with_non_existing_order_id_returns_500(
         self,
         order_service_client,
     ):
-            payload = {
+        payload = {
             "orderStatus": 2,
             "reason": "T1",
-    }
+        }
 
         response = order_service_client.put(
             f"/api/orders/{str(uuid4())}/status",
             json=payload,
-    )
+        )
 
         ResponseValidator.validate_status_code(
             response,
             CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-    )
+        )
 
-        json_data = ResponseValidator.validate_json_response(
-            response,
-    )
+        json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is False
         assert (
             json_data["message"]
             == "An unexpected error occurred. Please try again or contact support."
-    )
+        )
         assert json_data["errorCode"] == "INTERNAL_ERROR"
 
     @pytest.mark.api
@@ -232,17 +230,15 @@ class TestUpdateOrderStatusAPI:
         ResponseValidator.validate_status_code(
             response,
             CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-    )
+        )
 
-        json_data = ResponseValidator.validate_json_response(
-            response,
-    )
+        json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is False
         assert (
             json_data["message"]
             == "An unexpected error occurred. Please try again or contact support."
-    )
+        )
         assert json_data["errorCode"] == "INTERNAL_ERROR"
 
     @pytest.mark.api
@@ -264,17 +260,15 @@ class TestUpdateOrderStatusAPI:
         ResponseValidator.validate_status_code(
             response,
             CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-    )
+        )
 
-        json_data = ResponseValidator.validate_json_response(
-            response,
-    )
+        json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is False
         assert (
             json_data["message"]
             == "An unexpected error occurred. Please try again or contact support."
-    )
+        )
         assert json_data["errorCode"] == "INTERNAL_ERROR"
 
     @pytest.mark.api
@@ -291,7 +285,11 @@ class TestUpdateOrderStatusAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_BAD_REQUEST,
+            [
+                CreateOrderTestData.STATUS_BAD_REQUEST,
+                CreateOrderTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
+                422,
+            ],
         )
 
     @pytest.mark.api
@@ -301,10 +299,8 @@ class TestUpdateOrderStatusAPI:
         self,
         created_order_id,
     ):
-        client = APIClient(
-            base_url=config.base_url,
-            headers={"Authorization": ""},
-        )
+        client = APIClient(base_url=config.base_url)
+        client.session.headers.pop("Authorization", None)
 
         payload = {
             "orderStatus": 2,

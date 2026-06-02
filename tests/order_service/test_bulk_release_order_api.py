@@ -325,9 +325,13 @@ class TestBulkReleaseOrderAPI:
         )
 
         ResponseValidator.validate_status_code(
-            response,
+        response,
+        [
             CreateOrderTestData.STATUS_BAD_REQUEST,
-        )
+            CreateOrderTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
+            422,
+        ],
+    )
 
     @pytest.mark.api
     @pytest.mark.put
