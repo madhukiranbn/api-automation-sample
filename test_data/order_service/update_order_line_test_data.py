@@ -2,8 +2,6 @@
 Test data for Update Order Line API.
 """
 
-from uuid import uuid4
-
 
 class UpdateOrderLineTestData:
     """Update Order Line API test data."""
@@ -29,17 +27,17 @@ class UpdateOrderLineTestData:
         return f"/api/orders/{order_id}/lines/{line_id}"
 
     @staticmethod
-    def get_valid_update_payload(line_id: str) -> dict:
+    def get_valid_update_payload(order_line: dict) -> dict:
         return {
-            "lineId": line_id,
+            "lineId": order_line["id"],
             "transactionType": 1,
-            "itemId": str(uuid4()),
-            "requestedQuantity": 1,
-            "unitOfMeasureId": str(uuid4()),
-            "lotNumber": "AUTO-LOT-UPDATE",
+            "itemId": order_line["itemId"],
+            "requestedQuantity": order_line["requestedQuantity"],
+            "unitOfMeasureId": order_line["unitOfMeasureId"],
+            "lotNumber": order_line["lotNumber"],
             "orderLineNotes": "Updated by API automation",
-            "toteId": str(uuid4()),
-            "lineNumber": 1,
+            "toteId": order_line["toteId"],
+            "lineNumber": order_line["lineNumber"],
             "userFields": {
                 "additionalProp1": "automation",
                 "additionalProp2": "update-order-line",

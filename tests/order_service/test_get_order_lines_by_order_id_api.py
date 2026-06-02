@@ -60,25 +60,10 @@ def created_order_id(order_service_client) -> str:
     return json_data["data"]
 
 
-@pytest.fixture(scope="function")
-def order_with_line_id(order_service_client, created_order_id) -> str:
-    """Create an order line and return order ID."""
-    payload = AddOrderLineTestData.get_valid_order_line_payload()
-
-    response = order_service_client.post(
-        AddOrderLineTestData.get_endpoint(created_order_id),
-        json=payload,
-    )
-
-    ResponseValidator.validate_status_code(
-        response,
-        [
-            AddOrderLineTestData.STATUS_CREATED,
-            AddOrderLineTestData.STATUS_OK,
-        ],
-    )
-
-    return created_order_id
+    @pytest.fixture(scope="function")
+    def order_with_line_id(created_order_id) -> str:
+        """Return order ID because create order payload already creates one line."""
+        return created_order_id
 
 
 class TestGetOrderLinesAPI:
