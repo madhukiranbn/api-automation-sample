@@ -1,9 +1,14 @@
 name: API Smoke Tests
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - Dev
+      - QA
+      - PLN-8559
   schedule:
     - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
+  workflow_dispatch:
 
 jobs:
   smoke-tests:
