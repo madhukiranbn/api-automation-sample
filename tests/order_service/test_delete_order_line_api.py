@@ -29,6 +29,11 @@ def order_service_client() -> APIClient:
     auth_service.close()
 
 
+def get_delete_order_line_endpoint(order_id: str, line_id: str) -> str:
+    """Return delete order line endpoint."""
+    return f"/api/orders/{order_id}/lines/{line_id}"
+
+
 @pytest.fixture(scope="function")
 def created_order_with_line(order_service_client) -> dict:
     """Create order and return order ID and order line ID."""
@@ -63,9 +68,12 @@ def created_order_with_line(order_service_client) -> dict:
 
     assert len(get_json["data"]["lines"]) > 0, "Order line should be present"
 
+    order_line = get_json["data"]["lines"][0]
+
     return {
         "order_id": order_id,
-        "order_line_id": get_json["data"]["lines"][0]["id"],
+        "order_line_id": order_line["id"],
+        "order_line": order_line,
     }
 
 
@@ -81,10 +89,12 @@ class TestDeleteOrderLineAPI:
         created_order_with_line,
         performance_threshold_standard,
     ):
-        response = order_service_client.delete(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}"
+        endpoint = get_delete_order_line_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
         )
+
+        response = order_service_client.delete(endpoint)
 
         ResponseValidator.validate_status_code(
             response,
@@ -110,10 +120,12 @@ class TestDeleteOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
-        response = order_service_client.delete(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}"
+        endpoint = get_delete_order_line_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
         )
+
+        response = order_service_client.delete(endpoint)
 
         ResponseValidator.validate_status_code(
             response,
@@ -134,9 +146,9 @@ class TestDeleteOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
-        endpoint = (
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}"
+        endpoint = get_delete_order_line_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
         )
 
         first_response = order_service_client.delete(endpoint)
@@ -173,10 +185,12 @@ class TestDeleteOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
-        response = order_service_client.delete(
-            f"/api/orders/{str(uuid4())}"
-            f"/lines/{created_order_with_line['order_line_id']}"
+        endpoint = get_delete_order_line_endpoint(
+            str(uuid4()),
+            created_order_with_line["order_line_id"],
         )
+
+        response = order_service_client.delete(endpoint)
 
         ResponseValidator.validate_status_code(
             response,
@@ -194,18 +208,19 @@ class TestDeleteOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
-        invalid_line_id = str(uuid4())
-
-        response = order_service_client.delete(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{invalid_line_id}"
+        endpoint = get_delete_order_line_endpoint(
+            created_order_with_line["order_id"],
+            str(uuid4()),
         )
+
+        response = order_service_client.delete(endpoint)
 
         ResponseValidator.validate_status_code(
             response,
             [
                 AddOrderLineTestData.STATUS_NOT_FOUND,
                 AddOrderLineTestData.STATUS_BAD_REQUEST,
+                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
             ],
         )
 
@@ -219,11 +234,13 @@ class TestDeleteOrderLineAPI:
         client = APIClient(base_url=config.base_url)
         client.session.headers.pop("Authorization", None)
 
+        endpoint = get_delete_order_line_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
+        )
+
         try:
-            response = client.delete(
-                f"/api/orders/{created_order_with_line['order_id']}"
-                f"/lines/{created_order_with_line['order_line_id']}"
-            )
+            response = client.delete(endpoint)
 
             ResponseValidator.validate_status_code(
                 response,

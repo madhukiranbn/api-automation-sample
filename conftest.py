@@ -3,37 +3,21 @@ Pytest configuration and shared fixtures.
 """
 
 import time
+from datetime import datetime
+from pathlib import Path
 from typing import Generator
 
 import pytest
 
 from config.settings import config
 from services.api_client import APIClient
+from utils.custom_html_report import CustomHTMLReport
 from utils.logger import get_logger
+
 
 logger = get_logger(__name__)
 
-@pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    """Log separator after every test execution."""
 
-    outcome = yield
-    report = outcome.get_result()
-
-    if report.when == "call":
-        logger.info(
-            "=" * 90
-        )
-
-        logger.info(
-            f"TEST EXECUTED: {item.name} | RESULT: {report.outcome.upper()}"
-        )
-
-        logger.info(
-            "=" * 90
-        )
-
-        
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
     """Log test suite start and completion."""
@@ -47,6 +31,63 @@ def setup_test_environment():
     logger.info("=" * 60)
     logger.info("PickPro 2.0 API Automation Test Suite Completed")
     logger.info("=" * 60)
+
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Capture test result and log separator after test execution."""
+    outcome = yield
+    report = outcome.get_result()
+
+    setattr(item, f"rep_{report.when}", report)
+
+    if report.when == "call":
+        CustomHTMLReport.add_result(
+            nodeid=report.nodeid,
+            outcome=report.outcome,
+        )
+
+        logger.info("=" * 90)
+        logger.info(
+            f"TEST EXECUTED: {item.name} | RESULT: {report.outcome.upper()}"
+        )
+        logger.info("=" * 90)
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Generate custom HTML summary report with timestamp."""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    report_dir = Path("reports")
+    report_dir.mkdir(exist_ok=True)
+
+    report_path = report_dir / f"custom_summary_report_{timestamp}.html"
+
+    CustomHTMLReport.generate(
+        output_path=str(report_path),
+    )
+
+
+@pytest.fixture(autouse=True)
+def log_test_info(request):
+    """Log test start and completion."""
+    test_name = request.node.name
+
+    logger.info(f"[TEST START] {test_name}")
+
+    start_time = time.time()
+
+    def log_completion():
+        duration = time.time() - start_time
+
+        if hasattr(request.node, "rep_call"):
+            outcome = "PASSED" if request.node.rep_call.passed else "FAILED"
+        else:
+            outcome = "COMPLETED"
+
+        logger.log_test_result(test_name, outcome, duration)
+
+    request.addfinalizer(log_completion)
 
 
 @pytest.fixture(scope="session")
@@ -85,37 +126,6 @@ def authenticated_client(
     return client
 
 
-@pytest.fixture(autouse=True)
-def log_test_info(request):
-    """Log test start and completion."""
-    test_name = request.node.name
-
-    logger.info(f"[TEST START] {test_name}")
-
-    start_time = time.time()
-
-    def log_completion():
-        duration = time.time() - start_time
-
-        if hasattr(request.node, "rep_call"):
-            outcome = "PASSED" if request.node.rep_call.passed else "FAILED"
-        else:
-            outcome = "COMPLETED"
-
-        logger.log_test_result(test_name, outcome, duration)
-
-    request.addfinalizer(log_completion)
-
-
-@pytest.hookimpl(tryfirst=True, hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    """Capture test result."""
-    outcome = yield
-    report = outcome.get_result()
-
-    setattr(item, f"rep_{report.when}", report)
-
-
 @pytest.fixture
 def base_url() -> str:
     """Return base URL."""
@@ -133,10 +143,12 @@ def common_headers() -> dict:
     """Return common headers."""
     return config.get_headers()
 
+
 @pytest.fixture
 def performance_threshold_standard() -> float:
     """Return standard response time threshold."""
     return config.response_time_standard
+
 
 @pytest.fixture
 def performance_threshold() -> float:

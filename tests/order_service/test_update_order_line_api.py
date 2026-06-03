@@ -10,7 +10,9 @@ from config.settings import config
 from services.api_client import APIClient
 from services.auth_service import AuthService
 from test_data.order_service.create_order_test_data import CreateOrderTestData
-from test_data.order_service.add_order_line_test_data import AddOrderLineTestData
+from test_data.order_service.update_order_line_test_data import (
+    UpdateOrderLineTestData,
+)
 from utils.validators import ResponseValidator
 
 
@@ -31,7 +33,7 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order_with_line(order_service_client) -> dict:
-    """Create order and return order ID and order line ID."""
+    """Create order and return order ID and order line details."""
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     create_response = order_service_client.post(
@@ -63,31 +65,13 @@ def created_order_with_line(order_service_client) -> dict:
 
     assert len(get_json["data"]["lines"]) > 0, "Order line should be present"
 
-    order_line_id = get_json["data"]["lines"][0]["id"]
+    order_line = get_json["data"]["lines"][0]
+    order_line_id = order_line["id"]
 
     return {
         "order_id": order_id,
         "order_line_id": order_line_id,
-    }
-
-
-def get_update_order_line_payload(line_id: str) -> dict:
-    """Return valid update order line payload."""
-    return {
-        "lineId": line_id,
-        "transactionType": 1,
-        "itemId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "requestedQuantity": 0,
-        "unitOfMeasureId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "lotNumber": "string",
-        "orderLineNotes": "string",
-        "toteId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "lineNumber": 0,
-        "userFields": {
-            "additionalProp1": "string",
-            "additionalProp2": "string",
-            "additionalProp3": "string",
-        },
+        "order_line": order_line,
     }
 
 
@@ -103,19 +87,23 @@ class TestUpdateOrderLineAPI:
         created_order_with_line,
         performance_threshold_standard,
     ):
-        payload = get_update_order_line_payload(
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
+        )
+
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
             created_order_with_line["order_line_id"],
         )
 
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            UpdateOrderLineTestData.STATUS_OK,
         )
 
         ResponseValidator.validate_response_time(
@@ -128,7 +116,7 @@ class TestUpdateOrderLineAPI:
         assert json_data["success"] is True
         assert json_data["data"]["id"] == created_order_with_line["order_line_id"]
         assert json_data["data"]["orderId"] == created_order_with_line["order_id"]
-        assert json_data["data"]["lineNumber"] == 0
+        assert json_data["data"]["lineNumber"] == payload["lineNumber"]
         assert json_data["data"]["itemId"] == payload["itemId"]
         assert json_data["data"]["requestedQuantity"] == payload["requestedQuantity"]
         assert json_data["data"]["unitOfMeasureId"] == payload["unitOfMeasureId"]
@@ -144,62 +132,66 @@ class TestUpdateOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
-        payload = get_update_order_line_payload(
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
+        )
+
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
             created_order_with_line["order_line_id"],
         )
 
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_OK,
+            UpdateOrderLineTestData.STATUS_OK,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
 
-        assert "success" in json_data
-        assert "data" in json_data
-        assert "message" in json_data
-        assert "errorCode" in json_data
+        for field in UpdateOrderLineTestData.EXPECTED_TOP_LEVEL_FIELDS:
+            assert field in json_data
+
         assert "id" in json_data["data"]
         assert "orderId" in json_data["data"]
         assert "lineNumber" in json_data["data"]
 
     @pytest.mark.api
     @pytest.mark.put
-    def test_update_deleted_order_line_returns_400(
+    def test_update_deleted_order_line_returns_404(
         self,
         order_service_client,
         created_order_with_line,
     ):
-        delete_response = order_service_client.delete(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
-        )
-
-        ResponseValidator.validate_status_code(
-            delete_response,
-            CreateOrderTestData.STATUS_OK,
-        )
-
-        payload = get_update_order_line_payload(
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
             created_order_with_line["order_line_id"],
         )
 
+        delete_response = order_service_client.delete(endpoint)
+
+        ResponseValidator.validate_status_code(
+            delete_response,
+            UpdateOrderLineTestData.STATUS_OK,
+        )
+
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
+        )
+
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
-            AddOrderLineTestData.STATUS_NOT_FOUND,
-)
+            UpdateOrderLineTestData.STATUS_NOT_FOUND,
+        )
 
         json_data = ResponseValidator.validate_json_response(response)
 
@@ -208,7 +200,7 @@ class TestUpdateOrderLineAPI:
         assert (
             json_data["message"]
             == f"Order line {created_order_with_line['order_line_id']} not found."
-)
+        )
         assert json_data["errorCode"] == "ORDER_LINE_NOT_FOUND"
 
     @pytest.mark.api
@@ -218,22 +210,26 @@ class TestUpdateOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
-        payload = get_update_order_line_payload(
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
+        )
+
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            str(uuid4()),
             created_order_with_line["order_line_id"],
         )
 
         response = order_service_client.put(
-            f"/api/orders/{str(uuid4())}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                AddOrderLineTestData.STATUS_NOT_FOUND,
-                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
+                UpdateOrderLineTestData.STATUS_BAD_REQUEST,
+                UpdateOrderLineTestData.STATUS_NOT_FOUND,
+                UpdateOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
             ],
         )
 
@@ -246,125 +242,118 @@ class TestUpdateOrderLineAPI:
     ):
         invalid_line_id = str(uuid4())
 
-        payload = get_update_order_line_payload(
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
+        )
+        payload["lineId"] = invalid_line_id
+
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
             invalid_line_id,
         )
 
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{invalid_line_id}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                AddOrderLineTestData.STATUS_NOT_FOUND,
-                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
+                UpdateOrderLineTestData.STATUS_BAD_REQUEST,
+                UpdateOrderLineTestData.STATUS_NOT_FOUND,
+                UpdateOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.put
-    def test_update_order_line_with_missing_item_id_returns_400_or_500(
+    def test_update_order_line_with_missing_item_id_returns_400_or_422(
         self,
         order_service_client,
         created_order_with_line,
     ):
-        payload = get_update_order_line_payload(
-            created_order_with_line["order_line_id"],
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
         )
         payload["itemId"] = ""
 
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
+        )
+
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
-                422,
+                UpdateOrderLineTestData.STATUS_BAD_REQUEST,
+                UpdateOrderLineTestData.STATUS_UNPROCESSABLE_ENTITY,
+                UpdateOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.put
-    def test_update_order_line_with_negative_quantity_returns_400_or_500(
+    def test_update_order_line_with_negative_quantity_returns_400_or_422(
         self,
         order_service_client,
         created_order_with_line,
     ):
-        payload = get_update_order_line_payload(
-            created_order_with_line["order_line_id"],
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
         )
         payload["requestedQuantity"] = -1
 
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
+        )
+
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
-                422,
+                UpdateOrderLineTestData.STATUS_BAD_REQUEST,
+                UpdateOrderLineTestData.STATUS_UNPROCESSABLE_ENTITY,
+                UpdateOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.put
-    def test_update_order_line_with_empty_payload_returns_200(
+    def test_update_order_line_with_empty_payload_returns_422(
         self,
         order_service_client,
         created_order_with_line,
-):
+    ):
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
+        )
+
         response = order_service_client.put(
-        f"/api/orders/{created_order_with_line['order_id']}"
-        f"/lines/{created_order_with_line['order_line_id']}",
-        json={},
-    )
+            endpoint,
+            json={},
+        )
 
         ResponseValidator.validate_status_code(
-        response,
-        CreateOrderTestData.STATUS_OK,
-    )
+            response,
+            UpdateOrderLineTestData.STATUS_UNPROCESSABLE_ENTITY,
+        )
 
-        json_data = ResponseValidator.validate_json_response(
-        response,
-    )
+        json_data = ResponseValidator.validate_json_response(response)
 
-        assert json_data["success"] is True
-        assert (
-            json_data["message"]
-            == "Order line updated successfully."
-    )
-
-    @pytest.mark.api
-    @pytest.mark.put
-    def test_update_order_line_with_no_body_returns_400(
-        self,
-        order_service_client,
-        created_order_with_line,
-):
-        response = order_service_client.put(
-        f"/api/orders/{created_order_with_line['order_id']}"
-        f"/lines/{created_order_with_line['order_line_id']}",
-        json=None,
-    )
-
-        ResponseValidator.validate_status_code(
-        response,
-        AddOrderLineTestData.STATUS_BAD_REQUEST,
-    )    
-
+        assert json_data["success"] is False
+        assert json_data["errorCode"] == "ITEM_ID_REQUIRED"
 
     @pytest.mark.api
     @pytest.mark.put
@@ -373,18 +362,22 @@ class TestUpdateOrderLineAPI:
         order_service_client,
         created_order_with_line,
     ):
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
+            created_order_with_line["order_line_id"],
+        )
+
         response = order_service_client.put(
-            f"/api/orders/{created_order_with_line['order_id']}"
-            f"/lines/{created_order_with_line['order_line_id']}",
+            endpoint,
             json=None,
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                415,
-                422,
+                UpdateOrderLineTestData.STATUS_BAD_REQUEST,
+                UpdateOrderLineTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
+                UpdateOrderLineTestData.STATUS_UNPROCESSABLE_ENTITY,
             ],
         )
 
@@ -398,22 +391,26 @@ class TestUpdateOrderLineAPI:
         client = APIClient(base_url=config.base_url)
         client.session.headers.pop("Authorization", None)
 
-        payload = get_update_order_line_payload(
+        payload = UpdateOrderLineTestData.get_valid_update_payload(
+            created_order_with_line["order_line"],
+        )
+
+        endpoint = UpdateOrderLineTestData.get_endpoint(
+            created_order_with_line["order_id"],
             created_order_with_line["order_line_id"],
         )
 
         try:
             response = client.put(
-                f"/api/orders/{created_order_with_line['order_id']}"
-                f"/lines/{created_order_with_line['order_line_id']}",
+                endpoint,
                 json=payload,
             )
 
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    AddOrderLineTestData.STATUS_UNAUTHORIZED,
-                    AddOrderLineTestData.STATUS_FORBIDDEN,
+                    UpdateOrderLineTestData.STATUS_UNAUTHORIZED,
+                    UpdateOrderLineTestData.STATUS_FORBIDDEN,
                 ],
             )
         finally:

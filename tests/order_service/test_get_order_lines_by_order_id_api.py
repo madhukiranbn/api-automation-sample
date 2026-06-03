@@ -8,6 +8,7 @@ import pytest
 
 from config.settings import config
 from services.api_client import APIClient
+from services.auth_service import AuthService
 from test_data.order_service.create_order_test_data import CreateOrderTestData
 from test_data.order_service.add_order_line_test_data import AddOrderLineTestData
 from utils.validators import ResponseValidator
@@ -16,17 +17,22 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def order_service_client() -> APIClient:
     """Create Order Service API client."""
- #   client = APIClient(base_url=config.base_url_order_service_dev)
-
     client = APIClient(
-    base_url=config.base_url
+        base_url=config.base_url,
     )
 
-    if config.order_service_auth_token:
-        client.set_auth_token(config.order_service_auth_token)
+    auth_service = AuthService(
+        config.base_url_frontend_qa,
+    )
+
+    token = auth_service.generate_token()
+
+    client.set_auth_token(token)
 
     yield client
+
     client.close()
+    auth_service.close()
 
 
 @pytest.fixture(scope="function")
@@ -54,25 +60,10 @@ def created_order_id(order_service_client) -> str:
     return json_data["data"]
 
 
-@pytest.fixture(scope="function")
-def order_with_line_id(order_service_client, created_order_id) -> str:
-    """Create an order line and return order ID."""
-    payload = AddOrderLineTestData.get_valid_order_line_payload()
-
-    response = order_service_client.post(
-        AddOrderLineTestData.get_endpoint(created_order_id),
-        json=payload,
-    )
-
-    ResponseValidator.validate_status_code(
-        response,
-        [
-            AddOrderLineTestData.STATUS_CREATED,
-            AddOrderLineTestData.STATUS_OK,
-        ],
-    )
-
-    return created_order_id
+    @pytest.fixture(scope="function")
+    def order_with_line_id(created_order_id) -> str:
+        """Return order ID because create order payload already creates one line."""
+        return created_order_id
 
 
 class TestGetOrderLinesAPI:
@@ -88,17 +79,19 @@ class TestGetOrderLinesAPI:
         performance_threshold_standard,
     ):
         response = order_service_client.get(
-            AddOrderLineTestData.get_endpoint(order_with_line_id)
+            AddOrderLineTestData.get_endpoint(order_with_line_id),
         )
 
         ResponseValidator.validate_status_code(
             response,
             AddOrderLineTestData.STATUS_OK,
         )
+
         ResponseValidator.validate_response_time(
             response,
             performance_threshold_standard,
         )
+
         ResponseValidator.validate_json_response(response)
 
     @pytest.mark.api
@@ -109,7 +102,7 @@ class TestGetOrderLinesAPI:
         order_with_line_id,
     ):
         response = order_service_client.get(
-            AddOrderLineTestData.get_endpoint(order_with_line_id)
+            AddOrderLineTestData.get_endpoint(order_with_line_id),
         )
 
         ResponseValidator.validate_status_code(
@@ -134,7 +127,7 @@ class TestGetOrderLinesAPI:
         order_with_line_id,
     ):
         response = order_service_client.get(
-            AddOrderLineTestData.get_endpoint(order_with_line_id)
+            AddOrderLineTestData.get_endpoint(order_with_line_id),
         )
 
         ResponseValidator.validate_status_code(
@@ -157,7 +150,7 @@ class TestGetOrderLinesAPI:
         order_with_line_id,
     ):
         response = order_service_client.get(
-            AddOrderLineTestData.get_endpoint(order_with_line_id)
+            AddOrderLineTestData.get_endpoint(order_with_line_id),
         )
 
         ResponseValidator.validate_status_code(
@@ -200,7 +193,7 @@ class TestGetOrderLinesAPI:
         order_service_client,
     ):
         response = order_service_client.get(
-            AddOrderLineTestData.get_endpoint("invalid-order-id")
+            AddOrderLineTestData.get_endpoint("invalid-order-id"),
         )
 
         ResponseValidator.validate_status_code(
@@ -220,7 +213,7 @@ class TestGetOrderLinesAPI:
         non_existing_order_id = str(uuid4())
 
         response = order_service_client.get(
-            AddOrderLineTestData.get_endpoint(non_existing_order_id)
+            AddOrderLineTestData.get_endpoint(non_existing_order_id),
         )
 
         ResponseValidator.validate_status_code(
@@ -240,13 +233,14 @@ class TestGetOrderLinesAPI:
         order_with_line_id,
     ):
         client = APIClient(
-            base_url=config.base_url_order_service_dev,
-            headers={"Authorization": ""},
+            base_url=config.base_url,
         )
+
+        client.session.headers.pop("Authorization", None)
 
         try:
             response = client.get(
-                AddOrderLineTestData.get_endpoint(order_with_line_id)
+                AddOrderLineTestData.get_endpoint(order_with_line_id),
             )
 
             ResponseValidator.validate_status_code(

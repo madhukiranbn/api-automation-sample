@@ -32,8 +32,9 @@ class CreateOrderTestData:
 
     @staticmethod
     def generate_order_number() -> str:
-        timestamp = datetime.now().strftime("%d%m%Y_%H%M%S")
-        return f"ORD_{timestamp}"
+        timestamp = datetime.now().strftime("%d%m%Y_%H%M%S_%f")
+        unique_id = str(uuid4())[:8]
+        return f"ORD_{timestamp}_{unique_id}"
 
     @staticmethod
     def get_future_required_date(days=1) -> str:
