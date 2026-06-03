@@ -37,7 +37,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run smoke tests
-        run: python -m pytest -m smoke -v --html=reports/smoke_report.html --self-contained-html
+        run: python -m pytest -m smoke -v --html=reports/smoke_report_$(date +%Y%m%d_%H%M%S).html --self-contained-html
 
       - name: Upload HTML report
         uses: actions/upload-artifact@v4
