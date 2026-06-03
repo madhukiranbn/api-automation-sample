@@ -1,4 +1,4 @@
-name: API Smoke Tests
+name: API Automation Tests
 
 on:
   push:
@@ -6,12 +6,15 @@ on:
       - Dev
       - QA
       - PLN-8559
+
   schedule:
     - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
+
   workflow_dispatch:
 
 jobs:
   smoke-tests:
+    name: Smoke Tests
     runs-on: ubuntu-latest
 
     env:
@@ -39,8 +42,113 @@ jobs:
       - name: Run smoke tests
         run: python -m pytest -m smoke -v --html=reports/smoke_report.html --self-contained-html
 
-      - name: Upload HTML report
+      - name: Upload smoke HTML report
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-report
+          path: reports/
+
+  regression-tests:
+    name: Regression API Tests
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: qa
+      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+      WS_NAME: ${{ secrets.WS_NAME }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run regression API tests
+        run: python -m pytest -m api -v --html=reports/regression_report.html --self-contained-html
+
+      - name: Upload regression HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-test-report
+          path: reports/
+
+  order-service-tests:
+    name: Order Service Tests
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: qa
+      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+      WS_NAME: ${{ secrets.WS_NAME }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Order Service tests
+        run: python -m pytest tests/order_service -v --html=reports/order_service_report.html --self-contained-html
+
+      - name: Upload Order Service HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-service-test-report
+          path: reports/
+
+  settings-service-tests:
+    name: Settings Service Tests
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: qa
+      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+      WS_NAME: ${{ secrets.WS_NAME }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Settings Service tests
+        run: python -m pytest tests/settings_service -v --html=reports/settings_service_report.html --self-contained-html
+
+      - name: Upload Settings Service HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-service-test-report
           path: reports/
