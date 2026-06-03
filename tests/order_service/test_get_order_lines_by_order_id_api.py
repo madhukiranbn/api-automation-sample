@@ -16,52 +16,52 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def order_service_client() -> APIClient:
-    """Create Order Service API client."""
-    client = APIClient(
-        base_url=config.base_url,
-    )
+        """Create Order Service API client."""
+        client = APIClient(
+            base_url=config.base_url,
+        )
 
-    auth_service = AuthService(
-        config.base_url_frontend_qa,
-    )
+        auth_service = AuthService(
+            config.base_url_frontend_qa,
+        )
 
-    token = auth_service.generate_token()
+        token = auth_service.generate_token()
 
-    client.set_auth_token(token)
+        client.set_auth_token(token)
 
-    yield client
+        yield client
 
-    client.close()
-    auth_service.close()
+        client.close()
+        auth_service.close()
 
 
 @pytest.fixture(scope="function")
 def created_order_id(order_service_client) -> str:
-    """Create order and return order ID."""
-    payload = CreateOrderTestData.get_valid_create_order_payload()
+        """Create order and return order ID."""
+        payload = CreateOrderTestData.get_valid_create_order_payload()
 
-    response = order_service_client.post(
-        CreateOrderTestData.ENDPOINT_CREATE_ORDER,
-        json=payload,
-    )
+        response = order_service_client.post(
+            CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+            json=payload,
+        )
 
-    ResponseValidator.validate_status_code(
-        response,
-        [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
-        ],
-    )
+        ResponseValidator.validate_status_code(
+            response,
+            [
+                CreateOrderTestData.STATUS_CREATED,
+                CreateOrderTestData.STATUS_OK,
+            ],
+        )
 
-    json_data = ResponseValidator.validate_json_response(response)
+        json_data = ResponseValidator.validate_json_response(response)
 
-    assert json_data.get("data"), "Created order ID should be present"
+        assert json_data.get("data"), "Created order ID should be present"
 
-    return json_data["data"]
+        return json_data["data"]
 
 
-    @pytest.fixture(scope="function")
-    def order_with_line_id(created_order_id) -> str:
+@pytest.fixture(scope="function")
+def order_with_line_id(created_order_id) -> str:
         """Return order ID because create order payload already creates one line."""
         return created_order_id
 
