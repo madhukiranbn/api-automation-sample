@@ -10,6 +10,11 @@ environment variables:
     JUNIT_XML       - Path to the JUnit XML produced by pytest.
     HTML_REPORT     - Path to the pytest-html report (referenced in summary).
     ARTIFACT_NAME   - Name of the uploaded artifact containing the reports.
+    ARTIFACT_URL    - (Optional) Direct URL to the uploaded artifact (output
+                      of the actions/upload-artifact@v4 step). Preferred
+                      target when present.
+    RUN_URL         - (Optional) Direct URL to the workflow run; used as a
+                      fallback when ARTIFACT_URL is unavailable.
 
 The script never raises on missing/unparsable input — it produces a clear
 warning section instead so the workflow keeps reporting useful information
@@ -28,7 +33,7 @@ def _parse_junit(path: Path) -> Optional[dict]:
     """Parse a JUnit XML file and return aggregated counters.
 
     Returns None if the file is missing or cannot be parsed. Handles both
-    `<testsuites>` and single `<testsuite>` document roots.
+    ``<testsuites>`` and single ``<testsuite>`` document roots.
     """
     if not path.exists():
         return None
@@ -62,7 +67,27 @@ def _parse_junit(path: Path) -> Optional[dict]:
     }
 
 
-def _render(suite_name: str, html_report: str, artifact_name: str, data: Optional[dict]) -> str:
+def _list_custom_reports(reports_dir: Path) -> list[str]:
+    """Return the basenames of any auto-generated custom summary HTMLs.
+
+    The repo's ``conftest.py`` writes ``custom_summary_report_<timestamp>.html``
+    on session finish; surfacing the actual filename in the summary makes it
+    obvious to reviewers what's bundled inside the downloaded artifact.
+    """
+    if not reports_dir.is_dir():
+        return []
+    return sorted(p.name for p in reports_dir.glob("custom_summary_report_*.html"))
+
+
+def _render(
+    suite_name: str,
+    html_report: str,
+    artifact_name: str,
+    artifact_url: str,
+    run_url: str,
+    custom_reports: list[str],
+    data: Optional[dict],
+) -> str:
     """Render the Markdown section for one test suite."""
     lines = [f"## :test_tube: {suite_name}", ""]
 
@@ -93,10 +118,30 @@ def _render(suite_name: str, html_report: str, artifact_name: str, data: Optiona
             f"| Pass Rate | {pass_rate:.1f}% |",
             f"| Duration  | {data['duration']:.2f}s |",
             "",
-            f"HTML report: `{html_report}` (download from artifact **{artifact_name}**).",
-            "",
         ]
     )
+
+    # Artifact / report links — prefer the per-artifact direct URL when
+    # available; otherwise deep-link to the run page's Artifacts section.
+    lines.append("### :package: Reports")
+    lines.append("")
+    if artifact_url:
+        lines.append(
+            f"- **Artifact:** [`{artifact_name}`]({artifact_url}) "
+            "(direct download)"
+        )
+    elif run_url:
+        lines.append(
+            f"- **Artifact:** [`{artifact_name}`]({run_url}#artifacts) "
+            "(download from the workflow run page)"
+        )
+    else:
+        lines.append(f"- **Artifact:** `{artifact_name}`")
+    lines.append(f"- **Pytest HTML report:** `{Path(html_report).name}`")
+    if custom_reports:
+        bullet_list = ", ".join(f"`{name}`" for name in custom_reports)
+        lines.append(f"- **Custom summary report(s):** {bullet_list}")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -105,10 +150,23 @@ def main() -> int:
     junit_xml = os.environ.get("JUNIT_XML", "")
     html_report = os.environ.get("HTML_REPORT", "")
     artifact_name = os.environ.get("ARTIFACT_NAME", "test-report")
+    artifact_url = os.environ.get("ARTIFACT_URL", "")
+    run_url = os.environ.get("RUN_URL", "")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
 
     data = _parse_junit(Path(junit_xml)) if junit_xml else None
-    section = _render(suite_name, html_report, artifact_name, data)
+    reports_dir = Path(html_report).parent if html_report else Path("reports")
+    custom_reports = _list_custom_reports(reports_dir)
+
+    section = _render(
+        suite_name=suite_name,
+        html_report=html_report,
+        artifact_name=artifact_name,
+        artifact_url=artifact_url,
+        run_url=run_url,
+        custom_reports=custom_reports,
+        data=data,
+    )
 
     # Always echo to the action log so the data is visible there too.
     print(section)

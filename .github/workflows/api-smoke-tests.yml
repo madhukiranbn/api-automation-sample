@@ -48,6 +48,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    # Expose the artifact URL so the aggregate job can render a direct link.
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -69,9 +73,30 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p reports
+          # JUnit XML is produced solely as machine-readable input for the
+          # GitHub Step Summary step below — it is removed before upload so
+          # the artifact only contains the human-readable HTML reports.
           python -m pytest -m smoke -v \
             --html=reports/smoke_report.html --self-contained-html \
             --junitxml=reports/smoke_results.xml
+
+      - name: List report files (debug)
+        if: always()
+        run: ls -la reports/ || true
+
+      - name: Upload smoke test report
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-report
+          # Ship only human-readable HTML reports. The JUnit XML stays on
+          # disk for the publish-summary step but is excluded here.
+          path: |
+            reports/smoke_report.html
+            reports/custom_summary_report_*.html
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Publish smoke test summary
         if: always()
@@ -80,18 +105,9 @@ jobs:
           JUNIT_XML: reports/smoke_results.xml
           HTML_REPORT: reports/smoke_report.html
           ARTIFACT_NAME: smoke-test-report
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
-
-      - name: Upload smoke test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-test-report
-          path: |
-            reports/smoke_report.html
-            reports/smoke_results.xml
-          if-no-files-found: warn
-          retention-days: 14
 
       - name: Fail job if smoke tests failed
         if: always() && steps.smoke.outcome == 'failure'
@@ -106,6 +122,10 @@ jobs:
     name: Regression Tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
+
+    # Expose the artifact URL so the aggregate job can render a direct link.
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
 
     steps:
       - name: Checkout repository
@@ -128,9 +148,30 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p reports
+          # JUnit XML is produced solely as machine-readable input for the
+          # GitHub Step Summary step below — it is removed before upload so
+          # the artifact only contains the human-readable HTML reports.
           python -m pytest -m api -v \
             --html=reports/regression_report.html --self-contained-html \
             --junitxml=reports/regression_results.xml
+
+      - name: List report files (debug)
+        if: always()
+        run: ls -la reports/ || true
+
+      - name: Upload regression test report
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-test-report
+          # Ship only human-readable HTML reports. The JUnit XML stays on
+          # disk for the publish-summary step but is excluded here.
+          path: |
+            reports/regression_report.html
+            reports/custom_summary_report_*.html
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Publish regression test summary
         if: always()
@@ -139,18 +180,9 @@ jobs:
           JUNIT_XML: reports/regression_results.xml
           HTML_REPORT: reports/regression_report.html
           ARTIFACT_NAME: regression-test-report
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
-
-      - name: Upload regression test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: regression-test-report
-          path: |
-            reports/regression_report.html
-            reports/regression_results.xml
-          if-no-files-found: warn
-          retention-days: 14
 
       - name: Fail job if regression tests failed
         if: always() && steps.regression.outcome == 'failure'
@@ -171,16 +203,30 @@ jobs:
 
     steps:
       - name: Write aggregate summary
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SMOKE_RESULT: ${{ needs.smoke-tests.result }}
+          REGRESSION_RESULT: ${{ needs.regression-tests.result }}
+          SMOKE_ARTIFACT_URL: ${{ needs.smoke-tests.outputs.artifact-url }}
+          REGRESSION_ARTIFACT_URL: ${{ needs.regression-tests.outputs.artifact-url }}
         run: |
+          # Build a per-row artifact link. Falls back to the run-level
+          # #artifacts deep link when the per-artifact URL is unavailable
+          # (for example, when the upload step itself was skipped).
+          smoke_link="[smoke-test-report](${SMOKE_ARTIFACT_URL:-${RUN_URL}#artifacts})"
+          regression_link="[regression-test-report](${REGRESSION_ARTIFACT_URL:-${RUN_URL}#artifacts})"
+
           {
             echo "# :clipboard: API Test Run — Aggregate Result"
             echo ""
-            echo "| Suite | Result |"
-            echo "| --- | --- |"
-            echo "| Smoke Tests      | ${{ needs.smoke-tests.result }} |"
-            echo "| Regression Tests | ${{ needs.regression-tests.result }} |"
+            echo "| Suite            | Result              | Artifact          |"
+            echo "| ---              | ---                 | ---               |"
+            echo "| Smoke Tests      | ${SMOKE_RESULT}     | ${smoke_link}     |"
+            echo "| Regression Tests | ${REGRESSION_RESULT}| ${regression_link}|"
             echo ""
             echo "Detailed per-suite metrics are available in each job's summary."
+            echo ""
+            echo "[:link: Open workflow run page](${RUN_URL})"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Gate on overall result
