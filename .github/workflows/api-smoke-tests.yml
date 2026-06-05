@@ -44,3 +44,12 @@ jobs:
         with:
           name: smoke-test-report
           path: reports/
+
+      - name: Run regression API tests
+        run: python -m pytest -m api -v --html=reports/regression_report.html --self-contained-html
+
+      - name: Upload regression HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-test-report
+          path: reports/
