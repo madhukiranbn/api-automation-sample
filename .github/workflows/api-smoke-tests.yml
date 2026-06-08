@@ -9,7 +9,7 @@ on:
       - PLN-8559
 
   schedule:
-    - cron: "30 8 * * 1"  # Every Monday 2:00 PM IST
+    - cron: "50 12 * * 1"  
   workflow_dispatch:
     inputs:
       python-version:
