@@ -3,7 +3,7 @@ name: API Regression Tests
 on:
   push:
     branches:
-      - Developement
+      - Development
       - QA
       - PLN-8559
   schedule:

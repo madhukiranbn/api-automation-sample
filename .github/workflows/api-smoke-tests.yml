@@ -3,7 +3,7 @@ name: API Smoke Tests
 on:
   push:
     branches:
-      - Developement
+      - Development
       - QA
       - PLN-8559
   schedule:
