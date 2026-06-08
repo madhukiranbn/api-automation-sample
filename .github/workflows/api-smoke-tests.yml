@@ -1,154 +1,156 @@
-name: API Automation Tests
+name: API Automation Smoke Tests
 
 on:
   push:
     branches:
-      - Dev
+      - main
+      - Development
       - QA
       - PLN-8559
 
   schedule:
-    - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
-
+    - cron: "30 8 * * 1"  # Every Monday 2:00 PM IST
   workflow_dispatch:
+    inputs:
+      python-version:
+        description: "Python version to use"
+        required: false
+        default: "3.11"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
+  ENVIRONMENT: qa
+  BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+  BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+  BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+  PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+  PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+  WS_NAME: ${{ secrets.WS_NAME }}
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
+  # -------------------------------------------------------------------------
+  # Smoke tests — fast critical-path checks.
+  # -------------------------------------------------------------------------
   smoke-tests:
     name: Smoke Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+      result: ${{ steps.smoke.outcome }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
       - name: Run smoke tests
-        run: python -m pytest -m smoke -v --html=reports/smoke_report.html --self-contained-html
+        id: smoke
+        continue-on-error: true
+        run: |
+          mkdir -p reports
+          # JUnit XML is produced solely as machine-readable input for the
+          # GitHub Step Summary step below — it is removed before upload so
+          # the artifact only contains the human-readable HTML reports.
+          python -m pytest -m smoke -v \
+            --html=reports/smoke_report.html --self-contained-html \
+            --junitxml=reports/smoke_results.xml
 
-      - name: Upload smoke HTML report
+      - name: List report files (debug)
+        if: always()
+        run: ls -la reports/ || true
+
+      - name: Upload smoke test report
+        id: upload
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-report
-          path: reports/
+          path: |
+            reports/smoke_report.html
+            reports/custom_summary_report_*.html
+          if-no-files-found: warn
+          retention-days: 14
 
-  regression-tests:
-    name: Regression API Tests
+      - name: Publish smoke test summary
+        if: always()
+        env:
+          SUITE_NAME: Smoke Tests
+          JUNIT_XML: reports/smoke_results.xml
+          HTML_REPORT: reports/smoke_report.html
+          ARTIFACT_NAME: smoke-test-report
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python .github/scripts/publish_test_summary.py
+
+      - name: Fail job if smoke tests failed
+        if: always() && steps.smoke.outcome == 'failure'
+        run: |
+          echo "::error::Smoke tests failed. See the job summary for details."
+          exit 1
+
+  # -------------------------------------------------------------------------
+  # Aggregate summary — always runs, even if the smoke job fails.
+  # Provides a single PASS/FAIL gate at the workflow level.
+  # -------------------------------------------------------------------------
+  report-summary:
+    name: Aggregate Report
     runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
+    needs: [smoke-tests]
+    if: always()
+    timeout-minutes: 5
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Write aggregate summary
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SMOKE_RESULT: ${{ needs.smoke-tests.result }}
+          SMOKE_ARTIFACT_URL: ${{ needs.smoke-tests.outputs.artifact-url }}
+        run: |
+          # Build a per-row artifact link. Falls back to the run-level
+          # #artifacts deep link when the per-artifact URL is unavailable
+          # (for example, when the upload step itself was skipped).
+          smoke_link="[smoke-test-report](${SMOKE_ARTIFACT_URL:-${RUN_URL}#artifacts})"
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+          {
+            echo "# :clipboard: API Smoke Test Run — Aggregate Result"
+            echo ""
+            echo "| Suite            | Result              | Artifact          |"
+            echo "| ---              | ---                 | ---               |"
+            echo "| Smoke Tests      | ${SMOKE_RESULT}     | ${smoke_link}     |"
+            echo ""
+            echo "Detailed per-suite metrics are available in the smoke job's summary."
+            echo ""
+            echo "[:link: Open workflow run page](${RUN_URL})"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run regression API tests
-        run: python -m pytest -m api -v --html=reports/regression_report.html --self-contained-html
-
-      - name: Upload regression HTML report
-        uses: actions/upload-artifact@v4
-        with:
-          name: regression-test-report
-          path: reports/
-
-  order-service-tests:
-    name: Order Service Tests
-    runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run Order Service tests
-        run: python -m pytest tests/order_service -v --html=reports/order_service_report.html --self-contained-html
-
-      - name: Upload Order Service HTML report
-        uses: actions/upload-artifact@v4
-        with:
-          name: order-service-test-report
-          path: reports/
-
-  settings-service-tests:
-    name: Settings Service Tests
-    runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run Settings Service tests
-        run: python -m pytest tests/settings_service -v --html=reports/settings_service_report.html --self-contained-html
-
-      - name: Upload Settings Service HTML report
-        uses: actions/upload-artifact@v4
-        with:
-          name: settings-service-test-report
-          path: reports/
+      - name: Gate on overall result
+        run: |
+          smoke="${{ needs.smoke-tests.result }}"
+          if [[ "$smoke" != "success" ]]; then
+            echo "::error::Smoke test suite did not succeed (smoke=$smoke)."
+            exit 1
+          fi
+          echo "Smoke test suite succeeded."
