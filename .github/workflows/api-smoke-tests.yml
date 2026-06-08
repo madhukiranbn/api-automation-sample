@@ -9,7 +9,7 @@ on:
       - PLN-8559
 
   schedule:
-    - cron: "50 12 * * 1"  
+    - cron: "50 13 * * 1"
   workflow_dispatch:
     inputs:
       python-version:
