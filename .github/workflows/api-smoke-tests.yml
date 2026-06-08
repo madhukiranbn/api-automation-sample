@@ -1,4 +1,4 @@
-name: API Smoke Tests
+name: API Automation Smoke Tests
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - Development
       - QA
       - PLN-8559
+
   schedule:
     - cron: "30 8 * * 1"  # Every Monday 2:00 PM IST
   workflow_dispatch:

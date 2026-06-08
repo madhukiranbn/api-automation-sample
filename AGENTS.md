@@ -146,6 +146,284 @@ python -m pytest tests/settings_service -v -m security
 
 ---
 
+---
+
+### Task 4 — Device Configuration API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Device Configuration API (`POST /api/settings/devices`). 15 test cases were created covering positive, negative, and security scenarios.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Device Configuration | `/api/settings/devices` | POST | 15 |
+
+**Total Test Cases:** 15 (5 positive, 9 negative, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_create_device_configuration_returns_success` | Positive / Smoke |
+| 2 | `test_create_device_configuration_response_structure` | Positive |
+| 3 | `test_create_device_configuration_returns_valid_device_id` | Positive |
+| 4 | `test_create_device_configuration_response_time` | Positive / Performance |
+| 5 | `test_create_multiple_devices_with_unique_numbers_returns_success` | Positive |
+| 6 | `test_create_device_with_duplicate_device_number_returns_error` | Negative |
+| 7 | `test_create_device_with_missing_model_id_returns_error` | Negative |
+| 8 | `test_create_device_with_null_model_id_returns_error` | Negative |
+| 9 | `test_create_device_with_missing_controller_id_returns_error` | Negative |
+| 10 | `test_create_device_with_null_controller_id_returns_error` | Negative |
+| 11 | `test_create_device_with_missing_device_number_returns_error` | Negative |
+| 12 | `test_create_device_with_blank_device_number_returns_error` | Negative |
+| 13 | `test_create_device_with_invalid_model_id_guid_returns_error` | Negative |
+| 14 | `test_create_device_with_invalid_controller_id_guid_returns_error` | Negative |
+| 15 | `test_create_device_with_malformed_guid_values_returns_error` | Negative |
+| 16 | `test_create_device_with_empty_payload_returns_error` | Negative |
+| 17 | `test_create_device_with_no_body_returns_error` | Negative |
+| 18 | `test_create_device_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/device_configuration_test_data.py` — `DeviceConfigurationTestData`
+- `tests/settings_service/test_device_configuration_api.py` — `TestCreateDeviceConfigurationAPI`
+
+**Developer Notes Applied:**
+- `modelId` fetched at runtime from `settings.DeviceModel` via `DBClient` (QA DB)
+- `controllerId` fetched at runtime from `settings.DeviceController` via `DBClient` (QA DB)
+- Graceful fallback to hardcoded GUIDs if DB is unreachable (`FALLBACK_MODEL_ID`, `FALLBACK_CONTROLLER_ID`)
+- New record creation uses `"id": "00000000-0000-0000-0000-000000000000"` (NULL_GUID)
+- `deviceNumber` is generated uniquely per test using `DEV_{timestamp}_{uuid4[:8]}` to satisfy DB uniqueness constraint (`TenantId + ZoneId + DeviceNumber`)
+- `zoneId` is a random GUID per test execution
+- `created_device_id` fixture available for future GET/PUT/DELETE test expansion
+
+**DB Integration Added:**
+- `utils/db_client.py` — reusable `DBClient` class (pyodbc-based, context manager, `fetch_all` / `fetch_one` / `fetch_scalar`)
+- `DB_CONNECTION_STRING` env var added to `config/settings.py` (`config.db_connection_string`) and `.env.example`
+- `pyodbc==5.2.0` added to `requirements.txt`
+- SQL queries used:
+  - `SELECT TOP 1 CAST(Id AS NVARCHAR(36)) FROM settings.DeviceModel`
+  - `SELECT TOP 1 CAST(Id AS NVARCHAR(36)) FROM settings.DeviceController`
+- `scripts/verify_db_connection.py` — standalone DB connection verification script
+- Azure firewall must whitelist the test runner IP to enable live DB fetching; fallback GUIDs used when DB is unreachable
+
+---
+
+### Task 5 — Get Device Information API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Get Device Information API (`GET /api/settings/devices/information?id={deviceId}`). 11 test cases were created covering positive, negative, and security scenarios. The device ID is obtained at runtime by first creating a device via `POST /api/settings/devices` and capturing the returned `data` field.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get Device Information | `/api/settings/devices/information` | GET | 11 |
+
+**Total Test Cases:** 11 (6 positive, 4 negative, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_device_information_returns_200` | Positive / Smoke |
+| 2 | `test_get_device_information_response_structure` | Positive |
+| 3 | `test_get_device_information_data_fields_match_created_device` | Positive |
+| 4 | `test_get_device_information_includes_device_models_list` | Positive |
+| 5 | `test_get_device_information_includes_device_controllers_list` | Positive |
+| 6 | `test_get_device_information_data_types` | Positive |
+| 7 | `test_get_device_information_with_non_existing_id_returns_404_or_400` | Negative |
+| 8 | `test_get_device_information_with_invalid_id_format_returns_400` | Negative |
+| 9 | `test_get_device_information_with_null_guid_returns_400_or_404` | Negative |
+| 10 | `test_get_device_information_without_id_param_returns_400` | Negative |
+| 11 | `test_get_device_information_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `tests/settings_service/test_get_device_information_api.py` — `TestGetDeviceInformationAPI`
+- `test_data/settings_service/device_configuration_test_data.py` — extended with `ENDPOINT_DEVICE_INFORMATION`, `EXPECTED_DEVICE_INFO_DATA_FIELDS`, `get_device_information_params()`
+
+**Setup Pattern:**
+- `created_device_id` fixture calls `POST /api/settings/devices` first, captures `data` (device GUID), then passes it as `?id=` query param to the GET endpoint
+- Validates `deviceModels` and `deviceControllers` lookup lists are returned in the response
+- Validates all 30 data fields and their types
+
+---
+
+### Task 6 — Get Devices List API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Get Devices List API (`GET /api/settings/devices`). 10 test cases were created covering positive, negative, and security scenarios. The `ZoneId` filter value is obtained at runtime via a 3-step setup chain.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get Devices List | `/api/settings/devices` | GET | 10 |
+
+**Total Test Cases:** 10 (7 positive, 2 negative, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_devices_without_zone_filter_returns_200` | Positive / Smoke |
+| 2 | `test_get_devices_response_structure` | Positive |
+| 3 | `test_get_devices_filtered_by_zone_id_returns_created_device` | Positive |
+| 4 | `test_get_devices_filtered_by_zone_id_all_items_match_zone` | Positive |
+| 5 | `test_get_devices_device_preference_fields_structure` | Positive |
+| 6 | `test_get_devices_pagination_limits_results` | Positive |
+| 7 | `test_get_devices_records_total_is_non_negative` | Positive |
+| 8 | `test_get_devices_with_non_existing_zone_id_returns_empty_list` | Negative |
+| 9 | `test_get_devices_with_invalid_zone_id_format_returns_400_or_200` | Negative |
+| 10 | `test_get_devices_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `tests/settings_service/test_get_devices_api.py` — `TestGetDevicesAPI`
+- `test_data/settings_service/device_configuration_test_data.py` — extended with `ENDPOINT_DEVICES_LIST`, `EXPECTED_DEVICES_LIST_DATA_FIELDS`, `EXPECTED_DEVICE_PREFERENCE_FIELDS`, `get_devices_list_default_params()`, `get_devices_list_params_with_zone()`
+
+**Setup Chain (3 steps):**
+1. `POST /api/settings/devices` → create device, capture `device_id` from `data` field
+2. `GET /api/settings/devices/information?id={device_id}` → capture `zoneId` from response
+3. `GET /api/settings/devices?ZoneId={zone_id}` → validate filtered devices list
+
+**Total tests across all 3 device API files: 39** (18 POST + 11 GET info + 10 GET list)
+
+---
+
+### Task 7 — Zone Update All Devices API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Zone Update All Devices API (`PUT /api/settings/devices/zone-update-all`). 10 test cases were created covering positive, negative, and security scenarios. The `zoneId` is obtained at runtime via a 2-step setup chain (POST device → GET device information → capture zoneId).
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Zone Update All Devices | `/api/settings/devices/zone-update-all` | PUT | 10 |
+
+**Total Test Cases:** 10 (4 positive, 5 negative, 1 security)
+
+**API Behaviour:**
+- When `zoneId` is provided: bulk-updates communication settings for all device configuration records in the specified zone only.
+- When `zoneId` is omitted: bulk-updates communication settings for ALL device configuration records across all zones.
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_zone_update_all_returns_success` | Positive / Smoke |
+| 2 | `test_zone_update_all_response_structure` | Positive |
+| 3 | `test_zone_update_all_data_field_is_true` | Positive |
+| 4 | `test_zone_update_all_without_zone_id_updates_all_devices` | Positive |
+| 5 | `test_zone_update_all_with_null_zone_id_returns_error` | Negative |
+| 6 | `test_zone_update_all_with_non_existing_zone_id_returns_error_or_success` | Negative |
+| 7 | `test_zone_update_all_with_malformed_zone_id_returns_error` | Negative |
+| 8 | `test_zone_update_all_with_empty_payload_returns_error` | Negative |
+| 9 | `test_zone_update_all_with_no_body_returns_error` | Negative |
+| 10 | `test_zone_update_all_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `tests/settings_service/test_put_zone_update_all_api.py` — `TestPutZoneUpdateAllAPI`
+- `test_data/settings_service/device_configuration_test_data.py` — extended with `ENDPOINT_ZONE_UPDATE_ALL`, `get_valid_zone_update_payload()`, and 4 invalid payload factory methods
+
+**Setup Chain (2 steps):**
+1. `POST /api/settings/devices` → create device, capture `device_id` from `data` field
+2. `GET /api/settings/devices/information?id={device_id}` → capture `zoneId` from response
+
+**Total tests across all 4 device API files: 49** (18 POST + 11 GET info + 10 GET list + 10 PUT zone-update-all)
+
+---
+
+### Task 8 — Delete Device Configuration API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Delete Device Configuration API (`DELETE /api/settings/devices/{id}`). 9 test cases were created covering positive, negative, and security scenarios. The device ID is obtained at runtime by first creating a device via `POST /api/settings/devices` and capturing the returned `data` field.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Delete Device Configuration | `/api/settings/devices/{id}` | DELETE | 9 |
+
+**Total Test Cases:** 9 (4 positive, 4 negative, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_delete_device_configuration_returns_success` | Positive / Smoke |
+| 2 | `test_delete_device_configuration_response_structure` | Positive |
+| 3 | `test_delete_device_configuration_data_field_is_true` | Positive |
+| 4 | `test_delete_device_configuration_is_no_longer_accessible` | Positive — verifies GET returns 404 after delete |
+| 5 | `test_delete_same_device_twice_returns_not_found` | Negative |
+| 6 | `test_delete_device_with_non_existing_id_returns_404` | Negative |
+| 7 | `test_delete_device_with_invalid_id_format_returns_400` | Negative |
+| 8 | `test_delete_device_with_null_guid_returns_400_or_404` | Negative |
+| 9 | `test_delete_device_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `tests/settings_service/test_delete_device_configuration_api.py` — `TestDeleteDeviceConfigurationAPI`
+- `test_data/settings_service/device_configuration_test_data.py` — extended with `get_delete_device_endpoint(device_id)`
+
+**Setup Pattern:**
+- `created_device_id` fixture calls `POST /api/settings/devices` first, captures `data` (device GUID), then uses it as `{id}` path param in the DELETE endpoint
+- Post-delete verification: `test_delete_device_configuration_is_no_longer_accessible` calls `GET /api/settings/devices/information?id={id}` after deletion and asserts 404/400
+
+**Total tests across all 5 device API files: 58** (18 POST + 11 GET info + 10 GET list + 10 PUT zone-update-all + 9 DELETE)
+
+---
+
+---
+
+### Task 9 — Settings Lookup API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Settings Lookup APIs (POST, GET, PUT, DELETE). 45 test cases were created across 4 separate test files covering positive, negative, and security scenarios for both `userfield1` and `userfield2` list names.
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Lookup Entry (userfield1) | `/api/settings/lookup/userfield1` | POST | 9 |
+| 2 | Get Lookup List (userfield1) | `/api/settings/lookup/userfield1` | GET | 6 |
+| 3 | Create Lookup Entry (userfield2) | `/api/settings/lookup/userfield2` | POST | 4 |
+| 4 | Get Lookup List (userfield2) | `/api/settings/lookup/userfield2` | GET | 4 |
+| 5 | Update Lookup Entry (userfield1) | `/api/settings/lookup/userfield1/{id}` | PUT | 9 |
+| 6 | Update Lookup Entry (userfield2) | `/api/settings/lookup/userfield2/{id}` | PUT | 4 |
+| 7 | Delete Lookup Entry | `/api/settings/lookup/{id}` | DELETE | 9 |
+
+**Total Test Cases:** 45 (26 positive, 13 negative, 6 security — across all list names and methods)
+
+**Test Class Breakdown:**
+
+| Class | File | Tests |
+|-------|------|-------|
+| `TestPostLookupUserfield1API` | `test_post_lookup_api.py` | 9 (3 positive, 5 negative, 1 security) |
+| `TestPostLookupUserfield2API` | `test_post_lookup_api.py` | 4 (3 positive, 1 security) |
+| `TestGetLookupUserfield1API` | `test_get_lookup_api.py` | 6 (4 positive, 1 negative, 1 security) |
+| `TestGetLookupUserfield2API` | `test_get_lookup_api.py` | 4 (3 positive, 1 security) |
+| `TestPutLookupUserfield1API` | `test_put_lookup_api.py` | 9 (3 positive, 5 negative, 1 security) |
+| `TestPutLookupUserfield2API` | `test_put_lookup_api.py` | 4 (3 positive, 1 security) |
+| `TestDeleteLookupAPI` | `test_delete_lookup_api.py` | 9 (5 positive, 3 negative, 1 security) |
+
+**Key Files:**
+- `test_data/settings_service/lookup_test_data.py` — `LookupTestData`
+- `tests/settings_service/test_post_lookup_api.py` — POST tests
+- `tests/settings_service/test_get_lookup_api.py` — GET tests
+- `tests/settings_service/test_put_lookup_api.py` — PUT tests
+- `tests/settings_service/test_delete_lookup_api.py` — DELETE tests
+
+**Design Decisions:**
+- `newValue` is generated uniquely per test using `AUTO_{timestamp}_{uuid4[:8]}` to avoid duplicate entries
+- `oldValue` is intentionally empty on POST (API returns empty string for oldValue on insert)
+- PUT setup chain: POST → GET list → find entry by codeValue → capture `id` and `codeValue` → PUT
+- DELETE setup chain: POST → GET list → find entry by codeValue → capture `id` → DELETE
+- Cross-list negative test: using a userfield1 `id` in a userfield2 PUT returns `LOOKUP_NOT_FOUND`
+- DELETE endpoint uses only `id` (no `listName` in path); response `data.value` = deleted codeValue
+- Separate test files per HTTP method: one file per verb
+
+---
+
 ## Notes for Future Conversations
 
 1. **DEF-003 fix needed:** Rename the second `TestSystemLogicSettingsAPI` class in `test_system_logic_settings_api.py` to `TestSystemLogicSettingsVerificationAPI` to prevent silent test collection override.

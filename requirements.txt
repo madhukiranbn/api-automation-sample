@@ -16,3 +16,6 @@ jsonschema==4.21.1
 
 # Logging
 colorlog==6.8.2
+
+# Database
+pyodbc==5.2.0
