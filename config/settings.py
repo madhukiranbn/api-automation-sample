@@ -79,6 +79,9 @@ class Config:
         self.database_url = os.getenv("DATABASE_URL")
         self.redis_url = os.getenv("REDIS_URL")
 
+        # SQL Server connection string for QA DB reference data lookups
+        self.db_connection_string = os.getenv("DB_CONNECTION_STRING")
+
     def _get_base_url(self) -> str:
         """Return environment-specific base URL."""
         env_key = f"BASE_URL_{self.environment.upper()}"
