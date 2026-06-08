@@ -3,11 +3,12 @@ name: API Smoke Tests
 on:
   push:
     branches:
+      - main
       - Development
       - QA
       - PLN-8559
   schedule:
-    - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
+    - cron: "30 8 * * 1"  # Every Monday 2:00 PM IST
   workflow_dispatch:
     inputs:
       python-version:
