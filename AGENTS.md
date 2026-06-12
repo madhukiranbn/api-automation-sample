@@ -424,11 +424,103 @@ Full API automation coverage was implemented for the PickPro 2.0 Settings Lookup
 
 ---
 
+---
+
+### Task 10 — Get Induction Settings API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Get Induction Settings API (`GET /api/settings/induction`). 13 test cases were created covering positive and security scenarios. The response contains 8 grouped sections covering all induction configuration areas. PUT endpoints for each section will be automated when cURLs are provided.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get Induction Settings | `/api/settings/induction` | GET | 13 |
+
+**Total Test Cases:** 13 (12 positive, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_induction_settings_returns_200` | Positive / Smoke |
+| 2 | `test_get_induction_settings_response_structure` | Positive |
+| 3 | `test_get_induction_settings_data_sections_present` | Positive — validates all 8 sections |
+| 4 | `test_get_induction_settings_system_settings_structure` | Positive — 13 fields |
+| 5 | `test_get_induction_settings_pick_settings_structure` | Positive — 11 fields |
+| 6 | `test_get_induction_settings_putaway_settings_structure` | Positive — 14 fields |
+| 7 | `test_get_induction_settings_print_settings_structure` | Positive — 12 fields |
+| 8 | `test_get_induction_settings_misc_settings_structure` | Positive — 7 fields |
+| 9 | `test_get_induction_settings_reel_tracking_structure` | Positive — 11 fields |
+| 10 | `test_get_induction_settings_pick_tote_induction_structure` | Positive — 4 fields |
+| 11 | `test_get_induction_settings_auto_print_putaway_structure` | Positive — 3 fields |
+| 12 | `test_get_induction_settings_data_types` | Positive — type assertions across all sections |
+| 13 | `test_get_induction_settings_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/induction_settings_test_data.py` — `InductionSettingsTestData` (inherits `APIStatusCodes`)
+- `tests/settings_service/test_get_induction_settings_api.py` — `TestGetInductionSettingsAPI`
+
+**Response Sections Validated:**
+
+| Section | Fields |
+|---------|--------|
+| `systemSettings` | 13 fields (useDefaultFilter, defaultBatchQty, stripScan, etc.) |
+| `pickSettings` | 11 fields (autoSelectPickOrders, pickOrderSort, etc.) |
+| `putAwaySettings` | 14 fields (autoPutAwayToteIds, defaultPutAwayPriority, etc.) |
+| `printSettings` | 12 fields (autoPrintCrossDockLabel, maxNumberOfPutAwayLabels, etc.) |
+| `miscSettings` | 7 fields (trackInductionLocation, defaultSuperBatchSize, etc.) |
+| `reelTracking` | 11 fields (userField1–userField10, orderNumberPrefix) |
+| `pickToteInductionSettings` | 4 fields (maxQuantityPerToteNonSuperBatch, defaultZoneGroup, etc.) |
+| `autoPrintPutAway` | 3 fields (autoPrintPutAwayLabel, autoPrintPutAwayLabelsFilterField, etc.) |
+
+**PUT APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 2 | Update System Settings | `/api/settings/induction/system` | PUT | 6 |
+| 3 | Update Pick Settings | `/api/settings/induction/pick` | PUT | 6 |
+| 4 | Update Put Away Settings | `/api/settings/induction/putaway` | PUT | 6 |
+| 5 | Update Print Settings | `/api/settings/induction/print` | PUT | 6 |
+| 6 | Update Misc Settings | `/api/settings/induction/misc` | PUT | 6 |
+| 7 | Update Reel Tracking Settings | `/api/settings/induction/reel-tracking` | PUT | 6 |
+| 8 | Update Pick Tote Induction Settings | `/api/settings/induction/pick-tote-induction` | PUT | 6 |
+| 9 | Update Auto Print Put Away Settings | `/api/settings/induction/auto-print-putaway` | PUT | 6 |
+
+**Total Test Cases (all induction APIs): 61** (13 GET + 48 PUT)
+
+**PUT Test Coverage per section (6 tests each):**
+1. Smoke — returns success, data=true, correct message
+2. Response structure — validates success/data/message/errorCode
+3. Persists via GET — PUT then GET to verify values updated
+4. Empty payload — expects 400/422
+5. No body — expects 400/415/422
+6. Security — no auth → 401/403
+
+**PUT Test Files:**
+- `tests/settings_service/test_put_induction_system_api.py` — `TestPutInductionSystemSettingsAPI`
+- `tests/settings_service/test_put_induction_pick_api.py` — `TestPutInductionPickSettingsAPI`
+- `tests/settings_service/test_put_induction_putaway_api.py` — `TestPutInductionPutAwaySettingsAPI`
+- `tests/settings_service/test_put_induction_print_api.py` — `TestPutInductionPrintSettingsAPI`
+- `tests/settings_service/test_put_induction_misc_api.py` — `TestPutInductionMiscSettingsAPI`
+- `tests/settings_service/test_put_induction_reel_tracking_api.py` — `TestPutInductionReelTrackingSettingsAPI`
+- `tests/settings_service/test_put_induction_pick_tote_induction_api.py` — `TestPutInductionPickToteInductionSettingsAPI`
+- `tests/settings_service/test_put_induction_auto_print_putaway_api.py` — `TestPutInductionAutoPrintPutAwaySettingsAPI`
+
+---
+
 ## Notes for Future Conversations
 
 1. **DEF-003 fix needed:** Rename the second `TestSystemLogicSettingsAPI` class in `test_system_logic_settings_api.py` to `TestSystemLogicSettingsVerificationAPI` to prevent silent test collection override.
 2. **DEF-001 backend fix:** The Pod Setup API team should align PUT/PATCH request field names with GET response field names (or document the intentional mapping).
 3. **DEF-002 backend fix:** Investigate `printPickLabelBatch` persistence in Location Assignment API.
 4. **DEF-004 backend fix:** All PUT/PATCH endpoints should validate required fields and return 400/422 on empty payload.
-5. **Order Service tests** exist in `tests/order_service/` (16 test files) but execution evidence for that service has not yet been prepared.
-6. **Auth tests** exist in `tests/auth/test_login_api.py`.
+5. **DEF-005 — Induction Settings PUT APIs Accept Empty Payload and Reset Values to Default:**
+   - **Jira Title:** Call API Put Induction Print Settings with empty body will reset all values to default
+   - **Description:** Run Put Induction Settings Print API with empty body `{}`. Validate the updated values.
+   - **Actual Result:** PUT Induction Settings APIs with empty body `{}` return HTTP 200 and reset all values to defaults.
+   - **Expected Result:** Expected a validation message (HTTP 400/422) or no values are updated.
+   - **Note:** This behavior is across all 8 Induction PUT APIs (system, pick, putaway, print, misc, reel-tracking, pick-tote-induction, auto-print-putaway).
+   - **Failing Tests (8):** `test_put_induction_*_with_empty_payload_returns_error` in each of the 8 PUT induction test files.
+6. **Order Service tests** exist in `tests/order_service/` (16 test files) but execution evidence for that service has not yet been prepared.
+7. **Auth tests** exist in `tests/auth/test_login_api.py`.
