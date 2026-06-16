@@ -11,6 +11,7 @@ import pytest
 
 from config.settings import config
 from services.api_client import APIClient
+from utils.coverage_metrics_report import CoverageMetricsReport
 from utils.custom_html_report import CustomHTMLReport
 from utils.logger import get_logger
 
@@ -35,16 +36,32 @@ def setup_test_environment():
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Capture test result and log separator after test execution."""
+    """
+    Capture test result, feed both CustomHTMLReport and CoverageMetricsReport,
+    and log a separator after each test execution.
+    """
     outcome = yield
     report = outcome.get_result()
 
     setattr(item, f"rep_{report.when}", report)
 
     if report.when == "call":
+        # --- Existing custom HTML report (unchanged) ---
         CustomHTMLReport.add_result(
             nodeid=report.nodeid,
             outcome=report.outcome,
+        )
+
+        # --- Coverage metrics report: collect marker names as strings ---
+        marker_names = [
+            marker.name
+            for marker in item.iter_markers()
+        ]
+
+        CoverageMetricsReport.add_result(
+            nodeid=report.nodeid,
+            outcome=report.outcome,
+            markers=marker_names,
         )
 
         logger.info("=" * 90)
@@ -55,16 +72,35 @@ def pytest_runtest_makereport(item, call):
 
 
 def pytest_sessionfinish(session, exitstatus):
-    """Generate custom HTML summary report with timestamp."""
+    """
+    Generate both reports at the end of the test session:
+      1. Custom HTML summary report (existing)
+      2. API Automation Coverage Metrics report (new)
+    Both are timestamped and written to the reports/ directory.
+    """
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     report_dir = Path("reports")
     report_dir.mkdir(exist_ok=True)
 
-    report_path = report_dir / f"custom_summary_report_{timestamp}.html"
+    # --- Existing custom summary report (unchanged) ---
+    custom_report_path = report_dir / f"custom_summary_report_{timestamp}.html"
 
     CustomHTMLReport.generate(
-        output_path=str(report_path),
+        output_path=str(custom_report_path),
+    )
+
+    # --- New coverage metrics report ---
+    coverage_report_path = (
+        report_dir / f"api_automation_coverage_metrics_{timestamp}.html"
+    )
+
+    CoverageMetricsReport.generate(
+        output_path=str(coverage_report_path),
+    )
+
+    logger.info(
+        f"Coverage metrics report generated: {coverage_report_path}"
     )
 
 

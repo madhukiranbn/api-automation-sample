@@ -509,6 +509,126 @@ Full API automation coverage was implemented for the PickPro 2.0 Get Induction S
 
 ---
 
+---
+
+### Task 11 — API Automation Coverage Metrics Report
+
+**Summary:**
+Enhanced the framework to generate a comprehensive client-ready API automation coverage metrics HTML report automatically at the end of every pytest session. The report clearly answers "What does automation coverage mean?" with 9 sections covering API coverage, test case coverage, definition of done, execution results, and planned metrics.
+
+**Files Created / Updated:**
+
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | Created/Updated — `CoverageMetricsReport` class + `API_COVERAGE_DATA` + `TEST_CASE_COVERAGE_DATA` configurable dicts |
+| `conftest.py` | Updated — added import + integrated into both hooks |
+
+**Report Output:**
+```
+reports/api_automation_coverage_metrics_YYYYMMDD_HHMMSS.html
+```
+Generated automatically after every pytest run. Never overwrites previous reports.
+
+**Report Sections:**
+
+| Section | Content |
+|---------|---------|
+| Section 1: Executive Summary | 12 KPI tiles: Total, Passed, Failed, Skipped, Pass %, Smoke, Security, Delivered APIs, Automated APIs, API Coverage %, Automated TCs, TC Coverage % |
+| Section 1A: API Automation Coverage | Per-service: Delivered / Automated / Pending / API Coverage % (from `API_COVERAGE_DATA` dict) |
+| Section 1B: Test Case Coverage | Per-service: Total / Automated / Pending / TC Coverage % (from `TEST_CASE_COVERAGE_DATA` dict) |
+| Section 1C: Definition of Done Coverage | 10-row quality checklist: Covered / Partial / Planned / Out of Scope |
+| Section 2: Service-wise Execution Summary | Execution results per service (renamed from "Service-wise Coverage") |
+| Section 3: HTTP Method Coverage | GET / POST / PUT / PATCH / DELETE breakdown |
+| Section 4: Scenario Type Coverage | Multi-label: Positive / Negative / Validation / Security / Performance / Smoke |
+| Section 5: API / File-wise Execution Summary | Per test file breakdown (renamed from "API/File-wise Coverage") |
+| Section 6: Coverage Metrics — Current & Planned | Updated statuses: Captured / Captured-In-Progress / Planned / Out of Scope |
+
+**Configurable Data (update as APIs are automated):**
+```python
+# In utils/coverage_metrics_report.py — top of file
+API_COVERAGE_DATA = {
+    "Order Service":    {"delivered": 18, "automated": 18, "pending": 0},
+    "Settings Service": {"delivered": 51, "automated": 31, "pending": 20},
+    "Auth Service":     {"delivered": 3,  "automated": 3,  "pending": 0},
+}
+TEST_CASE_COVERAGE_DATA = {
+    "Order Service":    {"total": 180, "automated": 150, "pending": 30},
+    "Settings Service": {"total": 220, "automated": 170, "pending": 50},
+    "Auth Service":     {"total": 15,  "automated": 15,  "pending": 0},
+}
+```
+
+**Scenario Classification (multi-label — a test can belong to multiple types):**
+
+| Scenario | Logic |
+|----------|-------|
+| Security | Marker `security` OR name contains `without_auth / unauthorized / forbidden` |
+| Performance | Marker `performance` OR name contains `response_time / performance` |
+| Smoke | Marker `smoke` |
+| Negative | Name contains `invalid / missing / empty / error / not_found / null / blank / duplicate / malformed / no_body / without` |
+| Validation | Name contains `structure / schema / data_type / validation / response_structure / fields_present` |
+| Positive | All others (also applied to Smoke tests not classified as Negative/Validation/Security) |
+
+**conftest.py Changes:**
+- Added `from utils.coverage_metrics_report import CoverageMetricsReport`
+- `pytest_runtest_makereport`: extracts marker names via `item.iter_markers()` and calls `CoverageMetricsReport.add_result(nodeid, outcome, markers)`
+- `pytest_sessionfinish`: calls `CoverageMetricsReport.generate(output_path)` after existing `CustomHTMLReport.generate()` — both reports generated, neither removed
+
+**Pytest Run Commands:**
+```bash
+python -m pytest -m api -v
+python -m pytest -m smoke -v
+python -m pytest tests/order_service -v
+python -m pytest tests/settings_service -v
+```
+
+---
+
+---
+
+### Task 12 — Workstation API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Workstation APIs (POST, GET, PUT, DELETE). 35 test cases were created across 4 separate test files covering positive, negative, and security scenarios.
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Workstation | `/api/workstations` | POST | 10 |
+| 2 | Get Workstations List | `/api/workstations?page=&pageSize=&isActive=&isLogixProWS=&isBulkProWS=` | GET | 9 |
+| 3 | Update Workstation | `/api/workstations/{id}` | PUT | 8 |
+| 4 | Delete Workstation | `/api/workstations/{id}` | DELETE | 8 |
+
+**Total Test Cases:** 35 (18 positive, 13 negative, 4 security)
+
+**Key Files:**
+- `test_data/settings_service/workstation_test_data.py` — `WorkstationTestData`
+- `tests/settings_service/test_post_workstation_api.py` — `TestPostWorkstationAPI`
+- `tests/settings_service/test_get_workstations_api.py` — `TestGetWorkstationsAPI`
+- `tests/settings_service/test_put_workstation_api.py` — `TestPutWorkstationAPI`
+- `tests/settings_service/test_delete_workstation_api.py` — `TestDeleteWorkstationAPI`
+
+**Design Decisions:**
+- `workstationCode` generated at runtime using `uuid4()` — must be unique per tenant (duplicate returns `WORKSTATION_CODE_CONFLICT` 409)
+- `bpLabelPrinterId` is a known valid printer GUID from QA environment: `fc98fac0-dc48-439a-af13-159427aaf595`
+- PUT and DELETE require the workstation `id` returned by POST (`data.id`)
+- GET supports optional filters: `isActive`, `isLogixProWS`, `isBulkProWS`
+- DELETE response `data` field is a string: `"Workstation deleted successfully."`
+- Second DELETE on same id returns 404 with `WORKSTATION_NOT_FOUND`
+- All 4 test files are fully independent — each has its own `settings_client` fixture and setup chain
+- `workstationName` is optional — omitting it is valid (API accepts and creates successfully)
+- `POST /api/workstations` and `GET /api/workstations` are intentionally public (`[AllowAnonymous]`) — used prior to user login. Tests validate this as positive behavior.
+- `PUT /api/workstations/{id}` and `DELETE /api/workstations/{id}` require authentication (401/403 without token).
+- `page=0` causes HTTP 500 from the backend — test catches `RetryError` as accepted behavior. Backend fix required: return 400/422 for invalid page values.
+
+**Setup Chains:**
+- **GET**: POST → capture id → GET list → assert workstation present
+- **PUT**: POST → capture id + workstationCode → PUT
+- **DELETE**: POST → capture id → DELETE → GET → assert workstation absent
+
+---
+
 ## Notes for Future Conversations
 
 1. **DEF-003 fix needed:** Rename the second `TestSystemLogicSettingsAPI` class in `test_system_logic_settings_api.py` to `TestSystemLogicSettingsVerificationAPI` to prevent silent test collection override.
