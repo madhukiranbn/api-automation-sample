@@ -1,20 +1,21 @@
 """
 API Automation Coverage Metrics Report Generator.
 
-Generates a client-ready HTML coverage metrics report with:
-  - Section 1:  Executive Summary (KPI tiles including API & TC coverage)
-  - Section 1A: API Automation Coverage (configurable per-service data)
-  - Section 1B: Test Case Coverage (configurable per-service data)
-  - Section 1C: Definition of Done Coverage (static quality checklist)
+Generates a Confluence-ready, client-facing HTML coverage metrics report with:
+  - Section 1:  Executive Summary (KPI tiles)
+  - Section 1A: Automation Coverage (Automated APIs vs Delivered APIs)
+  - Section 1B: Definition of Done (DoD) — API Automation
   - Section 2:  Service-wise Execution Summary
   - Section 3:  HTTP Method Coverage
-  - Section 4:  Scenario Type Coverage (multi-label: Positive/Negative/Validation/Security/Performance/Smoke)
+  - Section 4:  Scenario Type Coverage (multi-label)
   - Section 5:  API / File-wise Execution Summary
-  - Section 6:  Coverage Metrics — Current & Planned
+
+Metric Formulas:
+  Automation Coverage % = (Automated APIs / Total Delivered APIs) × 100
 
 Usage:
     Called automatically from conftest.pytest_sessionfinish hook.
-    Report written to: reports/api_automation_coverage_metrics_YYYYMMDD_HHMMSS.html
+    Report written to: reports/pickpro_api_automation_metrics_YYYY_MM_DD_HHMMSS.html
 """
 
 from pathlib import Path
@@ -27,36 +28,36 @@ from pathlib import Path
 
 API_COVERAGE_DATA = {
     "Order Service": {
-        "delivered": 18,
+        "delivered": 19,
         "automated": 18,
-        "pending": 0,
+        "pending": 1,
     },
     "Settings Service": {
         "delivered": 51,
-        "automated": 31,
-        "pending": 20,
+        "automated": 39,
+        "pending": 12,
     },
     "Auth Service": {
-        "delivered": 3,
-        "automated": 3,
+        "delivered": 1,
+        "automated": 1,
         "pending": 0,
     },
 }
 
 TEST_CASE_COVERAGE_DATA = {
     "Order Service": {
-        "total": 180,
-        "automated": 150,
-        "pending": 30,
+        "total": 144,
+        "automated": 144,
+        "pending": 0,
     },
     "Settings Service": {
-        "total": 220,
-        "automated": 170,
-        "pending": 50,
+        "total": 276,
+        "automated": 276,
+        "pending": 10,
     },
     "Auth Service": {
-        "total": 15,
-        "automated": 15,
+        "total": 2,
+        "automated": 2,
         "pending": 0,
     },
 }
@@ -263,19 +264,19 @@ class CoverageMetricsReport:
     def _coverage_row(
         cls,
         label: str,
-        delivered: int,
+        total: int,
         automated: int,
         pending: int,
         bold: bool = False,
     ) -> str:
         """Render a row for API/TC coverage tables."""
-        pct = round((automated / delivered) * 100, 1) if delivered else 0.0
+        pct = round((automated / total) * 100, 1) if total else 0.0
         pct_color = cls._pct_color(pct)
         tag = "th" if bold else "td"
         return (
             f"<tr>"
             f"<{tag}>{label}</{tag}>"
-            f"<{tag}>{delivered}</{tag}>"
+            f"<{tag}>{total}</{tag}>"
             f"<{tag} style='color:#27ae60'>{automated}</{tag}>"
             f"<{tag} style='color:#e74c3c'>{pending}</{tag}>"
             f"<{tag} style='color:{pct_color};font-weight:bold'>{pct}%</{tag}>"
@@ -334,16 +335,27 @@ class CoverageMetricsReport:
         total_delivered = sum(v["delivered"] for v in API_COVERAGE_DATA.values())
         total_automated_api = sum(v["automated"] for v in API_COVERAGE_DATA.values())
         total_pending_api = sum(v["pending"] for v in API_COVERAGE_DATA.values())
-        overall_api_pct = round((total_automated_api / total_delivered) * 100, 1) if total_delivered else 0.0
+
+        overall_api_pct = (
+            round((total_automated_api / total_delivered) * 100, 1)
+            if total_delivered
+            else 0.0
+        )
 
         # ---- TC coverage aggregations ---------------------------------
         total_tc = sum(v["total"] for v in TEST_CASE_COVERAGE_DATA.values())
         total_automated_tc = sum(v["automated"] for v in TEST_CASE_COVERAGE_DATA.values())
         total_pending_tc = sum(v["pending"] for v in TEST_CASE_COVERAGE_DATA.values())
-        overall_tc_pct = round((total_automated_tc / total_tc) * 100, 1) if total_tc else 0.0
+
+        overall_tc_pct = (
+            round((total_automated_tc / total_tc) * 100, 1)
+            if total_tc
+            else 0.0
+        )
+
 
         # ---- Timestamp label ------------------------------------------
-        ts_label = Path(output_path).stem.replace("api_automation_coverage_metrics_", "")
+        ts_label = Path(output_path).stem.replace("pickpro_api_automation_metrics_", "")
 
         # ================================================================
         # Section 1 — Executive Summary
@@ -394,16 +406,11 @@ class CoverageMetricsReport:
                 </div>
                 <div class="kpi-card" style="border-top:4px solid {api_pct_color}">
                     <div class="kpi-value" style="color:{api_pct_color}">{overall_api_pct}%</div>
-                    <div class="kpi-label">API Coverage</div>
+                    <div class="kpi-label">Automation Coverage %</div>
                 </div>
                 <div class="kpi-card kpi-orange">
                     <div class="kpi-value">{total_automated_tc}</div>
                     <div class="kpi-label">Automated Test Cases</div>
-                </div>
-                <div class="kpi-card" style="border-top:4px solid {tc_pct_color}">
-                    <div class="kpi-value" style="color:{tc_pct_color}">{overall_tc_pct}%</div>
-                    <div class="kpi-label">TC Coverage</div>
-                </div>
             </div>
         </div>
         """
@@ -422,10 +429,10 @@ class CoverageMetricsReport:
 
         sec1a = f"""
         <div class="section">
-            <h2>&#128268; Section 1A: API Automation Coverage</h2>
+            <h2>&#128268; Section 1A: Automation Coverage</h2>
             <p class="note" style="margin-bottom:14px">
                 Shows how many of the delivered APIs have been automated.
-                <b>API Coverage % = Automated APIs / Delivered APIs × 100</b>
+                <b>Automation Coverage % = (Automated APIs / Total Delivered APIs) × 100</b>
             </p>
             <table>
                 <tr>
@@ -433,7 +440,7 @@ class CoverageMetricsReport:
                     <th>Delivered APIs</th>
                     <th>Automated APIs</th>
                     <th>Pending APIs</th>
-                    <th>API Coverage %</th>
+                    <th>Automation Coverage %</th>
                 </tr>
                 {sec1a_rows}
             </table>
@@ -441,56 +448,75 @@ class CoverageMetricsReport:
         """
 
         # ================================================================
-        # Section 1B — Test Case Coverage
+        # Estimated Test Case Coverage (Manual Input)
         # ================================================================
-        sec1b_rows = ""
-        for svc, data in TEST_CASE_COVERAGE_DATA.items():
-            sec1b_rows += cls._coverage_row(
-                svc, data["total"], data["automated"], data["pending"]
-            )
-        sec1b_rows += cls._coverage_row(
-            "TOTAL", total_tc, total_automated_tc, total_pending_tc, bold=True
-        )
+        # sec1b_rows = ""
+        # for svc, data in TEST_CASE_COVERAGE_DATA.items():
+        #     sec1b_rows += cls._coverage_row(
+        #         svc, data["total"], data["automated"], data["pending"]
+        #     )
+        # sec1b_rows += cls._coverage_row(
+        #     "TOTAL", total_tc, total_automated_tc, total_pending_tc, bold=True
+        # )
 
-        sec1b = f"""
-        <div class="section">
-            <h2>&#128203; Section 1B: Test Case Coverage</h2>
-            <p class="note" style="margin-bottom:14px">
-                Shows how many of the planned test cases have been automated.
-                <b>TC Coverage % = Automated Test Cases / Total Test Cases × 100</b>
-            </p>
-            <table>
-                <tr>
-                    <th>Service</th>
-                    <th>Total Test Cases</th>
-                    <th>Automated Test Cases</th>
-                    <th>Pending Test Cases</th>
-                    <th>Test Case Coverage %</th>
-                </tr>
-                {sec1b_rows}
-            </table>
-        </div>
-        """
+        # sec1b = f"""
+        # <div class="section">
+        #     <h2>&#128203; Section 1B: Test Case Coverage</h2>
+        #     <p class="note" style="margin-bottom:14px">
+        #         Shows how many of the identified test cases have been automated.
+        #         <b>Test Case Coverage % = (Automated Test Cases / Total Identified Test Cases) × 100</b>
+        #     </p>
+        #     <table>
+        #         <tr>
+        #             <th>Service</th>
+        #             <th>Total Test Cases</th>
+        #             <th>Automated Test Cases</th>
+        #             <th>Pending Test Cases</th>
+        #             <th>Test Case Coverage %</th>
+        #         </tr>
+        #         {sec1b_rows}
+        #     </table>
+        # </div>
+        # """
 
         # ================================================================
-        # Section 1C — Definition of Done Coverage
+        # Section 1C — Definition of Done (DoD) — API Automation
         # ================================================================
-        dod_rows = [
-            ("Positive Testing",                    "Covered",      "#27ae60", "Happy path scenarios validated for all automated APIs."),
-            ("Negative Testing",                    "Covered",      "#27ae60", "Invalid inputs, missing fields, null values, and error conditions validated."),
-            ("Request Validation",                  "Covered",      "#27ae60", "Payload structure, required fields, and data types validated before sending."),
-            ("Response Validation",                 "Covered",      "#27ae60", "Status codes, response body, and JSON structure validated for every test."),
-            ("Response Structure / Schema Validation", "Covered",   "#27ae60", "All expected fields, data types, and nested objects validated per API."),
-            ("Authentication Testing",              "Covered",      "#27ae60", "Dynamic token generation via AuthService for every test. No hardcoded tokens."),
-            ("Security Testing",                    "Partial",      "#f39c12", "Unauthorized access (401/403) validated. OWASP/penetration testing out of scope."),
-            ("Performance / Response Time Validation", "Partial",   "#f39c12", "Response time thresholds validated per test. Load/stress testing out of scope."),
-            ("Requirement Traceability",            "Planned",      "#e67e22", "Jira/AgileTest mapping planned. Requires Jira project configuration."),
-            ("Backend Code / Integration Coverage", "Out of Scope", "#95a5a6", "Requires backend source-code instrumentation. Not applicable for black-box API automation."),
+        # DoD criteria rows: criterion, met status, color, description
+        dod_criteria_rows = [
+            ("Positive scenarios are automated",          "&#10003; Met", "#27ae60", "Happy path / success scenarios validated for all automated APIs."),
+            ("Negative scenarios are automated",          "&#10003; Met", "#27ae60", "Error conditions, invalid inputs, missing fields, and boundary cases validated."),
+            ("Request validation is covered",             "&#10003; Met", "#27ae60", "Payload structure, required fields, and data types validated before each request."),
+            ("Response validation is covered",            "&#10003; Met", "#27ae60", "Status codes, response body, and JSON structure validated for every test."),
+            ("Status code validation is covered",         "&#10003; Met", "#27ae60", "HTTP status codes (200, 201, 400, 401, 404, 409, 422, 500) asserted per scenario."),
         ]
 
-        sec1c_rows = ""
-        for area, status, color, desc in dod_rows:
-            sec1c_rows += (
+        sec1c_dod_rows = ""
+        for criterion, met, color, desc in dod_criteria_rows:
+            sec1c_dod_rows += (
+                f"<tr>"
+                f"<td><b>{criterion}</b></td>"
+                f"<td><span class='badge' style='background:{color}20;color:{color};border:1px solid {color}'>{met}</span></td>"
+                f"<td>{desc}</td>"
+                f"</tr>"
+            )
+
+        # Quality coverage checklist rows
+        quality_rows = [
+            ("Positive Testing",                       "Covered", "#27ae60", "Happy path scenarios validated for all automated APIs."),
+            ("Negative Testing",                       "Covered", "#27ae60", "Invalid inputs, missing fields, null values, and error conditions validated."),
+            ("Request Validation",                     "Covered", "#27ae60", "Payload structure, required fields, and data types validated before sending."),
+            ("Response Validation",                    "Covered", "#27ae60", "Status codes, response body, and JSON structure validated for every test."),
+            ("Response Structure / Schema Validation", "Covered", "#27ae60", "All expected fields, data types, and nested objects validated per API."),
+            ("Authentication Testing",                 "Covered", "#27ae60", "Dynamic token generation via AuthService for every test. No hardcoded tokens."),
+            ("Security Testing",                       "Partial", "#f39c12", "Unauthorized access (401/403) validated. OWASP/penetration testing out of scope."),
+            ("Performance / Response Time Validation", "Partial", "#f39c12", "Response time thresholds validated per test. Load/stress testing out of scope."),
+            ("Requirement Traceability",               "Planned", "#e67e22", "Jira/AgileTest mapping planned. Requires Jira project configuration."),
+        ]
+
+        sec1c_quality_rows = ""
+        for area, status, color, desc in quality_rows:
+            sec1c_quality_rows += (
                 f"<tr>"
                 f"<td><b>{area}</b></td>"
                 f"<td><span class='badge' style='background:{color}20;color:{color};border:1px solid {color}'>{status}</span></td>"
@@ -500,14 +526,28 @@ class CoverageMetricsReport:
 
         sec1c = f"""
         <div class="section">
-            <h2>&#9989; Section 1C: Definition of Done Coverage</h2>
+            <h2>&#9989; Section 1B: Definition of Done (DoD) — API Automation</h2>
+            <p class="note" style="margin-bottom:14px">
+                An API / service is considered <b>Automation Complete</b> only when all mandatory validation criteria are met
+                and overall test case coverage is <b>&ge; 85%</b>.
+            </p>
+            <h3 style="font-size:14px;color:#1a237e;margin-bottom:12px;margin-top:4px">DoD Criteria Checklist</h3>
+            <table>
+                <tr>
+                    <th style="width:38%">Criterion</th>
+                    <th style="width:12%">Status</th>
+                    <th>Notes</th>
+                </tr>
+                {sec1c_dod_rows}
+            </table>
+            <h3 style="font-size:14px;color:#1a237e;margin-bottom:12px;margin-top:22px">Quality Coverage Summary</h3>
             <table>
                 <tr>
                     <th style="width:28%">Coverage Area</th>
                     <th style="width:12%">Status</th>
                     <th>Description</th>
                 </tr>
-                {sec1c_rows}
+                {sec1c_quality_rows}
             </table>
         </div>
         """
@@ -616,45 +656,6 @@ class CoverageMetricsReport:
                     <th>Passed</th><th>Failed</th><th>Skipped</th><th>Pass %</th>
                 </tr>
                 {sec5_rows}
-            </table>
-        </div>
-        """
-
-        # ================================================================
-        # Section 6 — Coverage Metrics: Current & Planned (updated statuses)
-        # ================================================================
-        metrics_rows = [
-            ("API Coverage",                        "Captured",             "#27ae60", "Number of APIs automated vs total delivered APIs. Tracked per service and HTTP method."),
-            ("Test Execution Coverage",             "Captured",             "#27ae60", "Total tests executed, passed, failed, skipped and pass rate. Reported per service and per file."),
-            ("Test Scenario Coverage",              "Captured",             "#27ae60", "Breakdown of Positive, Negative, Validation, Security, Performance, and Smoke scenarios."),
-            ("Test Case Coverage",                  "Captured / In Progress", "#2980b9", "Automated vs planned test cases per service. Data maintained in API_COVERAGE_DATA / TEST_CASE_COVERAGE_DATA dictionaries."),
-            ("Requirement / Test Case Traceability","Planned",              "#e67e22", "Mapping of automated tests to Jira stories via AgileTest or Xray. Requires Jira project setup."),
-            ("Defect Detection Rate",               "Planned",              "#e67e22", "Ratio of defects found by automation vs total defects. Requires Jira defect linking to test runs."),
-            ("Code / Integration Coverage",         "Out of Scope",         "#95a5a6", "Backend code coverage requires source-code instrumentation. Not applicable for black-box API automation."),
-            ("Flakiness Rate",                      "Planned",              "#e67e22", "Percentage of tests with inconsistent results across runs. Requires multi-run history tracking."),
-            ("Mean Time to Detect (MTTD)",          "Planned",              "#e67e22", "Average time from defect introduction to detection. Requires CI pipeline integration with build timestamps."),
-        ]
-
-        sec6_rows = ""
-        for metric, status, color, desc in metrics_rows:
-            sec6_rows += (
-                f"<tr>"
-                f"<td><b>{metric}</b></td>"
-                f"<td><span class='badge' style='background:{color}20;color:{color};border:1px solid {color}'>{status}</span></td>"
-                f"<td>{desc}</td>"
-                f"</tr>"
-            )
-
-        sec6 = f"""
-        <div class="section">
-            <h2>&#128218; Section 6: Coverage Metrics — Current &amp; Planned</h2>
-            <table>
-                <tr>
-                    <th style="width:25%">Metric</th>
-                    <th style="width:18%">Status</th>
-                    <th>Description</th>
-                </tr>
-                {sec6_rows}
             </table>
         </div>
         """
@@ -782,13 +783,11 @@ class CoverageMetricsReport:
 
 {sec1}
 {sec1a}
-{sec1b}
 {sec1c}
 {sec2}
 {sec3}
 {sec4}
 {sec5}
-{sec6}
 
 <div class="footer">
     Generated by PickPro 2.0 API Automation Framework &nbsp;|&nbsp; {Path(output_path).name}

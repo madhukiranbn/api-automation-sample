@@ -629,6 +629,110 @@ Full API automation coverage was implemented for the PickPro 2.0 Workstation API
 
 ---
 
+---
+
+### Task 12 — Workstation API Automation (Settings Service)
+---
+
+### Task 13 — Order Filter API Automation (Order Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Order Filter API (`GET /api/v2/orders`). 34 test cases were created across 2 test files (Smoke + Regression) covering all filter fields, case values, trans types, view types, order types, pagination, sorting, and negative scenarios.
+
+**Test Flow:**
+1. Create a new order via `POST /api/orders` (all values generated uniquely and stored)
+2. Execute `GET /api/v2/orders` with various filter combinations
+3. Validate returned data matches the created order
+
+**Files Created:**
+
+| File | Description |
+|------|-------------|
+| `test_data/order_service/orders_filter_test_data.py` | `OrdersFilterTestData` — all filter constants, param factory methods |
+| `tests/order_service/test_order_filters_smoke.py` | `TestOrderFiltersSmokeAPI` — 7 smoke tests |
+| `tests/order_service/test_order_filters_regression.py` | `TestOrderFiltersRegressionAPI` — 27 regression tests |
+
+**Also fixed:** `utils/custom_html_report.py` — entire class had been commented out, breaking `conftest.py` import. Restored to original working state.
+
+**Total Test Cases:** 34 (7 smoke + 27 regression)
+
+**Filter Coverage:**
+
+| Filter | Case | Tests |
+|--------|------|-------|
+| OrderNumber | Equals, Like | ✅ |
+| Notes | Equals, Like | ✅ |
+| Priority | Equals | ✅ |
+| RequiredDate | Equals, Between | ✅ |
+| OrderType | Pending, Open (parametrized) | ✅ |
+| ViewType | Order Headers, Order Lines (parametrized) | ✅ |
+| TransType | Pick, Put Away, Count (parametrized) | ✅ |
+| Pagination | First page, Second page, No records | ✅ |
+| Sorting | OrderNumber ASC, DESC | ✅ |
+| Combined | OrderNumber + OrderType | ✅ |
+| Negative | Invalid column, invalid date, missing Value2, invalid ViewType/OrderType, non-existing order | ✅ |
+| Security | No auth → 401/403 | ✅ |
+
+**Run Commands:**
+```bash
+# Smoke tests only
+python -m pytest tests/order_service/test_order_filters_smoke.py -v -m smoke
+
+# Regression tests only
+python -m pytest tests/order_service/test_order_filters_regression.py -v
+
+# Both together
+python -m pytest tests/order_service/test_order_filters_smoke.py tests/order_service/test_order_filters_regression.py -v
+```
+
+---
+
+---
+
+### Task 14 — Settings Lookup Entry API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Settings Lookup Entry APIs (POST, GET, PUT, DELETE). 39 test cases were created across 4 separate test files covering all 6 supported listKey values, positive, negative, and security scenarios.
+
+**API Endpoint Pattern:** `/api/settings/lookup/entry/{listKey}` and `/api/settings/lookup/entry/{id}`
+
+**Supported listKey values:** `BlindInduct`, `HotMove`, `HotPick`, `HotPut`, `ShortPick`, `PutAwayChangeQty`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Lookup Entry | `/api/settings/lookup/entry/{listKey}` | POST | 13 |
+| 2 | Get Lookup Entries | `/api/settings/lookup/entry/{listKey}` | GET | 12 |
+| 3 | Update Lookup Entry | `/api/settings/lookup/entry/{listKey}/{id}` | PUT | 7 |
+| 4 | Delete Lookup Entry | `/api/settings/lookup/entry/{id}` | DELETE | 7 |
+
+**Total Test Cases:** 39
+
+**Key Files:**
+- `test_data/settings_service/lookup_entry_test_data.py` — `LookupEntryTestData`
+- `tests/settings_service/test_post_lookup_entry_api.py` — `TestPostLookupEntryAPI`
+- `tests/settings_service/test_get_lookup_entry_api.py` — `TestGetLookupEntryAPI`
+- `tests/settings_service/test_put_lookup_entry_api.py` — `TestPutLookupEntryAPI`
+- `tests/settings_service/test_delete_lookup_entry_api.py` — `TestDeleteLookupEntryAPI`
+
+**Key Design Decisions:**
+- `valueName`, `value`, and `sequence` are generated uniquely per test to avoid `LOOKUP_DUPLICATE` / `LOOKUP_SEQUENCE_DUPLICATE`
+- GET parametrized test covers all 6 valid listKey values in a single test
+- POST parametrized test covers HotPut, ShortPick, PutAwayChangeQty (BlindInduct/HotMove/HotPick covered by other tests)
+- DELETE endpoint uses only `{id}` — no listKey in path (unlike POST/GET/PUT)
+- PUT/DELETE setup: POST → capture id → PUT/DELETE
+- DELETE end-to-end: POST → DELETE → GET → assert entry absent
+
+**Error Codes:**
+- `LOOKUP_SEQUENCE_DUPLICATE` — duplicate sequence in a list
+- `LOOKUP_DUPLICATE` — duplicate value in a list
+- `LOOKUP_LIST_UNKNOWN` — invalid listKey
+- `LOOKUP_NOT_FOUND` — id not found (DELETE)
+- `VALIDATION_ERROR` — invalid payload (e.g. leading zeros in sequence)
+
+---
+
 ## Notes for Future Conversations
 
 1. **DEF-003 fix needed:** Rename the second `TestSystemLogicSettingsAPI` class in `test_system_logic_settings_api.py` to `TestSystemLogicSettingsVerificationAPI` to prevent silent test collection override.

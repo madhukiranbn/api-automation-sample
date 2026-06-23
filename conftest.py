@@ -78,7 +78,7 @@ def pytest_sessionfinish(session, exitstatus):
       2. API Automation Coverage Metrics report (new)
     Both are timestamped and written to the reports/ directory.
     """
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y_%m_%d_%H%M%S")
 
     report_dir = Path("reports")
     report_dir.mkdir(exist_ok=True)
@@ -92,7 +92,7 @@ def pytest_sessionfinish(session, exitstatus):
 
     # --- New coverage metrics report ---
     coverage_report_path = (
-        report_dir / f"api_automation_coverage_metrics_{timestamp}.html"
+        report_dir / f"pickpro_api_automation_metrics_{timestamp}.html"
     )
 
     CoverageMetricsReport.generate(
