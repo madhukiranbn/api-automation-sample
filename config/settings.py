@@ -35,6 +35,18 @@ class Config:
             "https://pickpro-settings-service-qa.azurewebsites.net",
         )
 
+        # BulkPro Settings API (proxied through BulkPro frontend)
+        self.base_url_bulkpro_qa = os.getenv(
+            "BASE_URL_BULKPRO_QA",
+            "https://bulkpro-frontend-qa.azurewebsites.net/settings-api",
+        )
+
+        # BulkPro Frontend URL — used for token generation for BulkPro APIs
+        self.base_url_bulkpro_frontend_qa = os.getenv(
+            "BASE_URL_BULKPRO_FRONTEND_QA",
+            "https://bulkpro-frontend-qa.azurewebsites.net",
+        )
+
 
         # Authentication
         self.api_key = os.getenv("API_KEY")

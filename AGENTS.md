@@ -424,11 +424,371 @@ Full API automation coverage was implemented for the PickPro 2.0 Settings Lookup
 
 ---
 
+---
+
+### Task 10 — Get Induction Settings API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Get Induction Settings API (`GET /api/settings/induction`). 13 test cases were created covering positive and security scenarios. The response contains 8 grouped sections covering all induction configuration areas. PUT endpoints for each section will be automated when cURLs are provided.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get Induction Settings | `/api/settings/induction` | GET | 13 |
+
+**Total Test Cases:** 13 (12 positive, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_induction_settings_returns_200` | Positive / Smoke |
+| 2 | `test_get_induction_settings_response_structure` | Positive |
+| 3 | `test_get_induction_settings_data_sections_present` | Positive — validates all 8 sections |
+| 4 | `test_get_induction_settings_system_settings_structure` | Positive — 13 fields |
+| 5 | `test_get_induction_settings_pick_settings_structure` | Positive — 11 fields |
+| 6 | `test_get_induction_settings_putaway_settings_structure` | Positive — 14 fields |
+| 7 | `test_get_induction_settings_print_settings_structure` | Positive — 12 fields |
+| 8 | `test_get_induction_settings_misc_settings_structure` | Positive — 7 fields |
+| 9 | `test_get_induction_settings_reel_tracking_structure` | Positive — 11 fields |
+| 10 | `test_get_induction_settings_pick_tote_induction_structure` | Positive — 4 fields |
+| 11 | `test_get_induction_settings_auto_print_putaway_structure` | Positive — 3 fields |
+| 12 | `test_get_induction_settings_data_types` | Positive — type assertions across all sections |
+| 13 | `test_get_induction_settings_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/induction_settings_test_data.py` — `InductionSettingsTestData` (inherits `APIStatusCodes`)
+- `tests/settings_service/test_get_induction_settings_api.py` — `TestGetInductionSettingsAPI`
+
+**Response Sections Validated:**
+
+| Section | Fields |
+|---------|--------|
+| `systemSettings` | 13 fields (useDefaultFilter, defaultBatchQty, stripScan, etc.) |
+| `pickSettings` | 11 fields (autoSelectPickOrders, pickOrderSort, etc.) |
+| `putAwaySettings` | 14 fields (autoPutAwayToteIds, defaultPutAwayPriority, etc.) |
+| `printSettings` | 12 fields (autoPrintCrossDockLabel, maxNumberOfPutAwayLabels, etc.) |
+| `miscSettings` | 7 fields (trackInductionLocation, defaultSuperBatchSize, etc.) |
+| `reelTracking` | 11 fields (userField1–userField10, orderNumberPrefix) |
+| `pickToteInductionSettings` | 4 fields (maxQuantityPerToteNonSuperBatch, defaultZoneGroup, etc.) |
+| `autoPrintPutAway` | 3 fields (autoPrintPutAwayLabel, autoPrintPutAwayLabelsFilterField, etc.) |
+
+**PUT APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 2 | Update System Settings | `/api/settings/induction/system` | PUT | 6 |
+| 3 | Update Pick Settings | `/api/settings/induction/pick` | PUT | 6 |
+| 4 | Update Put Away Settings | `/api/settings/induction/putaway` | PUT | 6 |
+| 5 | Update Print Settings | `/api/settings/induction/print` | PUT | 6 |
+| 6 | Update Misc Settings | `/api/settings/induction/misc` | PUT | 6 |
+| 7 | Update Reel Tracking Settings | `/api/settings/induction/reel-tracking` | PUT | 6 |
+| 8 | Update Pick Tote Induction Settings | `/api/settings/induction/pick-tote-induction` | PUT | 6 |
+| 9 | Update Auto Print Put Away Settings | `/api/settings/induction/auto-print-putaway` | PUT | 6 |
+
+**Total Test Cases (all induction APIs): 61** (13 GET + 48 PUT)
+
+**PUT Test Coverage per section (6 tests each):**
+1. Smoke — returns success, data=true, correct message
+2. Response structure — validates success/data/message/errorCode
+3. Persists via GET — PUT then GET to verify values updated
+4. Empty payload — expects 400/422
+5. No body — expects 400/415/422
+6. Security — no auth → 401/403
+
+**PUT Test Files:**
+- `tests/settings_service/test_put_induction_system_api.py` — `TestPutInductionSystemSettingsAPI`
+- `tests/settings_service/test_put_induction_pick_api.py` — `TestPutInductionPickSettingsAPI`
+- `tests/settings_service/test_put_induction_putaway_api.py` — `TestPutInductionPutAwaySettingsAPI`
+- `tests/settings_service/test_put_induction_print_api.py` — `TestPutInductionPrintSettingsAPI`
+- `tests/settings_service/test_put_induction_misc_api.py` — `TestPutInductionMiscSettingsAPI`
+- `tests/settings_service/test_put_induction_reel_tracking_api.py` — `TestPutInductionReelTrackingSettingsAPI`
+- `tests/settings_service/test_put_induction_pick_tote_induction_api.py` — `TestPutInductionPickToteInductionSettingsAPI`
+- `tests/settings_service/test_put_induction_auto_print_putaway_api.py` — `TestPutInductionAutoPrintPutAwaySettingsAPI`
+
+---
+
+---
+
+### Task 11 — API Automation Coverage Metrics Report
+
+**Summary:**
+Enhanced the framework to generate a comprehensive client-ready API automation coverage metrics HTML report automatically at the end of every pytest session. The report clearly answers "What does automation coverage mean?" with 9 sections covering API coverage, test case coverage, definition of done, execution results, and planned metrics.
+
+**Files Created / Updated:**
+
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | Created/Updated — `CoverageMetricsReport` class + `API_COVERAGE_DATA` + `TEST_CASE_COVERAGE_DATA` configurable dicts |
+| `conftest.py` | Updated — added import + integrated into both hooks |
+
+**Report Output:**
+```
+reports/api_automation_coverage_metrics_YYYYMMDD_HHMMSS.html
+```
+Generated automatically after every pytest run. Never overwrites previous reports.
+
+**Report Sections:**
+
+| Section | Content |
+|---------|---------|
+| Section 1: Executive Summary | 12 KPI tiles: Total, Passed, Failed, Skipped, Pass %, Smoke, Security, Delivered APIs, Automated APIs, API Coverage %, Automated TCs, TC Coverage % |
+| Section 1A: API Automation Coverage | Per-service: Delivered / Automated / Pending / API Coverage % (from `API_COVERAGE_DATA` dict) |
+| Section 1B: Test Case Coverage | Per-service: Total / Automated / Pending / TC Coverage % (from `TEST_CASE_COVERAGE_DATA` dict) |
+| Section 1C: Definition of Done Coverage | 10-row quality checklist: Covered / Partial / Planned / Out of Scope |
+| Section 2: Service-wise Execution Summary | Execution results per service (renamed from "Service-wise Coverage") |
+| Section 3: HTTP Method Coverage | GET / POST / PUT / PATCH / DELETE breakdown |
+| Section 4: Scenario Type Coverage | Multi-label: Positive / Negative / Validation / Security / Performance / Smoke |
+| Section 5: API / File-wise Execution Summary | Per test file breakdown (renamed from "API/File-wise Coverage") |
+| Section 6: Coverage Metrics — Current & Planned | Updated statuses: Captured / Captured-In-Progress / Planned / Out of Scope |
+
+**Configurable Data (update as APIs are automated):**
+```python
+# In utils/coverage_metrics_report.py — top of file
+API_COVERAGE_DATA = {
+    "Order Service":    {"delivered": 18, "automated": 18, "pending": 0},
+    "Settings Service": {"delivered": 51, "automated": 31, "pending": 20},
+    "Auth Service":     {"delivered": 3,  "automated": 3,  "pending": 0},
+}
+TEST_CASE_COVERAGE_DATA = {
+    "Order Service":    {"total": 180, "automated": 150, "pending": 30},
+    "Settings Service": {"total": 220, "automated": 170, "pending": 50},
+    "Auth Service":     {"total": 15,  "automated": 15,  "pending": 0},
+}
+```
+
+**Scenario Classification (multi-label — a test can belong to multiple types):**
+
+| Scenario | Logic |
+|----------|-------|
+| Security | Marker `security` OR name contains `without_auth / unauthorized / forbidden` |
+| Performance | Marker `performance` OR name contains `response_time / performance` |
+| Smoke | Marker `smoke` |
+| Negative | Name contains `invalid / missing / empty / error / not_found / null / blank / duplicate / malformed / no_body / without` |
+| Validation | Name contains `structure / schema / data_type / validation / response_structure / fields_present` |
+| Positive | All others (also applied to Smoke tests not classified as Negative/Validation/Security) |
+
+**conftest.py Changes:**
+- Added `from utils.coverage_metrics_report import CoverageMetricsReport`
+- `pytest_runtest_makereport`: extracts marker names via `item.iter_markers()` and calls `CoverageMetricsReport.add_result(nodeid, outcome, markers)`
+- `pytest_sessionfinish`: calls `CoverageMetricsReport.generate(output_path)` after existing `CustomHTMLReport.generate()` — both reports generated, neither removed
+
+**Pytest Run Commands:**
+```bash
+python -m pytest -m api -v
+python -m pytest -m smoke -v
+python -m pytest tests/order_service -v
+python -m pytest tests/settings_service -v
+```
+
+---
+
+---
+
+### Task 12 — Workstation API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Workstation APIs (POST, GET, PUT, DELETE). 35 test cases were created across 4 separate test files covering positive, negative, and security scenarios.
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Workstation | `/api/workstations` | POST | 10 |
+| 2 | Get Workstations List | `/api/workstations?page=&pageSize=&isActive=&isLogixProWS=&isBulkProWS=` | GET | 9 |
+| 3 | Update Workstation | `/api/workstations/{id}` | PUT | 8 |
+| 4 | Delete Workstation | `/api/workstations/{id}` | DELETE | 8 |
+
+**Total Test Cases:** 35 (18 positive, 13 negative, 4 security)
+
+**Key Files:**
+- `test_data/settings_service/workstation_test_data.py` — `WorkstationTestData`
+- `tests/settings_service/test_post_workstation_api.py` — `TestPostWorkstationAPI`
+- `tests/settings_service/test_get_workstations_api.py` — `TestGetWorkstationsAPI`
+- `tests/settings_service/test_put_workstation_api.py` — `TestPutWorkstationAPI`
+- `tests/settings_service/test_delete_workstation_api.py` — `TestDeleteWorkstationAPI`
+
+**Design Decisions:**
+- `workstationCode` generated at runtime using `uuid4()` — must be unique per tenant (duplicate returns `WORKSTATION_CODE_CONFLICT` 409)
+- `bpLabelPrinterId` is a known valid printer GUID from QA environment: `fc98fac0-dc48-439a-af13-159427aaf595`
+- PUT and DELETE require the workstation `id` returned by POST (`data.id`)
+- GET supports optional filters: `isActive`, `isLogixProWS`, `isBulkProWS`
+- DELETE response `data` field is a string: `"Workstation deleted successfully."`
+- Second DELETE on same id returns 404 with `WORKSTATION_NOT_FOUND`
+- All 4 test files are fully independent — each has its own `settings_client` fixture and setup chain
+- `workstationName` is optional — omitting it is valid (API accepts and creates successfully)
+- `POST /api/workstations` and `GET /api/workstations` are intentionally public (`[AllowAnonymous]`) — used prior to user login. Tests validate this as positive behavior.
+- `PUT /api/workstations/{id}` and `DELETE /api/workstations/{id}` require authentication (401/403 without token).
+- `page=0` causes HTTP 500 from the backend — test catches `RetryError` as accepted behavior. Backend fix required: return 400/422 for invalid page values.
+
+**Setup Chains:**
+- **GET**: POST → capture id → GET list → assert workstation present
+- **PUT**: POST → capture id + workstationCode → PUT
+- **DELETE**: POST → capture id → DELETE → GET → assert workstation absent
+
+---
+
+---
+
+### Task 12 — Workstation API Automation (Settings Service)
+---
+
+### Task 13 — Order Filter API Automation (Order Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Order Filter API (`GET /api/v2/orders`). 34 test cases were created across 2 test files (Smoke + Regression) covering all filter fields, case values, trans types, view types, order types, pagination, sorting, and negative scenarios.
+
+**Test Flow:**
+1. Create a new order via `POST /api/orders` (all values generated uniquely and stored)
+2. Execute `GET /api/v2/orders` with various filter combinations
+3. Validate returned data matches the created order
+
+**Files Created:**
+
+| File | Description |
+|------|-------------|
+| `test_data/order_service/orders_filter_test_data.py` | `OrdersFilterTestData` — all filter constants, param factory methods |
+| `tests/order_service/test_order_filters_smoke.py` | `TestOrderFiltersSmokeAPI` — 7 smoke tests |
+| `tests/order_service/test_order_filters_regression.py` | `TestOrderFiltersRegressionAPI` — 27 regression tests |
+
+**Also fixed:** `utils/custom_html_report.py` — entire class had been commented out, breaking `conftest.py` import. Restored to original working state.
+
+**Total Test Cases:** 34 (7 smoke + 27 regression)
+
+**Filter Coverage:**
+
+| Filter | Case | Tests |
+|--------|------|-------|
+| OrderNumber | Equals, Like | ✅ |
+| Notes | Equals, Like | ✅ |
+| Priority | Equals | ✅ |
+| RequiredDate | Equals, Between | ✅ |
+| OrderType | Pending, Open (parametrized) | ✅ |
+| ViewType | Order Headers, Order Lines (parametrized) | ✅ |
+| TransType | Pick, Put Away, Count (parametrized) | ✅ |
+| Pagination | First page, Second page, No records | ✅ |
+| Sorting | OrderNumber ASC, DESC | ✅ |
+| Combined | OrderNumber + OrderType | ✅ |
+| Negative | Invalid column, invalid date, missing Value2, invalid ViewType/OrderType, non-existing order | ✅ |
+| Security | No auth → 401/403 | ✅ |
+
+**Run Commands:**
+```bash
+# Smoke tests only
+python -m pytest tests/order_service/test_order_filters_smoke.py -v -m smoke
+
+# Regression tests only
+python -m pytest tests/order_service/test_order_filters_regression.py -v
+
+# Both together
+python -m pytest tests/order_service/test_order_filters_smoke.py tests/order_service/test_order_filters_regression.py -v
+```
+
+---
+
+---
+
+### Task 14 — Settings Lookup Entry API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Settings Lookup Entry APIs (POST, GET, PUT, DELETE). 39 test cases were created across 4 separate test files covering all 6 supported listKey values, positive, negative, and security scenarios.
+
+**API Endpoint Pattern:** `/api/settings/lookup/entry/{listKey}` and `/api/settings/lookup/entry/{id}`
+
+**Supported listKey values:** `BlindInduct`, `HotMove`, `HotPick`, `HotPut`, `ShortPick`, `PutAwayChangeQty`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Lookup Entry | `/api/settings/lookup/entry/{listKey}` | POST | 13 |
+| 2 | Get Lookup Entries | `/api/settings/lookup/entry/{listKey}` | GET | 12 |
+| 3 | Update Lookup Entry | `/api/settings/lookup/entry/{listKey}/{id}` | PUT | 7 |
+| 4 | Delete Lookup Entry | `/api/settings/lookup/entry/{id}` | DELETE | 7 |
+
+**Total Test Cases:** 39
+
+**Key Files:**
+- `test_data/settings_service/lookup_entry_test_data.py` — `LookupEntryTestData`
+- `tests/settings_service/test_post_lookup_entry_api.py` — `TestPostLookupEntryAPI`
+- `tests/settings_service/test_get_lookup_entry_api.py` — `TestGetLookupEntryAPI`
+- `tests/settings_service/test_put_lookup_entry_api.py` — `TestPutLookupEntryAPI`
+- `tests/settings_service/test_delete_lookup_entry_api.py` — `TestDeleteLookupEntryAPI`
+
+**Key Design Decisions:**
+- `valueName`, `value`, and `sequence` are generated uniquely per test to avoid `LOOKUP_DUPLICATE` / `LOOKUP_SEQUENCE_DUPLICATE`
+- GET parametrized test covers all 6 valid listKey values in a single test
+- POST parametrized test covers HotPut, ShortPick, PutAwayChangeQty (BlindInduct/HotMove/HotPick covered by other tests)
+- DELETE endpoint uses only `{id}` — no listKey in path (unlike POST/GET/PUT)
+- PUT/DELETE setup: POST → capture id → PUT/DELETE
+- DELETE end-to-end: POST → DELETE → GET → assert entry absent
+
+**Error Codes:**
+- `LOOKUP_SEQUENCE_DUPLICATE` — duplicate sequence in a list
+- `LOOKUP_DUPLICATE` — duplicate value in a list
+- `LOOKUP_LIST_UNKNOWN` — invalid listKey
+- `LOOKUP_NOT_FOUND` — id not found (DELETE)
+- `VALIDATION_ERROR` — invalid payload (e.g. leading zeros in sequence)
+
+---
+
+---
+
+### Task 12 — Workstation API Automation (Settings Service)
+---
+
+### Task 15 — BulkPro App API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 BulkPro App APIs (`GET /api/settings/bulkpro/App` and `PUT /api/settings/bulkpro/App/{id}`). 13 test cases were created across 2 separate test files.
+
+**Key Design Note:**
+The BulkPro APIs are accessed via a **different base URL** than the main Settings Service:
+- `config.base_url_bulkpro_qa` = `https://bulkpro-frontend-qa.azurewebsites.net/settings-api`
+- Added `BASE_URL_BULKPRO_QA` to `config/settings.py`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get BulkPro App List | `/api/settings/bulkpro/App` | GET | 6 |
+| 2 | Update BulkPro App | `/api/settings/bulkpro/App/{id}` | PUT | 7 |
+
+**Total Test Cases:** 13 (8 positive, 4 negative, 2 security — across both files)
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — `BulkProTestData`
+- `tests/settings_service/test_get_bulkpro_app_api.py` — `TestGetBulkProAppAPI`
+- `tests/settings_service/test_put_bulkpro_app_api.py` — `TestPutBulkProAppAPI`
+
+**Setup Chain (PUT):**
+1. `GET /api/settings/bulkpro/App` → capture first entry (id + all fields)
+2. `PUT /api/settings/bulkpro/App/{id}` → update using captured values
+
+**PUT Payload Fields (UpdateBulkProAppRequest):**
+`appId`, `appName`, `licenseKey`, `appUrl`, `appDisplayName`, `appOrder`, `appVersion`, `status`, `isActive`, `userSecurityEnabled`, `wsSecurityEnabled`, `sessionTimeoutMinutes`
+
+**Pending:**
+- `DELETE /api/settings/bulkpro/App/{id}` — not required for now
+- `GET /api/settings/bulkpro/config/menus` — awaiting cURL
+- `PUT /api/settings/bulkpro/config/menus/{menuName}` — awaiting cURL
+- `DELETE /api/settings/bulkpro/config/menus/{menuName}` — not required for now
+
+---
+
 ## Notes for Future Conversations
 
 1. **DEF-003 fix needed:** Rename the second `TestSystemLogicSettingsAPI` class in `test_system_logic_settings_api.py` to `TestSystemLogicSettingsVerificationAPI` to prevent silent test collection override.
 2. **DEF-001 backend fix:** The Pod Setup API team should align PUT/PATCH request field names with GET response field names (or document the intentional mapping).
 3. **DEF-002 backend fix:** Investigate `printPickLabelBatch` persistence in Location Assignment API.
 4. **DEF-004 backend fix:** All PUT/PATCH endpoints should validate required fields and return 400/422 on empty payload.
-5. **Order Service tests** exist in `tests/order_service/` (16 test files) but execution evidence for that service has not yet been prepared.
-6. **Auth tests** exist in `tests/auth/test_login_api.py`.
+5. **DEF-005 — Induction Settings PUT APIs Accept Empty Payload and Reset Values to Default:**
+   - **Jira Title:** Call API Put Induction Print Settings with empty body will reset all values to default
+   - **Description:** Run Put Induction Settings Print API with empty body `{}`. Validate the updated values.
+   - **Actual Result:** PUT Induction Settings APIs with empty body `{}` return HTTP 200 and reset all values to defaults.
+   - **Expected Result:** Expected a validation message (HTTP 400/422) or no values are updated.
+   - **Note:** This behavior is across all 8 Induction PUT APIs (system, pick, putaway, print, misc, reel-tracking, pick-tote-induction, auto-print-putaway).
+   - **Failing Tests (8):** `test_put_induction_*_with_empty_payload_returns_error` in each of the 8 PUT induction test files.
+6. **Order Service tests** exist in `tests/order_service/` (16 test files) but execution evidence for that service has not yet been prepared.
+7. **Auth tests** exist in `tests/auth/test_login_api.py`.
