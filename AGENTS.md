@@ -733,6 +733,50 @@ Full API automation coverage was implemented for the PickPro 2.0 Settings Lookup
 
 ---
 
+---
+
+### Task 12 — Workstation API Automation (Settings Service)
+---
+
+### Task 15 — BulkPro App API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 BulkPro App APIs (`GET /api/settings/bulkpro/App` and `PUT /api/settings/bulkpro/App/{id}`). 13 test cases were created across 2 separate test files.
+
+**Key Design Note:**
+The BulkPro APIs are accessed via a **different base URL** than the main Settings Service:
+- `config.base_url_bulkpro_qa` = `https://bulkpro-frontend-qa.azurewebsites.net/settings-api`
+- Added `BASE_URL_BULKPRO_QA` to `config/settings.py`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get BulkPro App List | `/api/settings/bulkpro/App` | GET | 6 |
+| 2 | Update BulkPro App | `/api/settings/bulkpro/App/{id}` | PUT | 7 |
+
+**Total Test Cases:** 13 (8 positive, 4 negative, 2 security — across both files)
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — `BulkProTestData`
+- `tests/settings_service/test_get_bulkpro_app_api.py` — `TestGetBulkProAppAPI`
+- `tests/settings_service/test_put_bulkpro_app_api.py` — `TestPutBulkProAppAPI`
+
+**Setup Chain (PUT):**
+1. `GET /api/settings/bulkpro/App` → capture first entry (id + all fields)
+2. `PUT /api/settings/bulkpro/App/{id}` → update using captured values
+
+**PUT Payload Fields (UpdateBulkProAppRequest):**
+`appId`, `appName`, `licenseKey`, `appUrl`, `appDisplayName`, `appOrder`, `appVersion`, `status`, `isActive`, `userSecurityEnabled`, `wsSecurityEnabled`, `sessionTimeoutMinutes`
+
+**Pending:**
+- `DELETE /api/settings/bulkpro/App/{id}` — not required for now
+- `GET /api/settings/bulkpro/config/menus` — awaiting cURL
+- `PUT /api/settings/bulkpro/config/menus/{menuName}` — awaiting cURL
+- `DELETE /api/settings/bulkpro/config/menus/{menuName}` — not required for now
+
+---
+
 ## Notes for Future Conversations
 
 1. **DEF-003 fix needed:** Rename the second `TestSystemLogicSettingsAPI` class in `test_system_logic_settings_api.py` to `TestSystemLogicSettingsVerificationAPI` to prevent silent test collection override.

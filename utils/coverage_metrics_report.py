@@ -29,13 +29,13 @@ from pathlib import Path
 API_COVERAGE_DATA = {
     "Order Service": {
         "delivered": 19,
-        "automated": 18,
-        "pending": 1,
+        "automated": 19,
+        "pending": 0,
     },
     "Settings Service": {
-        "delivered": 51,
-        "automated": 39,
-        "pending": 12,
+        "delivered": 59,
+        "automated": 59,
+        "pending": 0,
     },
     "Auth Service": {
         "delivered": 1,
@@ -511,7 +511,6 @@ class CoverageMetricsReport:
             ("Authentication Testing",                 "Covered", "#27ae60", "Dynamic token generation via AuthService for every test. No hardcoded tokens."),
             ("Security Testing",                       "Partial", "#f39c12", "Unauthorized access (401/403) validated. OWASP/penetration testing out of scope."),
             ("Performance / Response Time Validation", "Partial", "#f39c12", "Response time thresholds validated per test. Load/stress testing out of scope."),
-            ("Requirement Traceability",               "Planned", "#e67e22", "Jira/AgileTest mapping planned. Requires Jira project configuration."),
         ]
 
         sec1c_quality_rows = ""

@@ -71,28 +71,74 @@ def pytest_runtest_makereport(item, call):
         logger.info("=" * 90)
 
 
+def detect_execution_type(session) -> str:
+    """
+    Detect the type of test execution based on pytest CLI options.
+
+    Returns:
+        "smoke"      — when -m smoke is used
+        "regression" — when -m api is used, or both order_service and
+                       settings_service paths are selected, or the full
+                       tests/ folder is targeted
+        "custom"     — any other targeted execution (single file, etc.)
+    """
+    # Check the marker expression (-m flag)
+    marker_expr = getattr(session.config.option, "markexpr", "") or ""
+    marker_expr_lower = marker_expr.lower()
+
+    if "smoke" in marker_expr_lower:
+        return "smoke"
+
+    if "api" in marker_expr_lower:
+        return "regression"
+
+    # Check the selected paths / arguments
+    args = [str(a) for a in session.config.args]
+    args_str = " ".join(args).lower().replace("\\", "/")
+
+    # Regression: both order_service and settings_service targeted,
+    # or the full tests/ folder, or no specific path (whole suite)
+    has_order    = "order_service"    in args_str
+    has_settings = "settings_service" in args_str
+    has_tests    = "tests" in args_str and not any(
+        f in args_str for f in [".py", "order_service", "settings_service", "auth/"]
+    )
+
+    if (has_order and has_settings) or has_tests or not args:
+        return "regression"
+
+    return "custom"
+
+
 def pytest_sessionfinish(session, exitstatus):
     """
-    Generate both reports at the end of the test session:
-      1. Custom HTML summary report (existing)
-      2. API Automation Coverage Metrics report (new)
-    Both are timestamped and written to the reports/ directory.
+    Generate both reports at the end of the test session.
+
+    Report names are prefixed with the execution type:
+      smoke      → pickpro_smoke_execution_report_*  / pickpro_smoke_automation_metrics_*
+      regression → pickpro_regression_execution_report_* / pickpro_regression_automation_metrics_*
+      custom     → pickpro_custom_execution_report_*  / pickpro_custom_automation_metrics_*
+
+    Both reports are timestamped (YYYY_MM_DD_HHMMSS) and written to reports/.
     """
-    timestamp = datetime.now().strftime("%Y_%m_%d_%H%M%S")
+    timestamp      = datetime.now().strftime("%Y_%m_%d_%H%M%S")
+    exec_type      = detect_execution_type(session)
 
     report_dir = Path("reports")
     report_dir.mkdir(exist_ok=True)
 
-    # --- Existing custom summary report (unchanged) ---
-    custom_report_path = report_dir / f"custom_summary_report_{timestamp}.html"
+    # --- Custom HTML execution summary report ---
+    custom_report_path = (
+        report_dir / f"pickpro_{exec_type}_execution_report_{timestamp}.html"
+    )
 
     CustomHTMLReport.generate(
         output_path=str(custom_report_path),
     )
 
-    # --- New coverage metrics report ---
+    # --- Coverage metrics report ---
     coverage_report_path = (
-        report_dir / f"pickpro_api_automation_metrics_{timestamp}.html"
+        report_dir / f"pickpro_{exec_type}_automation_metrics_{timestamp}.html"
     )
 
     CoverageMetricsReport.generate(
@@ -100,7 +146,10 @@ def pytest_sessionfinish(session, exitstatus):
     )
 
     logger.info(
-        f"Coverage metrics report generated: {coverage_report_path}"
+        f"[{exec_type.upper()}] Execution report  : {custom_report_path}"
+    )
+    logger.info(
+        f"[{exec_type.upper()}] Coverage metrics  : {coverage_report_path}"
     )
 
 
