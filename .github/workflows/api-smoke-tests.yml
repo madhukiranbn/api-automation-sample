@@ -92,6 +92,7 @@ jobs:
           path: |
             reports/smoke_report.html
             reports/custom_summary_report_*.html
+            reports/pickpro_smoke_automation_metrics_*.html
           if-no-files-found: warn
           retention-days: 14
 
