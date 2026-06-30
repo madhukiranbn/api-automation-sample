@@ -91,6 +91,7 @@ jobs:
           path: |
             reports/regression_report.html
             reports/custom_summary_report_*.html
+            reports/pickpro_regression_automation_metrics_*.html
           if-no-files-found: warn
           retention-days: 14
 
