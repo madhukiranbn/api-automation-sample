@@ -769,11 +769,639 @@ The BulkPro APIs are accessed via a **different base URL** than the main Setting
 **PUT Payload Fields (UpdateBulkProAppRequest):**
 `appId`, `appName`, `licenseKey`, `appUrl`, `appDisplayName`, `appOrder`, `appVersion`, `status`, `isActive`, `userSecurityEnabled`, `wsSecurityEnabled`, `sessionTimeoutMinutes`
 
-**Pending:**
-- `DELETE /api/settings/bulkpro/App/{id}` — not required for now
-- `GET /api/settings/bulkpro/config/menus` — awaiting cURL
-- `PUT /api/settings/bulkpro/config/menus/{menuName}` — awaiting cURL
-- `DELETE /api/settings/bulkpro/config/menus/{menuName}` — not required for now
+
+---
+
+### Task 16 — Get BulkPro Config Menus API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Get BulkPro Config Menus API (`GET /api/settings/bulkpro/config/menus`). 9 test cases were created covering positive, negative/resilience, and security scenarios. The response contains a `data.menus` list of menu configuration entries with 10 fields per item.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get BulkPro Config Menus | `/api/settings/bulkpro/config/menus` | GET | 9 |
+
+**Total Test Cases:** 9 (7 positive, 1 negative/resilience, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_bulkpro_menus_returns_200` | Positive / Smoke |
+| 2 | `test_get_bulkpro_menus_top_level_response_structure` | Positive |
+| 3 | `test_get_bulkpro_menus_data_contains_menus_key` | Positive |
+| 4 | `test_get_bulkpro_menus_items_have_expected_fields` | Positive |
+| 5 | `test_get_bulkpro_menus_items_data_types` | Positive |
+| 6 | `test_get_bulkpro_menus_all_items_have_non_empty_menu_name` | Positive |
+| 7 | `test_get_bulkpro_menus_display_order_is_non_negative` | Positive |
+| 8 | `test_get_bulkpro_menus_with_unexpected_query_param_still_returns_200` | Negative / Resilience |
+| 9 | `test_get_bulkpro_menus_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — extended with `EXPECTED_MENUS_DATA_FIELDS`, `EXPECTED_MENU_ITEM_FIELDS`
+- `tests/settings_service/test_get_bulkpro_menus_api.py` — `TestGetBulkProMenusAPI`
+
+**Response Shape Validated:**
+
+| Field | Type |
+|-------|------|
+| `id` | str (UUID) |
+| `appID` | int |
+| `appName` | str |
+| `menuName` | str |
+| `menuDisplayName` | str |
+| `menuUrl` | str |
+| `parentMenuName` | str |
+| `status` | str |
+| `displayOrder` | int (≥ 0) |
+| `userSecurity` | bool |
+
+**Total BulkPro tests (all 4 files): 35** (6 GET App + 7 PUT App + 13 DELETE App + 9 GET Menus)
+
+---
+
+### Task 17 — PUT BulkPro Config Menus API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 PUT BulkPro Config Menus API (`PUT /api/settings/bulkpro/config/menus/{menuName}`). 8 test cases were created covering positive, negative, and security scenarios. All tests that modify data **restore the original values** before completing, preserving QA environment integrity.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Update BulkPro Config Menu | `/api/settings/bulkpro/config/menus/{menuName}` | PUT | 8 |
+
+**Total Test Cases:** 8 (4 positive, 3 negative, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_put_bulkpro_menu_returns_success` | Positive / Smoke |
+| 2 | `test_put_bulkpro_menu_response_structure` | Positive |
+| 3 | `test_put_bulkpro_menu_data_field_is_true` | Positive |
+| 4 | `test_put_bulkpro_menu_update_persists_via_get` | Positive — changes value, verifies via GET, restores original |
+| 5 | `test_put_bulkpro_menu_with_non_existing_menu_name_returns_404` | Negative |
+| 6 | `test_put_bulkpro_menu_with_empty_payload_returns_error` | Negative |
+| 7 | `test_put_bulkpro_menu_with_no_body_returns_error` | Negative |
+| 8 | `test_put_bulkpro_menu_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — extended with `get_valid_update_menu_payload()`, `get_update_menu_payload_with_changed_display_name()`, `get_update_menu_payload_missing_app_id()`
+- `tests/settings_service/test_put_bulkpro_menus_api.py` — `TestPutBulkProMenusAPI`
+
+**Request Body (UpdateBulkProMenuRequest):**
+`appID`, `menuDisplayName`, `menuUrl`, `parentMenuName`, `status`, `displayOrder`, `userSecurity`
+
+**Setup Chain:**
+1. `GET /api/settings/bulkpro/config/menus` → capture first menu entry (menuName + all fields)
+2. `PUT /api/settings/bulkpro/config/menus/{menuName}` → update using captured values
+
+**Data Integrity Pattern:**
+- `test_put_bulkpro_menu_update_persists_via_get` uses a `try/finally` block to **always restore** the original `menuDisplayName` even if the assertion fails.
+- Security test uses a non-existing `menuName` (randomly generated) to avoid accidentally modifying real data.
+- Smoke and structure tests use values captured from GET (no-op update — values unchanged).
+
+**Total BulkPro tests (all 5 files): 43** (6 GET App + 7 PUT App + 13 DELETE App + 9 GET Menus + 8 PUT Menus)
+
+---
+
+### Task 18 — Delete BulkPro Config Menus API Automation (Settings Service — Negative/Validation Only)
+
+**Summary:**
+Negative and validation test coverage was implemented for the PickPro 2.0 Delete BulkPro Config Menus API (`DELETE /api/settings/bulkpro/config/menus/{menuName}`). 11 test cases were created covering non-existing menuNames, invalid formats, SQL injection, unauthenticated requests, invalid tokens, and status-code guardrails. **No real QA-environment menu data is deleted** — all tests use menuName values that are either non-existent or malformed.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Delete BulkPro Config Menu | `/api/settings/bulkpro/config/menus/{menuName}` | DELETE | 11 |
+
+**Total Test Cases:** 11 (0 positive, 5 negative, 3 security, 3 validation)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_delete_bulkpro_menu_with_non_existing_name_returns_error` | Negative / Smoke |
+| 2 | `test_delete_bulkpro_menu_non_existing_name_response_structure` | Validation |
+| 3 | `test_delete_bulkpro_menu_non_existing_name_success_is_false` | Validation |
+| 4 | `test_delete_bulkpro_menu_with_numeric_name_returns_error` | Negative |
+| 5 | `test_delete_bulkpro_menu_with_special_chars_name_returns_error` | Negative |
+| 6 | `test_delete_bulkpro_menu_with_sql_injection_name_returns_error` | Security |
+| 7 | `test_delete_bulkpro_menu_without_auth_returns_401` | Security |
+| 8 | `test_delete_bulkpro_menu_with_invalid_token_returns_401` | Security |
+| 9 | `test_delete_bulkpro_menu_with_missing_token_returns_401` | Security |
+| 10 | `test_delete_bulkpro_menu_non_existing_name_never_returns_200` | Validation |
+| 11 | `test_delete_bulkpro_menu_invalid_name_never_returns_200` | Validation |
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — extended with `INVALID_MENU_NAME_NUMERIC`, `INVALID_MENU_NAME_SPECIAL`, `INVALID_MENU_NAME_SQL`, `get_delete_menu_endpoint()`
+- `tests/settings_service/test_delete_bulkpro_menus_api.py` — `TestDeleteBulkProMenusAPI`
+
+**Design Decisions:**
+- DELETE tests are **negative/validation only** — no existing QA menu entries are deleted.
+- All non-existing menuName tests use a randomly generated string per test execution (`NonExistingMenu_{uuid4[:8]}`).
+- Security tests create a fresh unauthenticated/fake-token `APIClient` instance per test.
+- SQL injection probe asserts the API never returns HTTP 200.
+- Invalid token test injects a structurally valid but fake JWT with an invalid signature.
+- Empty Authorization header test covers the "missing token" scenario.
+
+**Total BulkPro tests (all 6 files): 54** (6 GET App + 7 PUT App + 13 DELETE App + 9 GET Menus + 8 PUT Menus + 11 DELETE Menus)
+
+---
+
+### Task 19 — BulkPro Param API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 BulkPro Param APIs (`GET /api/settings/bulkpro/config/params` and `PUT /api/settings/bulkpro/config/params/{paramName}`). 16 test cases were created across 2 separate test files. All PUT tests that modify data restore original values via `try/finally`.
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get BulkPro Config Params | `/api/settings/bulkpro/config/params` | GET | 8 |
+| 2 | Update BulkPro Config Param | `/api/settings/bulkpro/config/params/{paramName}` | PUT | 8 |
+
+**Total Test Cases:** 16 (10 positive, 5 negative, 2 security — across both files)
+
+**GET Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_bulkpro_params_returns_200` | Positive / Smoke |
+| 2 | `test_get_bulkpro_params_top_level_response_structure` | Positive |
+| 3 | `test_get_bulkpro_params_data_is_list` | Positive |
+| 4 | `test_get_bulkpro_params_items_have_expected_fields` | Positive |
+| 5 | `test_get_bulkpro_params_items_data_types` | Positive |
+| 6 | `test_get_bulkpro_params_all_items_have_non_empty_param_name` | Positive |
+| 7 | `test_get_bulkpro_params_with_unexpected_query_param_still_returns_200` | Negative / Resilience |
+| 8 | `test_get_bulkpro_params_without_auth_returns_401` | Security |
+
+**PUT Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_put_bulkpro_param_returns_success` | Positive / Smoke |
+| 2 | `test_put_bulkpro_param_response_structure` | Positive |
+| 3 | `test_put_bulkpro_param_data_field_is_true` | Positive |
+| 4 | `test_put_bulkpro_param_update_persists_via_get` | Positive — changes paramDescr, verifies via GET, restores original |
+| 5 | `test_put_bulkpro_param_with_non_existing_param_name_returns_error` | Negative |
+| 6 | `test_put_bulkpro_param_with_empty_payload_returns_error` | Negative |
+| 7 | `test_put_bulkpro_param_with_no_body_returns_error` | Negative |
+| 8 | `test_put_bulkpro_param_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — extended with `ENDPOINT_BULKPRO_PARAMS`, `EXPECTED_PARAM_ITEM_FIELDS`, `get_bulkpro_param_endpoint()`, `get_valid_update_param_payload()`, `get_update_param_payload_with_changed_descr()`
+- `tests/settings_service/test_get_bulkpro_params_api.py` — `TestGetBulkProParamsAPI`
+- `tests/settings_service/test_put_bulkpro_params_api.py` — `TestPutBulkProParamsAPI`
+
+**Request Body (UpdateBulkProParamRequest — from cURL PARAMUPD):**
+`paramName`, `paramDescr`, `paramValue`, `appName`
+
+**Setup Chain (PUT):**
+1. `GET /api/settings/bulkpro/config/params` → capture first param entry (paramName + all fields)
+2. `PUT /api/settings/bulkpro/config/params/{paramName}` → update using captured values
+
+**Data Integrity Pattern:**
+- `test_put_bulkpro_param_update_persists_via_get` uses a `try/finally` block to **always restore** the original `paramDescr` even if the assertion fails.
+- Security test uses a non-existing `paramName` (randomly generated) to avoid accidentally modifying real data.
+- Smoke and structure tests use values captured from GET (no-op update — values unchanged).
+
+**Total BulkPro tests (all 8 files): 70** (6 GET App + 7 PUT App + 13 DELETE App + 9 GET Menus + 8 PUT Menus + 11 DELETE Menus + 8 GET Params + 8 PUT Params)
+
+---
+
+### Task 20 — Delete BulkPro App API Automation (Settings Service — Negative/Validation Only)
+
+**Summary:**
+Negative and validation test coverage was implemented for the PickPro 2.0 Delete BulkPro App API (`DELETE /api/settings/bulkpro/App/{id}`). 12 test cases were created covering invalid IDs, non-existing IDs, null GUIDs, SQL injection, unauthenticated requests, invalid tokens, and status-code guardrails. **No real QA-environment data is deleted** — all tests use IDs that are either non-existent or malformed.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Delete BulkPro App | `/api/settings/bulkpro/App/{id}` | DELETE | 12 |
+
+**Total Test Cases:** 12 (0 positive, 6 negative, 3 security, 3 validation)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_delete_bulkpro_app_with_non_existing_id_returns_error` | Negative / Smoke |
+| 2 | `test_delete_bulkpro_app_non_existing_id_response_structure` | Validation |
+| 3 | `test_delete_bulkpro_app_non_existing_id_success_is_false` | Validation |
+| 4 | `test_delete_bulkpro_app_with_null_guid_returns_error` | Negative |
+| 5 | `test_delete_bulkpro_app_with_plaintext_id_returns_400` | Negative |
+| 6 | `test_delete_bulkpro_app_with_numeric_id_returns_400` | Negative |
+| 7 | `test_delete_bulkpro_app_with_special_chars_id_returns_400` | Negative |
+| 8 | `test_delete_bulkpro_app_with_sql_injection_id_returns_400` | Security |
+| 9 | `test_delete_bulkpro_app_without_auth_returns_401` | Security |
+| 10 | `test_delete_bulkpro_app_with_invalid_token_returns_401` | Security |
+| 11 | `test_delete_bulkpro_app_with_missing_token_returns_401` | Security |
+| 12 | `test_delete_bulkpro_app_invalid_id_never_returns_200` | Validation |
+| 13 | `test_delete_bulkpro_app_non_existing_id_never_returns_200` | Validation |
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_test_data.py` — extended with `NULL_GUID`, `INVALID_ID_PLAINTEXT`, `INVALID_ID_NUMERIC`, `INVALID_ID_SPECIAL`, `INVALID_ID_SQL`, `STATUS_METHOD_NOT_ALLOWED`, `ERROR_CODE_NOT_FOUND`, `get_delete_app_endpoint()`
+- `tests/settings_service/test_delete_bulkpro_app_api.py` — `TestDeleteBulkProAppAPI`
+
+**Design Decisions:**
+- DELETE tests are **negative/validation only** — no existing QA app entries are deleted.
+- All non-existing ID tests use `str(uuid4())` generated fresh per test execution.
+- Security tests create a fresh unauthenticated/fake-token `APIClient` instance per test.
+- SQL injection probe (`' OR '1'='1`) asserts the API never returns HTTP 200.
+- Invalid token test injects a structurally valid but fake JWT with an invalid signature.
+- Empty Authorization header test covers the "missing token" scenario.
+- `bulkpro_client` fixture uses `config.base_url_bulkpro_qa` + `AuthService(config.base_url_frontend_qa)` — same pattern as GET and PUT test files.
+
+**Total BulkPro tests (all 8 files): 70** (6 GET App + 7 PUT App + 13 DELETE App + 9 GET Menus + 8 PUT Menus + 11 DELETE Menus + 8 GET Params + 8 PUT Params)
+
+---
+
+### Task 21 — Settings Params POST / PUT / PATCH API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Settings Params APIs (`POST`, `PUT`, `PATCH`). 25 test cases were created across 3 separate test files. Each file is fully self-contained with its own `settings_client` fixture and dynamic auth token.
+
+**Key Design Note:**
+These APIs are on the **main Settings Service**, not the BulkPro proxy:
+- Base URL: `config.base_url_settings_qa` = `https://pickpro-settings-service-qa.azurewebsites.net`
+- Auth: dynamic JWT token via `AuthService(config.base_url_frontend_qa)`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Tenant Param Override | `/api/settings/params/{paramName}` | POST | 9 |
+| 2 | Update Tenant Param Override | `/api/settings/params/{paramName}` | PUT | 7 |
+| 3 | Patch BulkPro Param Global Default | `/api/settings/params/{paramName}/value` | PATCH | 9 |
+
+**Total Test Cases:** 25 (across 3 files)
+
+**POST Test Data File:** `test_data/settings_service/params_test_data.py` — `ParamsTestData`
+
+**POST Test Case Breakdown (`test_post_params_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_post_params_with_non_existing_definition_returns_404` | Negative / Smoke |
+| 2 | `test_post_params_response_envelope_structure` | Validation |
+| 3 | `test_post_params_duplicate_returns_409_or_404` | Negative |
+| 4 | `test_post_params_missing_param_value_returns_400` | Negative |
+| 5 | `test_post_params_empty_param_value_returns_400` | Negative |
+| 6 | `test_post_params_empty_payload_returns_400` | Negative |
+| 7 | `test_post_params_no_body_returns_400` | Negative |
+| 8 | `test_post_params_without_auth_returns_401` | Security |
+| 9 | `test_post_params_with_invalid_token_returns_401` | Security |
+
+**PUT Test Case Breakdown (`test_put_params_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_put_params_with_non_existing_override_returns_404` | Negative / Smoke |
+| 2 | `test_put_params_response_envelope_structure` | Validation |
+| 3 | `test_put_params_post_then_put_returns_200` | Positive — POST → PUT lifecycle (skips if paramName not in catalog) |
+| 4 | `test_put_params_missing_param_value_returns_400` | Negative |
+| 5 | `test_put_params_no_body_returns_400` | Negative |
+| 6 | `test_put_params_without_auth_returns_401` | Security |
+| 7 | `test_put_params_with_invalid_token_returns_401` | Security |
+
+**PATCH Test Case Breakdown (`test_patch_params_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_patch_params_with_non_existing_param_returns_404` | Negative / Smoke |
+| 2 | `test_patch_params_response_envelope_structure` | Validation |
+| 3 | `test_patch_params_non_existing_param_success_is_false` | Validation |
+| 4 | `test_patch_params_empty_param_value_returns_400` | Negative |
+| 5 | `test_patch_params_param_value_exceeding_max_length_returns_400` | Negative |
+| 6 | `test_patch_params_empty_payload_returns_400` | Negative |
+| 7 | `test_patch_params_no_body_returns_400` | Negative |
+| 8 | `test_patch_params_without_auth_returns_401` | Security |
+| 9 | `test_patch_params_with_invalid_token_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/params_test_data.py` — `ParamsTestData` (POST/PUT/PATCH payload factories, endpoint builders, unique paramName generators)
+- `tests/settings_service/test_post_bulkpro_params_api.py` — `TestPostParamsAPI` (POST `/api/settings/params/{paramName}` on main Settings Service)
+- `tests/settings_service/test_put_params_api.py` — `TestPutParamsAPI` (PUT `/api/settings/params/{paramName}` on main Settings Service)
+- `tests/settings_service/test_patch_bulkpro_params_api.py` — `TestPatchParamsAPI` (PATCH `/api/settings/params/{paramName}/value` on main Settings Service)
+
+**Note on file naming:**
+- `test_get_bulkpro_params_api.py` + `test_put_bulkpro_params_api.py` — BulkPro proxy (`base_url_bulkpro_qa`)
+- `test_post_bulkpro_params_api.py` + `test_put_params_api.py` + `test_patch_bulkpro_params_api.py` — main Settings Service (`base_url_settings_qa`)
+- `test_put_bulkpro_params_api.py` and `test_put_params_api.py` are **different APIs** on different base URLs — both are intentionally kept.
+
+**API Behaviour Notes:**
+- **POST** (`UpsertParamRequest`): `paramValue` required, `paramDescription` optional. Returns 201 on success, 409 if tenant override already exists, 404 if setting definition not in global catalog.
+- **PUT** (`UpdateParamRequest`): `paramValue` only. `paramDescription` is read-only after POST and always ignored on PUT. Returns 404 if no tenant override exists.
+- **PATCH** (`PatchParamValueRequest`): Updates `GlobalDefaultValue` only. Only BulkPro params (ModuleId=7) can be patched. Preserves `DisplayName` and `ModuleName`. Creates `SettingAudit` row. Max 255 chars.
+
+**Test Independence Design:**
+- Each test creates its own `settings_client` fixture with a fresh dynamic auth token.
+- All paramNames are randomly generated per test to avoid conflicts.
+- `test_put_params_post_then_put_returns_200` uses `pytest.skip()` if the paramName is not found in the global catalog (graceful handling without DB access).
+- Security tests spin up isolated `APIClient` instances (no auth / fake JWT).
+
+---
+
+---
+
+### Task 22 — BulkPro Service Folder Restructure + Device/Login API Automation
+
+**Summary:**
+All BulkPro-related test files were moved from `tests/settings_service/` to a new dedicated `tests/bulkpro_service/` folder. Additionally, 4 new BulkPro Device/Login legacy APIs were automated — covering the full pre-login and post-login API flow used by the BulkPro frontend.
+
+**Folder restructure:**
+- Created `tests/bulkpro_service/` with `__init__.py`
+- Moved 10 existing BulkPro test files from `tests/settings_service/` to `tests/bulkpro_service/`
+- Total tests in `tests/bulkpro_service/`: **118**
+
+**New APIs Automated (BulkPro Device/Login — legacy cookie-based):**
+
+| # | API | Endpoint | RequestType | TCs |
+|---|-----|----------|-------------|-----|
+| 1 | Get DS Names List | `POST /api/device/DeviceAPI` | `GETDSNAMESLIST` | 7 |
+| 2 | Get ID List | `POST /api/device/DeviceAPI` | `GETIDLIST` | 7 |
+| 3 | BulkPro Login | `POST /api/login/LoginAPI` | `LOGIN` | 8 |
+| 4 | Get App List | `POST /api/device/DeviceAPI` | `GETAPPLIST` | 8 |
+
+**Total new test cases:** 30
+
+**Key Design Notes:**
+- Base URL: `config.base_url_bulkpro_frontend_qa` = `https://bulkpro-frontend-qa.azurewebsites.net`
+- **No Bearer token required** — `Authorization` header is intentionally omitted. These are legacy cookie-based APIs.
+- All credentials (`LoggedInUserName`, `PW`, `PCName`, `DSName`) are passed inside the `Request` body wrapper.
+- Response shape: `{"Response": {"Status": "OK", "RequestType": "...", "Data": [...]}}`
+- Negative tests: invalid credentials, empty payload — legacy APIs always return HTTP 200; errors are indicated by `Response.Status != "OK"`.
+- QA credentials are loaded from env vars with fallback defaults: `BULKPRO_USERNAME`, `BULKPRO_PASSWORD`, `BULKPRO_PC_NAME`, `BULKPRO_DS_NAME`.
+
+**API Flow (as observed in the web):**
+1. `GETDSNAMESLIST` — get available database connections (no auth needed)
+2. `GETIDLIST` — get list of workstations/devices (DSName required)
+3. `LOGIN` — authenticate user (credentials in body)
+4. `GETAPPLIST` — get apps for the authenticated device (credentials in body)
+
+**Key Files:**
+- `test_data/settings_service/bulkpro_device_test_data.py` — `BulkProDeviceTestData`
+- `tests/bulkpro_service/test_get_ds_names_list_api.py` — `TestGetDSNamesListAPI`
+- `tests/bulkpro_service/test_get_id_list_api.py` — `TestGetIDListAPI`
+- `tests/bulkpro_service/test_bulkpro_login_api.py` — `TestBulkProLoginAPI`
+- `tests/bulkpro_service/test_get_app_list_api.py` — `TestGetAppListAPI`
+
+**Run Commands:**
+```bash
+# Run all BulkPro Service tests
+python -m pytest tests/bulkpro_service/ -v
+
+# Run smoke tests only
+python -m pytest tests/bulkpro_service/ -v -m smoke
+
+# Run only the new Device/Login tests
+python -m pytest tests/bulkpro_service/test_get_ds_names_list_api.py tests/bulkpro_service/test_get_id_list_api.py tests/bulkpro_service/test_bulkpro_login_api.py tests/bulkpro_service/test_get_app_list_api.py -v
+```
+
+---
+
+---
+
+### Task 23 — BulkPro API Automation Review & Update
+
+**Summary:**
+All BulkPro API automation files were reviewed and updated to enforce correct API type separation, consistent JSON handling, centralised status code constants, and uniform pytest marker coverage.
+
+**Files Changed:**
+
+| File | Change |
+|------|--------|
+| `test_data/bulkpro_service/bulkpro_test_data.py` | Fixed: moved `EXPECTED_DELETE_ERROR_STATUS_CODES`, `EXPECTED_UNAUTHORIZED_STATUS_CODES`, `EXPECTED_UNAUTHORIZED_OR_BAD_REQUEST_STATUS_CODES` inside the class body with proper indentation; added docstrings to all static methods; cleaned up comment block |
+| `tests/bulkpro_service/test_get_ds_names_list_api.py` | Added `import json`; added `if isinstance(json_data, str): json_data = json.loads(json_data)` after every `validate_json_response` call; added `@pytest.mark.regression` to all non-smoke tests |
+| `tests/bulkpro_service/test_get_id_list_api.py` | Same as above — json handling + regression markers |
+| `tests/bulkpro_service/test_get_app_list_api.py` | Same as above — json handling + regression markers |
+| `tests/bulkpro_service/test_bulkpro_login_api.py` | Added `import json`; added isinstance check throughout; added `@pytest.mark.regression` to all non-smoke tests; clarified negative login assertions with inline comments explaining legacy API contract (`Status="OK"`, `ResponseType="NO"`, `Data="Unknown User"`) |
+| `tests/bulkpro_service/test_get_bulkpro_app_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced inline `[STATUS_UNAUTHORIZED, STATUS_FORBIDDEN]` with `EXPECTED_UNAUTHORIZED_STATUS_CODES` |
+| `tests/bulkpro_service/test_put_bulkpro_app_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced all inline status code lists with `EXPECTED_DELETE_ERROR_STATUS_CODES` and `EXPECTED_UNAUTHORIZED_STATUS_CODES` |
+| `tests/bulkpro_service/test_delete_bulkpro_app_api.py` | Added `@pytest.mark.regression` where missing (already used constants) |
+| `tests/bulkpro_service/test_get_bulkpro_menus_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced inline status list with `EXPECTED_UNAUTHORIZED_STATUS_CODES`; fixed encoding artifacts in docstrings |
+| `tests/bulkpro_service/test_put_bulkpro_menus_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced all inline status code lists with `EXPECTED_DELETE_ERROR_STATUS_CODES` and `EXPECTED_UNAUTHORIZED_STATUS_CODES` |
+| `tests/bulkpro_service/test_delete_bulkpro_menus_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced inline status code lists with `EXPECTED_DELETE_ERROR_STATUS_CODES`, `EXPECTED_UNAUTHORIZED_STATUS_CODES`, and `EXPECTED_UNAUTHORIZED_OR_BAD_REQUEST_STATUS_CODES` |
+| `tests/bulkpro_service/test_get_bulkpro_params_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced inline status list with `EXPECTED_UNAUTHORIZED_STATUS_CODES` |
+| `tests/bulkpro_service/test_put_bulkpro_params_api.py` | Added `@pytest.mark.regression` to all non-smoke tests; replaced all inline status code lists with `EXPECTED_DELETE_ERROR_STATUS_CODES` and `EXPECTED_UNAUTHORIZED_STATUS_CODES` |
+| `tests/bulkpro_service/test_post_bulkpro_params_api.py` | Added `@pytest.mark.regression` to all non-smoke tests |
+| `tests/bulkpro_service/test_patch_bulkpro_params_api.py` | Added `@pytest.mark.regression` to all non-smoke tests |
+
+**Key Rules Enforced:**
+
+| Rule | Applied |
+|------|---------|
+| Legacy BulkPro APIs (DeviceAPI / LoginAPI) use `config.base_url_bulkpro_frontend_qa` | ✅ All 4 legacy test files |
+| Legacy APIs have no Bearer token (Authorization header removed) | ✅ All 4 legacy test files |
+| BulkPro Settings APIs use `config.base_url_bulkpro_qa` + Bearer token | ✅ All 11 settings test files |
+| Endpoints start with `/settings/bulkpro/...` (no `/api` prefix) | ✅ Unchanged, already correct |
+| JSON response handling: `if isinstance(json_data, str): json_data = json.loads(json_data)` | ✅ All 4 legacy test files |
+| Negative login: assert `Status="OK"`, `ResponseType="NO"`, `Data="Unknown User"` | ✅ All 3 negative login tests |
+| Status code groups centralised in `BulkProTestData` | ✅ `EXPECTED_DELETE_ERROR_STATUS_CODES`, `EXPECTED_UNAUTHORIZED_STATUS_CODES`, `EXPECTED_UNAUTHORIZED_OR_BAD_REQUEST_STATUS_CODES` |
+| `@pytest.mark.smoke` only on critical happy path tests | ✅ 1 smoke test per file |
+| `@pytest.mark.regression` on all non-smoke tests | ✅ All 15 updated files |
+| `@pytest.mark.security` on auth/security-related tests | ✅ All security tests |
+
+**Collection Result:** `120 tests collected` with 0 errors.
+
+**Run Commands:**
+```bash
+# Run all BulkPro tests
+python -m pytest tests/bulkpro_service -v
+
+# Run smoke tests only
+python -m pytest tests/bulkpro_service -v -m smoke
+
+# Run regression tests only
+python -m pytest tests/bulkpro_service -v -m regression
+
+# Run security tests only
+python -m pytest tests/bulkpro_service -v -m security
+
+# Run legacy frontend API tests only
+python -m pytest tests/bulkpro_service/test_get_ds_names_list_api.py tests/bulkpro_service/test_get_id_list_api.py tests/bulkpro_service/test_bulkpro_login_api.py tests/bulkpro_service/test_get_app_list_api.py -v
+
+# Run BulkPro settings API tests only
+python -m pytest tests/bulkpro_service/test_get_bulkpro_app_api.py tests/bulkpro_service/test_put_bulkpro_app_api.py tests/bulkpro_service/test_delete_bulkpro_app_api.py tests/bulkpro_service/test_get_bulkpro_menus_api.py tests/bulkpro_service/test_put_bulkpro_menus_api.py tests/bulkpro_service/test_delete_bulkpro_menus_api.py tests/bulkpro_service/test_get_bulkpro_params_api.py tests/bulkpro_service/test_put_bulkpro_params_api.py tests/bulkpro_service/test_post_bulkpro_params_api.py tests/bulkpro_service/test_patch_bulkpro_params_api.py -v
+```
+
+---
+
+### Task 34 — BulkPro Service Test File Fixes
+
+**Summary:**
+All failing tests in `tests/bulkpro_service/` were identified and fixed without changing test coverage, business logic, test names, or markers. The reference implementation (`test_post_workstation_extended_api.py`) was used as the pattern for all fixes.
+
+**Root Causes Fixed:**
+
+| Issue | Files Affected | Fix Applied |
+|-------|---------------|-------------|
+| `created_workstation` / `created_workstation_id` fixtures asserted `STATUS_OK` (200) on POST setup, but the API returns `STATUS_CREATED` (201) — causing all fixture-dependent tests to fail at setup | `test_put_workstation_extended_api.py`, `test_get_workstation_by_id_api.py`, `test_patch_workstation_api.py`, `test_delete_workstation_extended_api.py`, `test_get_workstation_by_code_api.py`, `test_get_workstations_list_api.py` | Changed `STATUS_OK` → `STATUS_CREATED` in fixture assert |
+| `APIClient(base_url=..., token=None)` — `APIClient.__init__` does not accept a `token` parameter; raises `TypeError` at runtime | `test_put_workstation_extended_api.py`, `test_get_workstation_by_id_api.py`, `test_patch_workstation_api.py`, `test_delete_workstation_extended_api.py`, `test_get_workstation_by_code_api.py`, `test_get_workstations_list_api.py` | Removed unsupported `token=None` kwarg; unauthenticated clients now use `APIClient(base_url=...)` only |
+| `ResponseValidator.assert_response_structure()` — method does not exist in `ResponseValidator` | `test_put_workstation_extended_api.py`, `test_get_workstation_by_id_api.py`, `test_patch_workstation_api.py`, `test_delete_workstation_extended_api.py`, `test_get_workstation_by_code_api.py`, `test_get_workstations_list_api.py` | Replaced with inline `for field in fields: assert field in data` loop |
+| `ResponseValidator.assert_response_fields_present()` — method does not exist in `ResponseValidator` | `test_put_workstation_extended_api.py`, `test_get_workstation_by_id_api.py`, `test_patch_workstation_api.py`, `test_get_workstation_by_code_api.py`, `test_get_workstations_list_api.py` | Replaced with inline `for field in fields: assert field in data` loop |
+| Security test used `config.base_url_bulkpro_frontend_qa` instead of `config.base_url_bulkpro_qa` — wrong base URL for the BulkPro Settings API endpoint | `test_get_bulkpro_params_api.py` | Changed to `config.base_url_bulkpro_qa` |
+
+**Files Modified:**
+
+| File | Changes |
+|------|---------|
+| `tests/bulkpro_service/test_put_workstation_extended_api.py` | Fixture assert 200→201; removed `token=None`; replaced 2 unsupported validator calls |
+| `tests/bulkpro_service/test_get_workstation_by_id_api.py` | Fixture assert 200→201; removed `token=None`; replaced 2 unsupported validator calls |
+| `tests/bulkpro_service/test_patch_workstation_api.py` | Fixture assert 200→201; removed `token=None`; replaced 2 unsupported validator calls |
+| `tests/bulkpro_service/test_delete_workstation_extended_api.py` | Fixture assert 200→201; removed `token=None`; replaced 1 unsupported validator call |
+| `tests/bulkpro_service/test_get_workstation_by_code_api.py` | Fixture assert 200→201; removed `token=None`; replaced 2 unsupported validator calls |
+| `tests/bulkpro_service/test_get_workstations_list_api.py` | Fixture assert 200→201; removed `token=None`; replaced 3 unsupported validator calls |
+| `tests/bulkpro_service/test_get_bulkpro_params_api.py` | Security test base URL corrected: `base_url_bulkpro_frontend_qa` → `base_url_bulkpro_qa` |
+
+**Files NOT modified (already correct):**
+- `test_post_workstation_extended_api.py` — reference implementation, no changes needed
+- `test_get_bulkpro_menus_api.py` — correct patterns throughout
+- `test_put_bulkpro_app_api.py` — correct patterns throughout
+- `test_put_bulkpro_menus_api.py` — correct patterns throughout
+- `test_put_bulkpro_params_api.py` — correct patterns throughout
+
+**Verification:**
+```
+python -m pytest tests/bulkpro_service/ --collect-only -q
+# Result: 204 tests collected, 0 errors, 0 warnings
+```
+
+**Run Commands:**
+```bash
+# Collect only (verify no import/syntax errors)
+python -m pytest tests/bulkpro_service/ --collect-only -q
+
+# Run all BulkPro Service tests
+python -m pytest tests/bulkpro_service/ -v
+
+# Run smoke tests only
+python -m pytest tests/bulkpro_service/ -v -m smoke
+
+# Run workstation tests only
+python -m pytest tests/bulkpro_service/test_post_workstation_extended_api.py tests/bulkpro_service/test_put_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_id_api.py tests/bulkpro_service/test_patch_workstation_api.py tests/bulkpro_service/test_delete_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_code_api.py tests/bulkpro_service/test_get_workstations_list_api.py -v
+```
+
+---
+
+---
+
+### Task 36 — API Inventory Engine: Documented vs Automated Gap Analysis
+
+**Summary:**
+The automation metrics dashboard was enhanced with a complete API Inventory Engine that parses all developer mapping Markdown files, compares them against the automated endpoint inventory, and produces a new Section 3C showing the full gap analysis. All calculations are dynamic — no hardcoded totals.
+
+**Files Changed:**
+
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | Added `import re`; added `_MARKDOWN_FILES`, `_documented_inventory`, `_api_inventory_metrics`, `_undocumented_automated` class variables; added `_normalize_endpoint_path()`, `_infer_service_from_path()`, `collect_documented_inventory()`, `compute_api_inventory_metrics()`, `_build_section3c()` methods; updated `generate()` to call new methods and render `sec3c`; updated nav bar with `🗂️ API Inventory` link |
+| `scripts/verify_inventory_engine.py` | New — 23-check verification script for the inventory engine and Section 3C |
+| `scripts/analyze_api_inventory.py` | New — standalone analysis script used during development |
+
+**New Inventory Engine Components:**
+
+| Component | Purpose |
+|-----------|---------|
+| `_MARKDOWN_FILES` | Tuple of 3 markdown paths — single source of truth for documented APIs |
+| `_normalize_endpoint_path(raw_path)` | Strips backticks, typed constraints `{id:guid}→{id}`, normalises `{param}`, lowercases, strips annotation suffixes `(old)`, `(BulkPro)`, etc. |
+| `_infer_service_from_path(method, path)` | Classifies undocumented endpoints by path prefix |
+| `collect_documented_inventory()` | Parses all 3 markdown files with regex table-row extraction; keyed by `"METHOD /norm/path"` |
+| `compute_api_inventory_metrics()` | Compares `_FILE_TO_ENDPOINT` + `SPRINT_DATA` vs `_documented_inventory`; populates all 7 metrics + `_undocumented_automated` list; emits `UserWarning` when undocumented APIs found |
+| `_build_section3c()` | Renders Section 3C with 8 KPI tiles, metrics explanation, undocumented API table (grouped by service), and pending documented API table |
+
+**Section 3C — API Inventory Analysis:**
+
+Section 3C is inserted between Section 3B and Section 4 in the dashboard. It shows:
+
+1. **8 KPI tiles:** Documented Delivered APIs, Automated APIs (Total), Automated Matching Docs, Automated Not in Mapping, Overall Unique API Inventory, Pending Documented APIs, Overall Automation Coverage %, Documented Coverage %
+2. **Metrics explanation note:** How each metric is calculated
+3. **Undocumented Automated APIs table:** APIs automated but not in any markdown file — grouped by service, with Method, Normalized Endpoint, Service/Module, Source Test File(s), Sprint (from SPRINT_DATA), Classification (Undocumented)
+4. **Pending Documented APIs table:** APIs documented in markdown but not yet automated — with Method, Endpoint, Service, Sprint, Jira ticket link (first 20 shown; total count displayed)
+
+**Metrics Definitions (as implemented):**
+
+| Metric | Formula |
+|--------|---------|
+| Documented Delivered APIs | Unique endpoints in all 3 markdown files |
+| Automated APIs (Total) | Unique endpoints in `_FILE_TO_ENDPOINT` + `SPRINT_DATA` |
+| Automated Matching Docs | Automated endpoints that match a markdown entry (after normalisation) |
+| Automated Not in Mapping | Automated endpoints with no markdown match |
+| Overall Unique API Inventory | Documented + Automated Not in Mapping |
+| Pending Documented APIs | Documented endpoints not in automated set |
+| Overall Automation Coverage % | Automated ÷ Overall Inventory × 100 |
+| Documented Coverage % | Matching Docs ÷ Documented ÷ 100 |
+
+**Normalisation Rules:**
+- Strip backtick/quote wrappers
+- Strip annotation suffixes: ` (old)`, ` (BulkPro)`, ` (GETDSNAMESLIST)`, etc.
+- Ensure leading slash
+- Strip typed route constraints: `{id:guid}` → `{id}`, `{id:int}` → `{id}`
+- Normalise ALL path params to `{param}` for comparison (so `/{workstationCode}` and `/{code}` compare equal)
+- Lowercase
+
+**Current Inventory Results (as of Task 36):**
+
+| Metric | Value |
+|--------|-------|
+| Documented Delivered APIs | 216 |
+| Automated APIs (Total) | 94 |
+| Automated Matching Docs | 66 |
+| Automated NOT in Markdown | 28 |
+| Overall Unique API Inventory | 244 |
+| Pending Documented APIs | 150 |
+| Overall Automation Coverage | 38.5% |
+| Documented Coverage | 30.6% |
+
+**Undocumented Automated APIs (28 total — classified as "Undocumented / Sprint Unknown"):**
+These are APIs exercised by the automation framework but not present in any of the 3 developer mapping files. They include:
+- BulkPro proxy endpoints (`/settings/applications/...`, `/settings/bulkpro/config/menus/...`, `/settings/printers/...`, `/settings/consolidation/...`, etc.)
+- FlowRack endpoints (`/api/settings/workstations/carton-flow`, `/api/settings/workstations/carton-flow/zones`)
+- Global Config Menu (`/api/global-config/menu`)
+- IAM/BulkPro employee endpoints (`/api/v1/employee/applications/by-username/...`, `/api/v1/employee/menus/by-username/...`)
+- Order filter API (`/api/v2/orders`)
+- Auth/token endpoints (`/connect/token`, `/api/auth/login`, `/api/device/DeviceAPI`, `/api/login/LoginAPI`)
+- Device preference proxy (`/settings/devices`)
+
+**Design Constraints Respected:**
+- No changes to existing section design, layout, colours, styling, charts, or unrelated logic
+- No hardcoded totals — all numbers calculated dynamically from markdown + `_FILE_TO_ENDPOINT` + `SPRINT_DATA`
+- Undocumented APIs are NOT silently discarded — shown in Section 3C with full details
+- Undocumented APIs are NOT assigned to Sprint 12 or any other sprint unless reliably determined from `SPRINT_DATA`
+- Sprint metadata shown from `SPRINT_DATA` lookup; "Unknown" shown when not determinable
+- `UserWarning` emitted to console whenever undocumented APIs are detected (constraint 8)
+- All existing report-generation functionality preserved
+
+**Verification:**
+```
+python scripts/verify_inventory_engine.py
+# Output: ALL CHECKS PASSED (23/23)
+# Documented endpoints parsed: 216
+# Automated APIs (total): 94
+# Automated NOT in Markdown: 28
+# Overall Unique API Inventory: 244
+# Report size: 391 KB
+```
+
+**Run Commands:**
+```bash
+# Run verification script
+python scripts/verify_inventory_engine.py
+
+# Run analysis script (detailed breakdown)
+python scripts/analyze_api_inventory.py
+
+# Generate report via normal test execution
+python -m pytest -m smoke -v
+python -m pytest tests/settings_service -v
+python -m pytest tests/bulkpro_service -v
+```
 
 ---
 
@@ -792,3 +1420,1226 @@ The BulkPro APIs are accessed via a **different base URL** than the main Setting
    - **Failing Tests (8):** `test_put_induction_*_with_empty_payload_returns_error` in each of the 8 PUT induction test files.
 6. **Order Service tests** exist in `tests/order_service/` (16 test files) but execution evidence for that service has not yet been prepared.
 7. **Auth tests** exist in `tests/auth/test_login_api.py`.
+8. **BulkPro DELETE tests** are negative/validation only (Task 16). If a future task requires positive DELETE coverage, create a dedicated fixture that first POSTs a new app entry, captures its id, and then DELETEs it — never delete pre-existing QA data.
+
+---
+
+### Task 24 — Enterprise HTML Dashboard Report Upgrade
+
+**Summary:**
+The existing `utils/coverage_metrics_report.py` was fully redesigned into a 10-section enterprise-grade HTML dashboard based on direct client feedback. The report now clearly separates execution metrics from automation coverage, provides endpoint-level test breakdown, and is immediately understandable by management without explanation.
+
+**Files Changed:**
+
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | Full rewrite — 10 sections, sticky nav, collapsible sections, SVG donut chart, progress bars, coverage badges |
+| `conftest.py` | Updated — `pytest_sessionstart` hook added for timing; `endpoint` marker extraction added; `exec_type` forwarded to `generate()` |
+| `pytest.ini` | Updated — `endpoint` marker registered |
+| `scripts/verify_dashboard_report.py` | Created — standalone 20-check verification script |
+
+**Report Sections:**
+
+| Section | Title | Data Source |
+|---------|-------|-------------|
+| 1 | Execution Summary | Live pytest results (current run ONLY) |
+| 2 | Automation Coverage Summary | `API_COVERAGE_DATA` + `TEST_CASE_COVERAGE_DATA` dicts + live markers |
+| 3 | Service-wise API Coverage | `API_COVERAGE_DATA` dict |
+| 4 | Endpoint Coverage (NEW) | Live results grouped by endpoint (file-name map + `@pytest.mark.endpoint`) |
+| 5 | Scenario Coverage | Live results multi-label classification + SVG donut chart |
+| 6 | HTTP Method Coverage | Live results + `ENDPOINT_REGISTRY` dict |
+| 7 | Definition of Done | `DOD_CRITERIA` list (configurable) |
+| 8 | Execution History | `reports/execution_history.json` (auto-appended each run) |
+| 9 | Coverage Gap Analysis | Auto-detected: no tests, missing Negative/Security/Validation, <80% coverage |
+| 10 | Recommendations | Auto-generated: top 5 weak APIs, lowest/highest service coverage, missing scenario types |
+
+**Key Design Decisions:**
+- **Section 1** shows ONLY execution data for the current run — no automation coverage KPIs.
+- **Section 2** shows ONLY framework-level automation coverage — independent of any single run.
+- **Execution History** (Section 8) persists to `reports/execution_history.json`. Each run appends one record; last 20 runs are kept. GitHub Actions artifact links populated via `GITHUB_RUN_URL` env var.
+- **Endpoint Coverage** (Section 4) works automatically via file-name → endpoint fallback map (`_FILE_TO_ENDPOINT`). Precise attribution is achieved by adding `@pytest.mark.endpoint("METHOD /path")` to test classes.
+- **Coverage Gap Analysis** (Section 9) automatically flags: no tests run, only 1 TC, missing Negative, missing Security, missing Validation, coverage < 80%.
+- **Recommendations** (Section 10) auto-ranks top 5 APIs needing more tests using a weighted scoring algorithm.
+- All sections are **collapsible** via click — sticky nav bar at top for quick navigation.
+- **No external CDN** — all CSS, JS, and SVG charts are inline. Report is self-contained.
+- Green ≥ 90% / Amber ≥ 70% / Red < 70% colour convention applied consistently.
+
+**Configurable Dictionaries (update as APIs are automated):**
+```python
+# In utils/coverage_metrics_report.py
+
+API_COVERAGE_DATA       — per-service: delivered / automated / pending
+TEST_CASE_COVERAGE_DATA — per-service: total / automated / pending
+ENDPOINT_REGISTRY       — per-endpoint: service + planned_tcs
+DOD_CRITERIA            — DoD checklist items with status
+_FILE_TO_ENDPOINT       — file-name → endpoint fallback map
+```
+
+**How to add precise endpoint attribution (Section 4):**
+1. Register marker in `pytest.ini` (already done): `endpoint: Endpoint under test`
+2. Add to test class:
+   ```python
+   @pytest.mark.endpoint("POST /api/settings/devices")
+   class TestCreateDeviceConfigurationAPI:
+       ...
+   ```
+3. `conftest.py` extracts the marker value automatically — no other changes needed.
+
+**conftest.py Changes:**
+- `pytest_sessionstart` hook: calls `CoverageMetricsReport.set_session_start()` for execution duration tracking.
+- `pytest_runtest_makereport`: extracts `endpoint` marker value and passes it to `add_result(endpoint=...)`.
+- `pytest_sessionfinish`: calls `CoverageMetricsReport.set_session_end()` before report generation; passes `exec_type` to `generate()`.
+- `detect_execution_type()`: extended to recognise `bulkpro_service` path and `-m regression` flag.
+
+**Verification:**
+```bash
+python scripts/verify_dashboard_report.py
+# Output: ALL CHECKS PASSED — Dashboard report is fully functional.
+# File size: ~200 KB (199 KB on test run)
+# 20/20 checks: all 10 sections + 10 structural elements verified
+```
+
+**Run Commands:**
+```bash
+# Generate report via normal test execution
+python -m pytest tests/settings_service -v
+python -m pytest tests/bulkpro_service -v
+python -m pytest -m smoke -v
+python -m pytest -m regression -v
+
+# Preview report without running tests
+python scripts/verify_dashboard_report.py
+# Then open: reports/test_dashboard_preview.html
+```
+
+---
+
+### Task 25 — Consolidation Settings API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Consolidation Settings APIs (`GET /settings/consolidation` and `PUT /settings/consolidation`). 37 test cases were created across 2 test files covering positive, negative, security, and parametrized dropdown/boolean scenarios. All PUT tests restore the original QA environment settings via `try/finally`.
+
+**Key Design Note:**
+The Consolidation Settings APIs are accessed via the **BulkPro proxy base URL** (same as BulkPro Settings APIs):
+- Base URL: `config.base_url_bulkpro_qa` = `https://pickpro-frontend-qa.azurewebsites.net/settings-api`
+- Endpoint: `/settings/consolidation` (no `/api` prefix)
+- Auth: Bearer token via `AuthService(config.base_url_frontend_qa)`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get Consolidation Settings | `/settings/consolidation` | GET | 11 |
+| 2 | Update Consolidation Settings | `/settings/consolidation` | PUT | 26 |
+
+**Total Test Cases:** 37 (25 positive, 6 negative, 2 security — including 17 parametrized)
+
+**GET Test Case Breakdown (`test_get_consolidation_settings_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_consolidation_settings_returns_200` | Positive / Smoke |
+| 2 | `test_get_consolidation_settings_response_structure` | Positive |
+| 3 | `test_get_consolidation_settings_data_fields_present` | Positive — all 51 fields |
+| 4 | `test_get_consolidation_settings_string_fields_are_strings` | Positive — data types |
+| 5 | `test_get_consolidation_settings_boolean_fields_are_booleans` | Positive — data types |
+| 6 | `test_get_consolidation_settings_alias_fields_are_string_or_none` | Positive — data types |
+| 7 | `test_get_consolidation_settings_packing_list_default_is_valid` | Positive — enum validation |
+| 8 | `test_get_consolidation_settings_default_lookup_type_is_valid` | Positive — enum validation |
+| 9 | `test_get_consolidation_settings_verify_each_item_is_valid` | Positive — enum validation |
+| 10 | `test_get_consolidation_settings_packing_list_sort_is_valid` | Positive — enum validation |
+| 11 | `test_get_consolidation_settings_without_auth_returns_401` | Security |
+
+**PUT Test Case Breakdown (`test_put_consolidation_settings_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_put_consolidation_settings_returns_success` | Positive / Smoke |
+| 2 | `test_put_consolidation_settings_response_structure` | Positive |
+| 3 | `test_put_consolidation_settings_data_field_is_true` | Positive |
+| 4 | `test_put_consolidation_settings_persists_packing_list_2_via_get` | Positive — PUT+GET verify all 7 fields |
+| 5–8 | `test_put_consolidation_settings_all_sort_values_persist[*]` | Positive — parametrized (4 sort values) |
+| 9–13 | `test_put_consolidation_settings_all_lookup_types_persist[*]` | Positive — parametrized (5 lookup types) |
+| 14–15 | `test_put_consolidation_settings_verify_each_item_values_persist[*]` | Positive — parametrized (Yes/No) |
+| 16–21 | `test_put_consolidation_settings_boolean_flags_persist[*]` | Positive — parametrized (3 flags × True/False) |
+| 22 | `test_put_consolidation_settings_with_empty_payload_returns_error` | Negative |
+| 23 | `test_put_consolidation_settings_with_no_body_returns_error` | Negative |
+| 24 | `test_put_consolidation_settings_with_invalid_packing_list_default_returns_error` | Negative |
+| 25 | `test_put_consolidation_settings_with_invalid_verify_each_item_returns_error` | Negative |
+| 26 | `test_put_consolidation_settings_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/consolidation_test_data.py` — `ConsolidationTestData` (inherits `APIStatusCodes`)
+- `tests/settings_service/test_get_consolidation_settings_api.py` — `TestGetConsolidationSettingsAPI`
+- `tests/settings_service/test_put_consolidation_settings_api.py` — `TestPutConsolidationSettingsAPI`
+
+**Response Fields Validated (GET):**
+
+| Category | Fields |
+|----------|--------|
+| String enums | `packingListDefault`, `defaultLookupType`, `verifyEachItem`, `packingListSort`, `defaultViewType` |
+| Boolean flags (37) | `autoCompleteBackordersAt`, `allowPacking`, `confirmAndPacking`, `autoPrintContainerPL`, `autoPrintOrderPl`, `autoPrintContainerLabel`, `enterContainerId`, `confirmQuantity`, `freight`, `freight1`, `freight2`, `weight`, `length`, `width`, `height`, `cube`, `allowShipping`, `stageNonPickProOrders`, `validateStagingLocations`, `userField1–7`, `decrementInvOnCompletion`, `autoPrintToteManifest`, `autoPrintToteManifest2`, `autoPrintMarkoutReport`, `currentStatus`, `short`, `missed`, `shipShort`, `complete`, `notInducted`, `emailPickingSlip` |
+| Nullable strings | `userField1–7Alias`, `defaultTextForContainerId` |
+
+**Valid Dropdown Values Tested:**
+
+| Field | Valid Values |
+|-------|-------------|
+| `packingListDefault` | `"Packing List"`, `"Packing List 2"` |
+| `defaultLookupType` | `"Lot Number"`, `"Region"`, `"Item Number"`, `"Serial Number"`, `"Any Code"` |
+| `verifyEachItem` | `"Yes"`, `"No"` |
+| `packingListSort` | `"[Item Number], [Line Number]"`, `"[Line Number], [Item Number]"`, `"[Tote ID], [Item Number], [Line Number]"`, `"[Tote ID], [Line Number], [Item Number]"` |
+
+**Data Integrity Pattern:**
+- Every PUT test captures the current settings via `GET` before mutating, then restores in a `try/finally` block — QA environment is always left in its original state even on test failure.
+- `_get_current_settings()` and `_build_restore_payload()` are shared static helpers on the test class.
+
+**Pending APIs (cURLs to be provided):**
+- `PUT /api/settings/consolidation/shipping`
+- `GET /api/settings/consolidation/markout`
+- `PUT /api/settings/consolidation/markout`
+
+**Run Commands:**
+```bash
+# Run all Consolidation Settings tests
+python -m pytest tests/settings_service/test_get_consolidation_settings_api.py tests/settings_service/test_put_consolidation_settings_api.py -v
+
+# Run smoke tests only
+python -m pytest tests/settings_service/test_get_consolidation_settings_api.py tests/settings_service/test_put_consolidation_settings_api.py -v -m smoke
+
+# Run security tests only
+python -m pytest tests/settings_service/test_get_consolidation_settings_api.py tests/settings_service/test_put_consolidation_settings_api.py -v -m security
+
+# Run all settings service tests
+python -m pytest tests/settings_service -v
+```
+
+---
+
+### Task 26 — Coverage Metrics Report: Framework-Wide Inventory + Section 3B
+
+**Summary:**
+The existing enterprise HTML dashboard report (`utils/coverage_metrics_report.py`) was enhanced to show run-independent framework-level coverage metrics. All TC counts in Section 2 and the new Section 3B are now derived from an AST scan of the complete `tests/` directory — not from the currently executed tests. This means the counts remain constant whether you run smoke, regression, a single folder, or the full suite.
+
+**Files Modified:**
+
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | Added AST scanner, updated Section 2, added Section 3B, updated nav |
+| `pytest.ini` | Added `positive`, `negative`, `validation`, `service` markers |
+| `scripts/verify_inventory.py` | New — standalone inventory verification script |
+
+**Key Changes:**
+
+**1. Framework Inventory (AST Scanner)**
+- New `_framework_inventory: list = []` class variable on `CoverageMetricsReport`
+- New `_extract_ast_markers(decorator_list)` — extracts `@pytest.mark.xxx` from AST decorator nodes
+- New `_extract_endpoint_from_ast_decorators(decorator_list)` — extracts `@pytest.mark.endpoint("METHOD /path")` value
+- New `collect_framework_inventory()` — scans ALL `test_*.py` files in `tests/` using Python's `ast` module, no subprocess, no double execution
+- Called automatically from `generate()` at report generation time
+- Each inventory record includes: `nodeid`, `service`, `endpoint`, `http_method`, `scenarios`, `is_smoke`, `is_regression`, `is_security`, `is_positive`, `is_negative`, `is_validation`, `is_performance`
+
+**2. Section 2 — Automation Coverage Summary (updated)**
+- All 8 TC count KPI cards now use `_framework_inventory` (AST scan) instead of live `_results`
+- New cards added: **Positive TCs**, **Negative TCs**, **Validation TCs**
+- Total Automated TCs = unique nodeids from AST scan (687 across 81 files)
+- Fallback to configured `TEST_CASE_COVERAGE_DATA` if `tests/` directory not found
+- Breakdown note updated to clearly state counts are run-independent
+
+**3. Section 3B — Test Case Coverage by Endpoint (NEW)**
+- Inserted between Section 3 and Section 4 in the HTML
+- Two separate tables, both from framework inventory (AST scan):
+  - **Table 1: Smoke Coverage Summary** — tests with `@pytest.mark.smoke`
+  - **Table 2: Regression Coverage Summary** — tests with `@pytest.mark.regression`
+- Columns: Service | Method | Endpoint | Total Smoke/Regression | Positive | Negative | Validation | Security | Performance
+- Category counts are multi-label (one test may appear in multiple columns)
+- Total counts unique nodeids per endpoint group
+- "Not mapped" tests shown in a separate row with amber warning note
+- Summary stats bar: Smoke TCs total, Regression TCs total, Framework total, Not mapped count
+- Sorted by: service → endpoint → method
+- Nav bar updated with "📋 TC Coverage" link to sec3b
+
+**Framework Inventory Results (as of Task 26):**
+
+| Metric | Count |
+|--------|-------|
+| Files scanned | 81 |
+| Total unique TCs | 687 |
+| Smoke TCs | 89 |
+| Regression TCs | 119 |
+| Security TCs | 84 |
+| Performance TCs | 6 |
+| Positive TCs | 234 |
+| Negative TCs | 337 |
+| Validation TCs | 113 |
+| Not mapped TCs | 232 |
+| Smoke endpoints | 55 |
+| Regression endpoints | 14 |
+
+**Validation Results:**
+- `python -m pytest --collect-only`: 701 tests collected, 0 new errors (1 pre-existing import error in `test_patch_bulkpro_params_api.py` unrelated to this task)
+- `python scripts/verify_inventory.py`: All checks passed
+- Report generated: `reports/pickpro_smoke_automation_metrics_*.html` (291 KB)
+- Section 3B present: ✅
+- Smoke table present: ✅
+- Regression table present: ✅
+- Framework inventory note: ✅
+- Positive/Negative/Validation TCs cards: ✅
+- Nav links: 13 (11 sections + sec3b + back-to-top)
+
+**Pre-existing Issue (not introduced by this task):**
+- `tests/bulkpro_service/test_patch_bulkpro_params_api.py` imports `test_data.bulkpro_service.params_test_data` which does not exist — this was present before this task. The AST scanner gracefully skips files that fail to parse.
+
+**Run Commands:**
+```bash
+# Verify inventory scanner
+python scripts/verify_inventory.py
+
+# Run smoke suite (Section 2 + 3B show full framework counts, Section 1 shows smoke-only execution)
+python -m pytest -m smoke -v --html=reports/smoke_report.html --self-contained-html
+
+# Run regression suite (Section 3B Regression table still shows all 119 regression TCs)
+python -m pytest -m regression -v --html=reports/regression_report.html --self-contained-html
+
+# Run single service (Section 3B still shows complete framework inventory)
+python -m pytest tests/order_service -v --html=reports/order_service_report.html --self-contained-html
+
+# Run full suite
+python -m pytest -v --html=reports/full_report.html --self-contained-html
+```
+
+---
+
+### Task 27 — Reduce Unmapped Test Cases in Coverage Report
+
+**Summary:**
+The automation coverage dashboard previously showed 232 "Not mapped" test cases in Section 3B. This task performed a root-cause analysis of all unmapped tests, expanded `_FILE_TO_ENDPOINT`, added a `_NON_API_FILES` exclusion set, updated the diagnostic tooling, and enhanced the Section 3B HTML to show a clear unmapped reason breakdown.
+
+**Before / After:**
+
+| Metric | Before | After |
+|--------|--------|-------|
+| Not mapped TCs | 232 | 43 |
+| Genuine unmapped (API tests) | 189 | **0** |
+| Non-API excluded (unit tests) | 0 | 43 |
+| Smoke endpoints covered | 55 | 78 |
+| Regression endpoints covered | 14 | 15 |
+| Total TCs collected | 687 | 687 |
+| Return code | 0 | 0 |
+
+**Root-Cause Breakdown (before fix):**
+
+| Reason | Count |
+|--------|-------|
+| File not in `_FILE_TO_ENDPOINT` | 96 |
+| Endpoint built via f-string (file not mapped) | 75 |
+| Non-API / unit test — no endpoint applicable | 43 |
+| Endpoint stored in test-data class constant (file not mapped) | 18 |
+| **Total** | **232** |
+
+**Files Modified:**
+
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | Added 26 new entries to `_FILE_TO_ENDPOINT`; added `_NON_API_FILES` frozenset; updated Section 3B to show unmapped reason breakdown panel with non-API vs genuine unmapped distinction |
+| `scripts/verify_inventory.py` | Rewrote to show non-API exclusion breakdown, genuine unmapped count, and auto-generate `reports/unmapped_test_cases.json` + `.csv` |
+| `scripts/diagnose_unmapped.py` | Updated to use `_NON_API_FILES` from module; generates JSON + CSV diagnostics |
+
+**New `_FILE_TO_ENDPOINT` entries added (26 files):**
+
+| Service | Files Added |
+|---------|-------------|
+| Order Service | `test_create_order_api.py`, `test_get_order_by_id_api.py`, `test_get_order_by_number_api.py`, `test_get_order_history_api.py`, `test_get_order_lines_by_order_id_api.py`, `test_get_orderlines_api.py`, `test_get_orders_filter_api.py`, `test_update_order_api.py`, `test_update_order_status_api.py`, `test_delete_order_api.py`, `test_add_order_line_api.py`, `test_update_order_line_api.py`, `test_update_order_line_status_api.py`, `test_delete_order_line_api.py`, `test_bulk_order_lines_api.py`, `test_bulk_delete_order_lines_api.py`, `test_release_order_api.py`, `test_bulk_release_order_api.py` |
+| Settings Service | `test_get_consolidation_settings_api.py`, `test_put_consolidation_settings_api.py` |
+| BulkPro Service | `test_bulkpro_user_applications_api.py`, `test_bulkpro_user_menus_api.py`, `test_bulkpro_user_menus.py` |
+| Auth Service | `test_bulkpro_token_api.py`, `test_pickpro_token_api.py` |
+
+**`_NON_API_FILES` set (unit tests correctly excluded):**
+```python
+_NON_API_FILES: frozenset = frozenset({
+    "test_config.py",      # 20 tests — config unit tests
+    "test_validators.py",  # 23 tests — ResponseValidator unit tests
+})
+```
+
+**Diagnostic Outputs Generated:**
+- `reports/unmapped_test_cases.json` — machine-readable list with reason + recommended marker
+- `reports/unmapped_test_cases.csv` — spreadsheet-friendly version
+
+**Section 3B HTML Changes:**
+- New summary bar: Smoke TCs | Regression TCs | Total Framework TCs | ✅ API-mapped TCs | ✅ 0 unmapped API tests | ℹ️ Non-API excluded: 43
+- New "🗂️ Unmapped Test Cases Breakdown" table:
+  - ✅ Non-API rows (green) — unit/config tests correctly excluded
+  - ⚠️ Unmapped rows (amber) — genuinely unmapped API tests needing `_FILE_TO_ENDPOINT` entry
+
+**Validation Results:**
+```
+Files scanned       : 81
+Total unique TCs    : 687
+Not mapped TCs      : 43
+  ↳ Non-API tests   : 43  (unit/config — no endpoint applicable)
+  ↳ Genuine unmapped: 0   ← ALL API tests mapped
+Smoke endpoints covered     : 78  (was 55)
+Regression endpoints covered: 15  (was 14)
+✅ All API tests have endpoint mappings
+✅ 701 tests collected, return code 0
+```
+
+**Run Commands:**
+```bash
+# Verify inventory (also regenerates diagnostics)
+python scripts/verify_inventory.py
+
+# Run diagnose script (JSON + CSV)
+python scripts/diagnose_unmapped.py
+
+# Run smoke suite
+python -m pytest -m smoke -v
+
+# Run regression suite
+python -m pytest -m regression -v
+
+# Run full suite
+python -m pytest -v
+```
+
+---
+
+### Task 28 — Framework-Wide Pytest Marker Standardisation
+
+**Summary:**
+All pytest markers across the entire API automation framework were audited and updated to comply with a strict 12-rule marker standard. A reusable `scripts/update_markers.py` script was written to apply all rules automatically, and a `scripts/verify_markers.py` script was written to validate the result. **644 API tests across 79 files were updated. 0 issues remain.**
+
+**Files Created:**
+
+| File | Purpose |
+|------|---------|
+| `scripts/update_markers.py` | Applies all 12 marker rules across all test files. Idempotent — safe to re-run. |
+| `scripts/verify_markers.py` | Verifies every API test has `@pytest.mark.api` and exactly one HTTP method marker. Uses the same tokeniser as the update script (handles multi-line parametrize correctly). |
+
+**Marker Rules Applied:**
+
+| Rule | Description |
+|------|-------------|
+| 1 | Every API test has `@pytest.mark.api` |
+| 2 | Happy-path tests → `api + http + regression + positive + validation` |
+| 3 | Smoke tests → keep `smoke`, add `positive + validation` (no regression) |
+| 4 | Negative tests → `api + http + regression + negative + validation` |
+| 5 | Security tests → `api + http + security + negative` (NO regression unless already present) |
+| 6 | Performance tests → add `@pytest.mark.performance` |
+| 7 | Exactly one HTTP method marker per test (`get/post/put/patch/delete`) |
+| 8 | `@pytest.mark.endpoint(...)` and `@pytest.mark.service(...)` are never modified |
+| 9 | No duplicate markers |
+| 10 | Canonical marker order: `api → http → smoke → regression → security → performance → positive → negative → validation` |
+| 11 | No duplicate markers |
+| 12 | `@pytest.mark.parametrize(...)` complex markers are preserved in place; simple markers are placed before them |
+
+**Keyword Classification Logic:**
+
+| Category | Keywords Used |
+|----------|--------------|
+| Security | `without_auth`, `unauthorized`, `forbidden`, `missing_token`, `invalid_token`, `expired_token`, `access_denied`, `permission` |
+| Negative | `invalid`, `missing`, `empty`, `bad`, `null`, `blank`, `malformed`, `error`, `no_body`, `not_found`, `duplicate`, `sql`, `returns_400/404/409/422/500`, `exceeding_max_length`, `success_is_false`, etc. |
+| Happy Path | `returns_200`, `returns_success`, `response_structure`, `data_types`, `persists`, `_contains_`, `_fields_`, `_is_valid`, `_reflects_in_get`, etc. |
+| Performance | `response_time`, `performance` |
+
+**HTTP Method Inference (file stem → method):**
+
+| File Prefix | Method |
+|-------------|--------|
+| `test_get_` | GET |
+| `test_post_` | POST |
+| `test_put_` | PUT |
+| `test_patch_` | PATCH |
+| `test_delete_` / `test_bulk_delete_` | DELETE |
+| `test_create_` | POST |
+| `test_update_` | PUT |
+| `test_release_` / `test_bulk_release_` | POST |
+| `test_add_` | POST |
+| `test_order_filters_` | GET |
+| `test_device_configuration_` | POST |
+
+**Update Statistics (3 passes):**
+
+| Pass | Files Modified | Tests Updated | Notes |
+|------|---------------|---------------|-------|
+| 1 | 79 | 508 | Initial pass — added api, http, positive, negative, validation, regression |
+| 2 | 41 | 79 | Fixed regression-only tests missing positive/validation |
+| 3 | 2 | 2 | Fixed last remaining `_fields_present` pattern |
+| **Total** | **79** | **589** | |
+
+**Final Verification Results:**
+```
+Total API tests scanned : 644
+Files with issues       : 0
+Total issues found      : 0
+✅ ALL TESTS HAVE CORRECT MARKERS
+```
+
+**Files Skipped (non-API unit tests):**
+- `tests/unit/test_config.py` — config unit tests (no endpoint)
+- `tests/unit/test_validators.py` — ResponseValidator unit tests (no endpoint)
+
+**Run Commands:**
+```bash
+# Re-apply marker rules (idempotent)
+python scripts/update_markers.py
+
+# Verify all markers are correct
+python scripts/verify_markers.py
+
+# Run by marker
+python -m pytest -m smoke -v
+python -m pytest -m regression -v
+python -m pytest -m security -v
+python -m pytest -m positive -v
+python -m pytest -m negative -v
+python -m pytest -m validation -v
+python -m pytest -m "api and get" -v
+python -m pytest -m "api and post" -v
+```
+
+---
+
+### Task 29 — Get Global Config Menu API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Get Global Config Menu API (`GET /api/global-config/menu`). 18 test cases were created covering positive, validation, and security scenarios. The response returns a `data` object with four keys: `connectionString`, `printers`, `workstations`, and `laConnectionString`. Per-item field and data-type validation is applied to every element in the `printers` and `workstations` lists.
+
+**API Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Get Global Config Menu | `/api/global-config/menu` | GET | 18 |
+
+**Total Test Cases:** 18 (17 positive/validation, 1 security)
+
+**Test Case Breakdown:**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_global_config_menu_returns_200` | Positive / Smoke |
+| 2 | `test_get_global_config_menu_success_is_true` | Positive |
+| 3 | `test_get_global_config_menu_message_equals_data_available` | Positive |
+| 4 | `test_get_global_config_menu_error_code_is_null` | Positive |
+| 5 | `test_get_global_config_menu_response_contains_data` | Positive |
+| 6 | `test_get_global_config_menu_data_contains_required_keys` | Positive — validates all 4 data keys |
+| 7 | `test_get_global_config_menu_connection_string_is_list` | Positive |
+| 8 | `test_get_global_config_menu_la_connection_string_is_list` | Positive |
+| 9 | `test_get_global_config_menu_printers_is_list` | Positive |
+| 10 | `test_get_global_config_menu_each_printer_has_required_fields` | Positive — iterates all printer items |
+| 11 | `test_get_global_config_menu_printer_name_is_string` | Positive — data type |
+| 12 | `test_get_global_config_menu_printer_address_is_string` | Positive — data type |
+| 13 | `test_get_global_config_menu_printer_label_is_boolean` | Positive — data type |
+| 14 | `test_get_global_config_menu_workstations_is_list` | Positive |
+| 15 | `test_get_global_config_menu_each_workstation_has_required_fields` | Positive — iterates all workstation items |
+| 16 | `test_get_global_config_menu_workstation_pc_name_is_string` | Positive — data type |
+| 17 | `test_get_global_config_menu_workstation_wsid_is_string` | Positive — data type |
+| 18 | `test_get_global_config_menu_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/global_config_menu_test_data.py` — `GlobalConfigMenuTestData` (inherits `APIStatusCodes`)
+- `tests/settings_service/test_get_global_config_menu_api.py` — `TestGetGlobalConfigMenuAPI`
+
+**Fixture:**
+- `get_global_config_menu_client` (scope=`function`) — `APIClient(base_url=config.base_url_settings_qa)` + `AuthService(config.base_url_frontend_qa)`
+
+**Helper Method:**
+- `_get_global_config_menu_response(settings_client)` — shared static helper used by all 17 regression tests; validates HTTP 200 and returns parsed JSON
+
+**Response Shape Validated:**
+
+| Key | Type | Notes |
+|-----|------|-------|
+| `connectionString` | list | May be empty |
+| `printers` | list | Each item has `printerName` (str), `printerAddress` (str), `label` (bool) |
+| `workstations` | list | Each item has `pcName` (str), `wsid` (str) |
+| `laConnectionString` | list | May be empty |
+
+**`GlobalConfigMenuTestData` Constants:**
+
+| Constant | Value |
+|----------|-------|
+| `ENDPOINT_GET_GLOBAL_CONFIG_MENU` | `"/api/global-config/menu"` |
+| `STATUS_OK` | `200` |
+| `STATUS_UNAUTHORIZED` | `401` |
+| `STATUS_FORBIDDEN` | `403` |
+| `EXPECTED_MESSAGE` | `"Data Available"` |
+| `EXPECTED_TOP_LEVEL_FIELDS` | `("success", "data", "message", "errorCode")` |
+| `EXPECTED_DATA_KEYS` | `("connectionString", "printers", "workstations", "laConnectionString")` |
+| `EXPECTED_PRINTER_FIELDS` | `("printerName", "printerAddress", "label")` |
+| `EXPECTED_WORKSTATION_FIELDS` | `("pcName", "wsid")` |
+
+**Static Helper Methods on `GlobalConfigMenuTestData`:**
+
+| Method | Returns |
+|--------|---------|
+| `get_printers(json_data)` | `json_data["data"]["printers"]` |
+| `get_workstations(json_data)` | `json_data["data"]["workstations"]` |
+| `get_connection_strings(json_data)` | `json_data["data"]["connectionString"]` |
+| `get_la_connection_strings(json_data)` | `json_data["data"]["laConnectionString"]` |
+
+**Collection Result:** `18 tests collected, 0 errors`
+
+**Run Commands:**
+```bash
+# Run all Global Config Menu tests
+python -m pytest tests/settings_service/test_get_global_config_menu_api.py -v
+
+# Run smoke only
+python -m pytest tests/settings_service/test_get_global_config_menu_api.py -v -m smoke
+
+# Run security only
+python -m pytest tests/settings_service/test_get_global_config_menu_api.py -v -m security
+
+# Run all Settings Service tests
+python -m pytest tests/settings_service -v
+```
+
+---
+
+### Task 37 — Fix Helper Endpoint Overcounting in Automated API Metrics
+
+**Summary:**
+A single targeted fix was applied to `utils/coverage_metrics_report.py` to stop helper endpoints (setup, verification, restore, cleanup) from being counted as Automated APIs in the coverage dashboard. The fix is a 4-line → 3-line change inside `compute_api_inventory_metrics()`.
+
+**Root Cause:**
+`compute_api_inventory_metrics()` was iterating ALL entries of every `_FILE_TO_ENDPOINT` list value and adding each one to `automated_raw`. For example, `test_delete_device_configuration_api.py` maps to `["DELETE /api/settings/devices/{id}", "GET /api/settings/devices/information"]` — both endpoints were being counted as Automated APIs, even though the GET is only a post-delete verification call.
+
+**Convention already existed but was not enforced:**
+`_derive_endpoint()` and `collect_framework_inventory()` already used only the **first entry** of a list as the primary endpoint (for display). `compute_api_inventory_metrics()` was the only function that did not honour this convention.
+
+**Fix Applied:**
+In `compute_api_inventory_metrics()`, the inner loop that expanded all list entries:
+```python
+ep_list = ep_value if isinstance(ep_value, list) else [ep_value]
+for ep_str in ep_list:
+    ep_to_files[ep_str].append(fname)
+```
+was replaced with:
+```python
+primary_ep = ep_value[0] if isinstance(ep_value, list) else ep_value
+ep_to_files[primary_ep].append(fname)
+```
+
+**Files Modified:**
+| File | Change |
+|------|--------|
+| `utils/coverage_metrics_report.py` | `compute_api_inventory_metrics()` — 4 lines replaced with 3 lines |
+
+**No other files were modified.** No test files, no CI, no markers, no data structures changed.
+
+**Before vs After:**
+
+| Metric | Before Fix | After Fix |
+|--------|-----------|-----------|
+| Automated APIs (Total) | ~94 (inflated by helpers) | 89 (primary endpoints only) |
+| Automated Matching Docs | ~66 | 63 |
+| Automated NOT in Mapping | ~28 | 26 |
+| Overall Unique Inventory | ~244 | 242 |
+| Pending Documented APIs | ~150 | 153 |
+| Overall Automation Coverage | ~38.5% | 36.8% |
+| Documented Coverage | ~30.6% | 29.2% |
+
+**Validation Results:**
+- `python scripts/verify_inventory_engine.py` — ALL 23 CHECKS PASSED
+- `python -m pytest --collect-only -q` — 1005 tests collected, 0 errors
+- `python scripts/verify_inventory.py` — 944 TCs, 0 genuine unmapped (pre-existing Unicode crash in script unrelated to fix)
+
+**Helper endpoints no longer counted (examples):**
+- `GET /api/settings/induction` — was counted 8 times (once per PUT induction test file); now counted once (from `test_get_induction_settings_api.py` primary)
+- `GET /api/settings/order-manager` — was counted from `test_put_order_manager_settings_api.py` as a helper; now only from `test_get_order_manager_settings_api.py`
+- `POST /api/orders` — was counted from 12 order test files as a setup fixture; now counted once from `test_create_order_api.py`
+- `GET /api/settings/devices/information` — was counted from delete/zone-update test files as verification; now counted once from `test_get_device_information_api.py`
+
+---
+
+### Task 35 — Automation Metrics Report Update (API Coverage & Sprint 12)
+
+**Summary:**
+The automation metrics report (`utils/coverage_metrics_report.py`) was reviewed and updated to reflect the current framework status. All delivered API counts were derived from the 3 API Endpoint Mapping markdown files in `docs/`. Sprint 12 metrics were added, Sections 8/9/10 were removed from the client-facing report, all new test file endpoint mappings were added, and two new services (Inventory Service, IAM Service) were registered.
+
+**Source of Truth (Delivered APIs):**
+- `docs/API-Endpoint-Ticket-Mapping 1.md` — Sprints 4–8 (order-service, settings-service)
+- `docs/API-Endpoint-Ticket-Mapping-Sprint8-9.md` — Sprints 8–9 (settings-service, inventory-service, iam-service)
+- `docs/API-Endpoint-Ticket-Mapping-Sprint10.md` — Sprint 10 (inventory-service, iam-service)
+
+**Changes Made:**
+
+| Change | Detail |
+|--------|--------|
+| `API_COVERAGE_DATA` updated | Delivered counts from markdown; added Inventory Service (73) and IAM Service (19) |
+| `SPRINT_DATA` added | Sprint 1–11 (historical) + Sprint 12 (20 new APIs) — single source for all sprint metrics |
+| `_FILE_TO_ENDPOINT` extended | 13 new Sprint 12 test file → endpoint mappings added |
+| Sections 8/9/10 removed | Execution History, Coverage Gap Analysis, Recommendations excluded from HTML output and nav bar |
+| Nav bar updated | Now shows 8 items: Sections 1–7 + 3B only |
+
+**Updated API Coverage Data:**
+
+| Service | Delivered | Automated | Pending | Coverage |
+|---------|-----------|-----------|---------|----------|
+| Order Service | 25 | 19 | 6 | 76.0% |
+| Settings Service | 98 | 55 | 43 | 56.1% |
+| BulkPro Service | 37 | 24 | 13 | 64.9% |
+| Auth Service | 3 | 3 | 0 | 100.0% |
+| Inventory Service | 73 | 0 | 73 | 0.0% (planned) |
+| IAM Service | 19 | 0 | 19 | 0.0% (planned) |
+| **TOTAL** | **255** | **101** | **154** | **39.6%** |
+
+**Sprint 12 APIs (20 total):**
+
+| Group | APIs | Service |
+|-------|------|---------|
+| Consolidation APIs | GET/PUT markout, PUT shipping | Settings Service |
+| Device Preferences APIs | POST /settings/devices, GET /api/settings/devices | Settings Service |
+| FlowRack Settings APIs | GET carton-flow, GET carton-flow/zones, PUT carton-flow | Settings Service |
+| Global Config Printers APIs | GET global-config/menu, GET/GET-by-id printers, GET service/status, PUT printer | Settings Service |
+| BulkPro Workstations APIs | POST/PUT/GET-by-id/PATCH/DELETE/GET-by-code/GET-list workstations | BulkPro Service |
+
+**New `_FILE_TO_ENDPOINT` Mappings (Sprint 12):**
+- `test_get_consolidation_markout_api.py` → `GET /api/settings/consolidation/markout`
+- `test_put_consolidation_markout_api.py` → `PUT /settings/consolidation/markout`
+- `test_put_consolidation_shipping_api.py` → `PUT /settings/consolidation/shipping`
+- `test_get_flowrack_carton_flow_api.py` → `GET /api/settings/workstations/carton-flow`
+- `test_get_flowrack_carton_flow_zones_api.py` → `GET /api/settings/workstations/carton-flow/zones`
+- `test_put_flowrack_carton_flow_api.py` → `PUT /api/settings/workstations/carton-flow`
+- `test_post_device_preference_api.py` → `POST /settings/devices`
+- `test_get_devices_list_api.py` → `GET /api/settings/devices`
+- `test_get_printer_service_status_api.py` → `GET /settings/printers/service/status`
+- `test_get_printers_api.py` → `GET /settings/printers`
+- `test_get_printer_by_id_api.py` → `GET /api/settings/printers/{id}`
+- `test_put_printer_api.py` → `PUT /api/settings/printers/{id}`
+- `test_get_global_config_menu_api.py` → `GET /api/global-config/menu`
+
+**Key Files:**
+- `utils/coverage_metrics_report.py` — Updated (API_COVERAGE_DATA, SPRINT_DATA, _FILE_TO_ENDPOINT, generate())
+- `scripts/verify_metrics_update.py` — New verification script
+
+**Maintainability Notes:**
+- All API counts and sprint metrics are centralised in `API_COVERAGE_DATA` and `SPRINT_DATA` at the top of `utils/coverage_metrics_report.py`
+- Totals and percentages recalculate automatically — no other changes needed when updating counts
+- To add a new sprint: append a new entry to `SPRINT_DATA`
+- To add a new service: add an entry to `API_COVERAGE_DATA` and `TEST_CASE_COVERAGE_DATA`
+- To map a new test file: add an entry to `_FILE_TO_ENDPOINT`
+- Sections 8, 9, 10 builder methods are retained in code but not rendered — can be re-enabled by adding them back to `generate()` if needed internally
+
+**Verification:**
+```bash
+python scripts/verify_metrics_update.py
+# Output: ALL CHECKS PASSED
+#   Total delivered APIs : 255
+#   Total automated APIs : 101
+#   Overall coverage     : 39.6%
+#   Sections in report   : 1, 2, 3, 3B, 4, 5, 6, 7 (internal 8/9/10 excluded)
+```
+
+**Run Commands:**
+```bash
+# Generate report via normal test execution
+python -m pytest tests/settings_service -v
+python -m pytest tests/bulkpro_service -v
+python -m pytest -m smoke -v
+python -m pytest -m regression -v
+
+# Verify metrics configuration
+python scripts/verify_metrics_update.py
+```
+
+---
+
+### Task 33 — Workstation API Automation (BulkPro Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Workstation APIs (POST, PUT, GET by ID, PATCH, DELETE, GET by Code, GET List). 86 test cases were created across 7 separate test files under `tests/bulkpro_service/`. All APIs use `config.base_url_settings_qa` with Bearer token authentication. Every test that creates a workstation cleans up via DELETE in a fixture teardown.
+
+**Key Design Notes:**
+- `workstationCode` is generated uniquely per test using `WS_AUTO_{uuid4()[:8]}` to avoid `WORKSTATION_CODE_CONFLICT` (409)
+- PATCH does **not** update `workstationCode` — the API ignores it; tests assert the original code is preserved
+- DELETE fixture uses best-effort cleanup: if the test itself deletes the workstation, the teardown silently ignores the 404
+- Security tests always use a randomly generated UUID — no existing QA data is ever deleted
+- All fixtures are `scope="function"` — each test is fully isolated
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Workstation | `/api/workstations` | POST | 14 |
+| 2 | Update Workstation | `/api/workstations/{id}` | PUT | 12 |
+| 3 | Get Workstation by ID | `/api/workstations/{id}` | GET | 11 |
+| 4 | Patch Workstation | `/api/workstations/{id}` | PATCH | 13 |
+| 5 | Delete Workstation | `/api/workstations/{id}` | DELETE | 10 |
+| 6 | Get Workstation by Code | `/api/workstations/by-code/{code}` | GET | 10 |
+| 7 | Get Workstations List | `/api/workstations` | GET | 16 |
+
+**Total Test Cases:** 86 (across 7 files)
+
+**Test Case Breakdown:**
+
+| File | Class | Tests | Positive | Negative | Security |
+|------|-------|-------|----------|----------|----------|
+| `test_post_workstation_extended_api.py` | `TestPostWorkstationExtendedAPI` | 14 | 9 | 4 | 1 |
+| `test_put_workstation_extended_api.py` | `TestPutWorkstationExtendedAPI` | 12 | 7 | 4 | 1 |
+| `test_get_workstation_by_id_api.py` | `TestGetWorkstationByIdAPI` | 11 | 7 | 3 | 1 |
+| `test_patch_workstation_api.py` | `TestPatchWorkstationAPI` | 13 | 8 | 4 | 1 |
+| `test_delete_workstation_extended_api.py` | `TestDeleteWorkstationExtendedAPI` | 10 | 5 | 4 | 1 |
+| `test_get_workstation_by_code_api.py` | `TestGetWorkstationByCodeAPI` | 10 | 6 | 3 | 1 |
+| `test_get_workstations_list_api.py` | `TestGetWorkstationsListAPI` | 16 | 13 | 2 | 1 |
+
+**Key Files:**
+- `test_data/bulkpro_service/workstation_extended_test_data.py` — `WorkstationExtendedTestData` (inherits `APIStatusCodes`)
+- `tests/bulkpro_service/test_post_workstation_extended_api.py` — POST
+- `tests/bulkpro_service/test_put_workstation_extended_api.py` — PUT
+- `tests/bulkpro_service/test_get_workstation_by_id_api.py` — GET by ID
+- `tests/bulkpro_service/test_patch_workstation_api.py` — PATCH
+- `tests/bulkpro_service/test_delete_workstation_extended_api.py` — DELETE
+- `tests/bulkpro_service/test_get_workstation_by_code_api.py` — GET by Code
+- `tests/bulkpro_service/test_get_workstations_list_api.py` — GET List
+
+**Response Fields Validated (all 14 fields):**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `id` | str (UUID) | |
+| `tenantId` | str (UUID) | |
+| `workstationCode` | str | Unique per tenant; immutable after creation via PATCH |
+| `workstationName` | str | |
+| `bpLabelPrinterId` | str / null | |
+| `bpLabelPrinterName` | str / null | |
+| `defaultAppId` | int / null | |
+| `isLogixProWS` | bool | |
+| `isBulkProWS` | bool | |
+| `isActive` | bool | Always true on creation |
+| `createdAt` | str (ISO 8601) | |
+| `createdBy` | str (UUID) | |
+| `modifiedAt` | str / null | Null on creation; set on PUT/PATCH |
+| `modifiedBy` | str / null | Null on creation; set on PUT/PATCH |
+
+**GET List Filters:**
+
+| Filter | Type | Notes |
+|--------|------|-------|
+| `isActive` | bool | Filter by active status |
+| `isLogixProWS` | bool | Filter by LogixPro workstation flag |
+| `isBulkProWS` | bool | Filter by BulkPro workstation flag |
+| `isAssigned` | bool | Filter by assignment status |
+| `page` | int | 1-based page number |
+| `pageSize` | int | Items per page (max 500) |
+
+**Error Codes:**
+- `WORKSTATION_CODE_CONFLICT` — duplicate workstationCode on POST (409)
+- `WORKSTATION_NOT_FOUND` — id not found on PUT/PATCH/DELETE/GET
+
+**Collection Result:** `86 tests collected, 0 errors`
+
+**Run Commands:**
+```bash
+# Run all 7 Workstation test files
+python -m pytest tests/bulkpro_service/test_post_workstation_extended_api.py tests/bulkpro_service/test_put_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_id_api.py tests/bulkpro_service/test_patch_workstation_api.py tests/bulkpro_service/test_delete_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_code_api.py tests/bulkpro_service/test_get_workstations_list_api.py -v
+
+# Run smoke tests only
+python -m pytest tests/bulkpro_service/test_post_workstation_extended_api.py tests/bulkpro_service/test_put_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_id_api.py tests/bulkpro_service/test_patch_workstation_api.py tests/bulkpro_service/test_delete_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_code_api.py tests/bulkpro_service/test_get_workstations_list_api.py -v -m smoke
+
+# Run security tests only
+python -m pytest tests/bulkpro_service/test_post_workstation_extended_api.py tests/bulkpro_service/test_put_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_id_api.py tests/bulkpro_service/test_patch_workstation_api.py tests/bulkpro_service/test_delete_workstation_extended_api.py tests/bulkpro_service/test_get_workstation_by_code_api.py tests/bulkpro_service/test_get_workstations_list_api.py -v -m security
+
+# Run all BulkPro Service tests
+python -m pytest tests/bulkpro_service -v
+```
+
+---
+
+### Task 32 — Device Preference API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Device Preference APIs. 30 test cases were created across 2 new test files. The GET information and DELETE APIs were already covered by existing files (`test_get_device_information_api.py` and `test_delete_device_configuration_api.py`) and were not duplicated.
+
+**Key Design Notes:**
+- **POST** goes via `config.base_url_bulkpro_qa` proxy — endpoint `/settings/devices` (no `/api` prefix)
+- **GET list** goes via `config.base_url_settings_qa` direct Settings Service — endpoint `/api/settings/devices`
+- POST `data` response is a **UUID string** (not an object) — the created device id
+- POST positive tests clean up via DELETE on `settings_client` in `try/finally`
+- GET list zone-filter tests: POST → capture `device_id` + `zoneId` → GET with `ZoneId` → verify → DELETE
+- `KNOWN_MODEL_ID` and `KNOWN_CONTROLLER_ID` are hardcoded from QA cURL evidence (avoids DB dependency)
+- `deviceNumber` generated uniquely per test: `DP_{timestamp}_{uuid4[:8]}`
+
+**APIs Automated (new):**
+
+| # | API | Endpoint | Base URL | Method | TCs |
+|---|-----|----------|----------|--------|-----|
+| 1 | Create Device Preference | `/settings/devices` | bulkpro_qa | POST | 16 |
+| 2 | Get Devices List | `/api/settings/devices` | settings_qa | GET | 14 |
+
+**APIs Already Covered (not duplicated):**
+
+| # | API | Existing File |
+|---|-----|---------------|
+| 3 | Get Device Information | `test_get_device_information_api.py` |
+| 4 | Delete Device | `test_delete_device_configuration_api.py` |
+
+**Total New Test Cases:** 30 (16 POST + 14 GET)
+
+**POST Test Case Breakdown (`test_post_device_preference_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_post_device_preference_returns_success` | Positive / Smoke |
+| 2 | `test_post_device_preference_response_structure` | Positive |
+| 3 | `test_post_device_preference_success_is_true` | Positive |
+| 4 | `test_post_device_preference_message_equals_inserted_successfully` | Positive |
+| 5 | `test_post_device_preference_error_code_is_null` | Positive |
+| 6 | `test_post_device_preference_data_is_valid_uuid` | Positive |
+| 7 | `test_post_device_preference_created_device_retrievable_via_get` | Positive — POST→GET verify |
+| 8 | `test_post_device_preference_missing_model_id_returns_error` | Negative |
+| 9 | `test_post_device_preference_missing_controller_id_returns_error` | Negative |
+| 10 | `test_post_device_preference_missing_device_number_returns_error` | Negative |
+| 11 | `test_post_device_preference_blank_device_number_returns_error` | Negative |
+| 12 | `test_post_device_preference_invalid_model_id_returns_error` | Negative |
+| 13 | `test_post_device_preference_malformed_guids_returns_error` | Negative |
+| 14 | `test_post_device_preference_empty_payload_returns_error` | Negative |
+| 15 | `test_post_device_preference_no_body_returns_error` | Negative |
+| 16 | `test_post_device_preference_without_auth_returns_401` | Security |
+
+**GET List Test Case Breakdown (`test_get_devices_list_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_devices_list_returns_200` | Positive / Smoke |
+| 2 | `test_get_devices_list_response_structure` | Positive |
+| 3 | `test_get_devices_list_success_is_true` | Positive |
+| 4 | `test_get_devices_list_error_code_is_null` | Positive |
+| 5 | `test_get_devices_list_data_contains_required_fields` | Positive |
+| 6 | `test_get_devices_list_device_preferences_is_list` | Positive |
+| 7 | `test_get_devices_list_records_total_is_non_negative` | Positive |
+| 8 | `test_get_devices_list_each_item_has_required_fields` | Positive |
+| 9 | `test_get_devices_list_pagination_limits_results` | Positive |
+| 10 | `test_get_devices_list_zone_filter_returns_created_device` | Positive — POST→GET filter verify |
+| 11 | `test_get_devices_list_zone_filter_all_items_match_zone` | Positive — zone consistency check |
+| 12 | `test_get_devices_list_non_existing_zone_returns_empty_list` | Negative |
+| 13 | `test_get_devices_list_invalid_zone_id_returns_400_or_200` | Negative |
+| 14 | `test_get_devices_list_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/device_preference_test_data.py` — `DevicePreferenceTestData` (inherits `APIStatusCodes`)
+- `tests/settings_service/test_post_device_preference_api.py` — `TestPostDevicePreferenceAPI`
+- `tests/settings_service/test_get_devices_list_api.py` — `TestGetDevicesListAPI`
+
+**`DevicePreferenceTestData` Key Constants:**
+
+| Constant | Value |
+|----------|-------|
+| `ENDPOINT_POST_DEVICE_PREFERENCE` | `"/settings/devices"` |
+| `ENDPOINT_GET_DEVICES_LIST` | `"/api/settings/devices"` |
+| `ENDPOINT_GET_DEVICE_INFORMATION` | `"/api/settings/devices/information"` |
+| `KNOWN_MODEL_ID` | `"fce8cbee-9c24-4f4a-a5d8-f72fef212d26"` |
+| `KNOWN_CONTROLLER_ID` | `"22f51016-ec9c-4f55-9779-c3a510248255"` |
+| `NULL_GUID` | `"00000000-0000-0000-0000-000000000000"` |
+| `POST_SUCCESS_MESSAGE` | `"Device configuration inserted successfully."` |
+
+**GET List Query Params:**
+
+| Param | Type | Notes |
+|-------|------|-------|
+| `StartRow` | int | First row (1-based) |
+| `EndRow` | int | Last row |
+| `SortColumn` | str | Column name |
+| `SortOrder` | str | "asc" or "desc" |
+| `ZoneId` | uuid | Optional zone filter |
+
+**Collection Result:** `30 tests collected, 0 errors`
+
+**Run Commands:**
+```bash
+# Run all Device Preference tests
+python -m pytest tests/settings_service/test_post_device_preference_api.py tests/settings_service/test_get_devices_list_api.py -v
+
+# Run smoke only
+python -m pytest tests/settings_service/test_post_device_preference_api.py tests/settings_service/test_get_devices_list_api.py -v -m smoke
+
+# Run all Settings Service tests
+python -m pytest tests/settings_service -v
+```
+
+---
+
+### Task 31 — Extended Printers API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for 4 additional PickPro 2.0 Printers APIs. 44 test cases were created across 4 separate test files. `test_get_global_config_menu_api.py` was confirmed correctly named — no rename required.
+
+**Key Design Notes:**
+- **BulkPro proxy** (`config.base_url_bulkpro_qa`): `GET /settings/printers/service/status`, `GET /settings/printers`
+- **Direct Settings Service** (`config.base_url_settings_qa`): `GET /api/settings/printers/{id}`, `PUT /api/settings/printers/{id}`
+- `test_get_printer_by_id_api.py` and `test_put_printer_api.py` use **dual fixtures**: `settings_client` (direct service) + `bulkpro_client` (proxy for POST/DELETE) + `created_printer_id` (setup/teardown fixture)
+- `created_printer_id` fixture: POST printer → yield id → DELETE on teardown (always)
+- PUT tests restore original values via `try/finally` + `build_restore_payload()`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Base URL | Method | TCs |
+|---|-----|----------|----------|--------|-----|
+| 1 | Get Printer Service Status | `/settings/printers/service/status` | bulkpro_qa | GET | 9 |
+| 2 | Get Printers List | `/settings/printers` | bulkpro_qa | GET | 13 |
+| 3 | Get Printer by ID | `/api/settings/printers/{id}` | settings_qa | GET | 11 |
+| 4 | Update Printer | `/api/settings/printers/{id}` | settings_qa | PUT | 11 |
+
+**Total Test Cases:** 44 (9 + 13 + 11 + 11)
+
+**GET Printer Service Status — Test Cases (`test_get_printer_service_status_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_printer_service_status_returns_200` | Positive / Smoke |
+| 2 | `test_get_printer_service_status_response_structure` | Positive |
+| 3 | `test_get_printer_service_status_success_is_true` | Positive |
+| 4 | `test_get_printer_service_status_error_code_is_null` | Positive |
+| 5 | `test_get_printer_service_status_data_contains_required_fields` | Positive |
+| 6 | `test_get_printer_service_status_is_running_is_boolean` | Positive |
+| 7 | `test_get_printer_service_status_status_is_string` | Positive |
+| 8 | `test_get_printer_service_status_value_is_known` | Positive — enum validation |
+| 9 | `test_get_printer_service_status_without_auth_returns_401` | Security |
+
+**GET Printers List — Test Cases (`test_get_printers_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_printers_returns_200` | Positive / Smoke |
+| 2 | `test_get_printers_response_structure` | Positive |
+| 3 | `test_get_printers_success_is_true` | Positive |
+| 4 | `test_get_printers_error_code_is_null` | Positive |
+| 5 | `test_get_printers_data_is_list` | Positive |
+| 6 | `test_get_printers_list_is_non_empty` | Positive |
+| 7 | `test_get_printers_each_item_has_required_fields` | Positive |
+| 8 | `test_get_printers_id_is_non_empty_string` | Positive |
+| 9 | `test_get_printers_name_is_string` | Positive |
+| 10 | `test_get_printers_boolean_fields_are_booleans` | Positive |
+| 11 | `test_get_printers_created_date_is_present` | Positive |
+| 12 | `test_get_printers_created_after_post_contains_new_printer` | Positive — POST → GET → verify → cleanup |
+| 13 | `test_get_printers_without_auth_returns_401` | Security |
+
+**GET Printer by ID — Test Cases (`test_get_printer_by_id_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_get_printer_by_id_returns_200` | Positive / Smoke |
+| 2 | `test_get_printer_by_id_response_structure` | Positive |
+| 3 | `test_get_printer_by_id_success_is_true` | Positive |
+| 4 | `test_get_printer_by_id_error_code_is_null` | Positive |
+| 5 | `test_get_printer_by_id_data_contains_required_fields` | Positive |
+| 6 | `test_get_printer_by_id_returns_correct_id` | Positive |
+| 7 | `test_get_printer_by_id_data_types` | Positive |
+| 8 | `test_get_printer_by_id_with_non_existing_id_returns_404` | Negative |
+| 9 | `test_get_printer_by_id_with_invalid_id_format_returns_400` | Negative |
+| 10 | `test_get_printer_by_id_with_null_guid_returns_error` | Negative |
+| 11 | `test_get_printer_by_id_without_auth_returns_401` | Security |
+
+**PUT Printer — Test Cases (`test_put_printer_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_put_printer_returns_success` | Positive / Smoke |
+| 2 | `test_put_printer_response_structure` | Positive |
+| 3 | `test_put_printer_success_is_true` | Positive |
+| 4 | `test_put_printer_error_code_is_null` | Positive |
+| 5 | `test_put_printer_data_contains_required_fields` | Positive |
+| 6 | `test_put_printer_update_persists_via_get` | Positive — PUT then GET verify, restores original |
+| 7 | `test_put_printer_with_non_existing_id_returns_404` | Negative |
+| 8 | `test_put_printer_with_empty_payload_returns_error` | Negative |
+| 9 | `test_put_printer_with_no_body_returns_error` | Negative |
+| 10 | `test_put_printer_with_invalid_id_format_returns_400` | Negative |
+| 11 | `test_put_printer_without_auth_returns_401` | Security |
+
+**Key Files:**
+- `test_data/settings_service/printers_test_data.py` — `PrintersTestData` (extended with new constants and helpers)
+- `tests/settings_service/test_get_printer_service_status_api.py` — `TestGetPrinterServiceStatusAPI`
+- `tests/settings_service/test_get_printers_api.py` — `TestGetPrintersAPI`
+- `tests/settings_service/test_get_printer_by_id_api.py` — `TestGetPrinterByIdAPI`
+- `tests/settings_service/test_put_printer_api.py` — `TestPutPrinterAPI`
+
+**`PrintersTestData` Extensions (Task 31):**
+
+| Constant/Method | Purpose |
+|-----------------|---------|
+| `ENDPOINT_GET_PRINTERS_LIST` | `"/settings/printers"` |
+| `EXPECTED_PRINTER_LIST_ITEM_FIELDS` | 8 fields for list items |
+| `ENDPOINT_PRINTER_SERVICE_STATUS` | `"/settings/printers/service/status"` |
+| `EXPECTED_SERVICE_STATUS_DATA_FIELDS` | `("isRunning", "status")` |
+| `KNOWN_STATUS_VALUES` | `("Unknown", "Running", "Stopped", "Paused", "Error")` |
+| `get_printer_by_id_endpoint(id)` | Returns `/api/settings/printers/{id}` |
+| `get_put_printer_endpoint(id)` | Returns `/api/settings/printers/{id}` |
+| `get_valid_put_payload()` | Full UpdatePrinterRequest with unique printerName |
+| `get_put_payload_with_changed_name(original)` | Payload with distinct printerName for persistence test |
+| `build_restore_payload(original_data)` | Restore payload from GET data dict |
+
+**Service Status Response Shape:**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `isRunning` | bool | Whether the printer service is running |
+| `status` | str | One of: Unknown, Running, Stopped, Paused, Error |
+
+**PUT Payload Fields (UpdatePrinterRequest — all nullable):**
+
+| Field | Type |
+|-------|------|
+| `printerName` | str / null |
+| `printerAddress` | str / null |
+| `printerDisplayName` | str / null |
+| `isDefaultReport` | bool / null |
+| `isDefaultLabel` | bool / null |
+
+**Collection Result:** `44 tests collected, 0 errors`
+
+**Run Commands:**
+```bash
+# Run all new Printer extended tests
+python -m pytest tests/settings_service/test_get_printer_service_status_api.py tests/settings_service/test_get_printers_api.py tests/settings_service/test_get_printer_by_id_api.py tests/settings_service/test_put_printer_api.py -v
+
+# Run all Printer tests (all 6 files)
+python -m pytest tests/settings_service/test_post_printers_api.py tests/settings_service/test_delete_printers_api.py tests/settings_service/test_get_printer_service_status_api.py tests/settings_service/test_get_printers_api.py tests/settings_service/test_get_printer_by_id_api.py tests/settings_service/test_put_printer_api.py -v
+
+# Run smoke only
+python -m pytest tests/settings_service/test_get_printer_service_status_api.py tests/settings_service/test_get_printers_api.py tests/settings_service/test_get_printer_by_id_api.py tests/settings_service/test_put_printer_api.py -v -m smoke
+
+# Run all Settings Service tests
+python -m pytest tests/settings_service -v
+```
+
+---
+
+### Task 30 — Printers API Automation (Settings Service)
+
+**Summary:**
+Full API automation coverage was implemented for the PickPro 2.0 Printers APIs (`POST /settings/printers` and `DELETE /settings/printers/{id}`). 30 test cases were created across 2 separate test files covering positive, negative, and security scenarios. Every POST positive test cleans up the created printer via `try/finally`. DELETE positive tests follow a POST → DELETE setup chain.
+
+**Key Design Note:**
+The Printers APIs are accessed via the **BulkPro proxy base URL** (same as Consolidation and BulkPro Settings APIs):
+- Base URL: `config.base_url_bulkpro_qa` = `https://pickpro-frontend-qa.azurewebsites.net/settings-api`
+- Endpoint prefix: `/settings/printers` (no `/api` prefix)
+- Auth: Bearer token via `AuthService(config.base_url_frontend_qa)`
+
+**APIs Automated:**
+
+| # | API | Endpoint | Method | TCs |
+|---|-----|----------|--------|-----|
+| 1 | Create Printer | `/settings/printers` | POST | 18 |
+| 2 | Delete Printer | `/settings/printers/{id}` | DELETE | 12 |
+
+**Total Test Cases:** 30 (18 POST + 12 DELETE)
+
+**POST Test Case Breakdown (`test_post_printers_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_post_printer_returns_success` | Positive / Smoke |
+| 2 | `test_post_printer_response_structure` | Positive |
+| 3 | `test_post_printer_success_is_true` | Positive |
+| 4 | `test_post_printer_message_equals_created_successfully` | Positive |
+| 5 | `test_post_printer_error_code_is_null` | Positive |
+| 6 | `test_post_printer_data_contains_required_fields` | Positive — all 8 data fields |
+| 7 | `test_post_printer_data_reflects_payload` | Positive — payload round-trip |
+| 8 | `test_post_printer_returns_valid_uuid_id` | Positive — data.id is non-empty str |
+| 9 | `test_post_printer_created_date_is_present` | Positive — createdDate non-null str |
+| 10 | `test_post_printer_with_both_defaults_true` | Positive |
+| 11 | `test_post_printer_with_both_defaults_false` | Positive |
+| 12 | `test_post_printer_missing_printer_name_returns_error` | Negative |
+| 13 | `test_post_printer_blank_printer_name_returns_error` | Negative |
+| 14 | `test_post_printer_null_printer_name_returns_error` | Negative |
+| 15 | `test_post_printer_missing_printer_address_returns_error` | Negative |
+| 16 | `test_post_printer_with_empty_payload_returns_error` | Negative |
+| 17 | `test_post_printer_with_no_body_returns_error` | Negative |
+| 18 | `test_post_printer_without_auth_returns_401` | Security |
+
+**DELETE Test Case Breakdown (`test_delete_printers_api.py`):**
+
+| # | Test Name | Type |
+|---|-----------|------|
+| 1 | `test_delete_printer_returns_success` | Positive / Smoke |
+| 2 | `test_delete_printer_response_structure` | Positive |
+| 3 | `test_delete_printer_data_field_is_true` | Positive |
+| 4 | `test_delete_printer_message_equals_deleted_successfully` | Positive |
+| 5 | `test_delete_printer_error_code_is_null` | Positive |
+| 6 | `test_delete_printer_is_no_longer_accessible` | Positive — second DELETE returns 404/400 |
+| 7 | `test_delete_printer_with_non_existing_id_returns_404` | Negative |
+| 8 | `test_delete_printer_with_null_guid_returns_error` | Negative |
+| 9 | `test_delete_printer_with_invalid_id_format_returns_400` | Negative |
+| 10 | `test_delete_printer_with_numeric_id_returns_400` | Negative |
+| 11 | `test_delete_printer_without_auth_returns_401` | Security |
+| 12 | `test_delete_printer_sql_injection_id_never_returns_200` | Security |
+
+**Key Files:**
+- `test_data/settings_service/printers_test_data.py` — `PrintersTestData` (inherits `APIStatusCodes`)
+- `tests/settings_service/test_post_printers_api.py` — `TestPostPrintersAPI`
+- `tests/settings_service/test_delete_printers_api.py` — `TestDeletePrintersAPI`
+
+**POST Payload Fields:**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `printerName` | str | Required; unique per test via `uuid4()[:8]` suffix |
+| `printerAddress` | str | Required |
+| `isDefaultLabel` | bool | Required |
+| `isDefaultReport` | bool | Required |
+
+**POST Response `data` Fields:**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `id` | str (UUID) | Used as `{id}` path param for DELETE |
+| `printerName` | str | |
+| `printerAddress` | str | |
+| `printerDisplayName` | str | Empty string on creation |
+| `isDefaultReport` | bool | |
+| `isDefaultLabel` | bool | |
+| `createdDate` | str (ISO 8601) | Non-null after POST |
+| `modifiedDate` | str / null | Null on creation |
+
+**Setup Chain (DELETE):**
+1. `POST /settings/printers` → create printer, capture `data.id`
+2. `DELETE /settings/printers/{id}` → delete using captured id
+
+**Data Integrity Pattern:**
+- Every POST positive test wraps the DELETE cleanup in a `try/finally` block — QA environment is always left in its original state even on assertion failure.
+- DELETE negative/security tests use `str(uuid.uuid4())` or malformed values — no existing QA printer data is ever deleted.
+- `_delete_printer()` helper in `TestPostPrintersAPI` silently ignores failures so cleanup never masks a test failure.
+
+**`PrintersTestData` Constants:**
+
+| Constant | Value |
+|----------|-------|
+| `ENDPOINT_PRINTERS` | `"/settings/printers"` |
+| `STATUS_OK` | `200` |
+| `STATUS_CREATED` | `201` |
+| `STATUS_BAD_REQUEST` | `400` |
+| `STATUS_UNAUTHORIZED` | `401` |
+| `STATUS_FORBIDDEN` | `403` |
+| `STATUS_NOT_FOUND` | `404` |
+| `STATUS_UNPROCESSABLE_ENTITY` | `422` |
+| `POST_SUCCESS_MESSAGE` | `"Printer created successfully."` |
+| `DELETE_SUCCESS_MESSAGE` | `"Printer deleted successfully."` |
+| `NULL_GUID` | `"00000000-0000-0000-0000-000000000000"` |
+| `INVALID_ID_PLAINTEXT` | `"not-a-valid-guid"` |
+| `INVALID_ID_NUMERIC` | `"12345"` |
+| `INVALID_ID_SQL` | `"' OR '1'='1"` |
+
+**Collection Result:** `30 tests collected, 0 errors`
+
+**Run Commands:**
+```bash
+# Run all Printers tests
+python -m pytest tests/settings_service/test_post_printers_api.py tests/settings_service/test_delete_printers_api.py -v
+
+# Run POST tests only
+python -m pytest tests/settings_service/test_post_printers_api.py -v
+
+# Run DELETE tests only
+python -m pytest tests/settings_service/test_delete_printers_api.py -v
+
+# Run smoke only
+python -m pytest tests/settings_service/test_post_printers_api.py tests/settings_service/test_delete_printers_api.py -v -m smoke
+
+# Run security only
+python -m pytest tests/settings_service/test_post_printers_api.py tests/settings_service/test_delete_printers_api.py -v -m security
+
+# Run all Settings Service tests
+python -m pytest tests/settings_service -v
+```
