@@ -552,17 +552,17 @@ _FILE_TO_ENDPOINT: dict = {
     "test_post_bulkpro_params_api.py":              "POST /api/settings/params/{paramName}",
     "test_patch_bulkpro_params_api.py":             "PATCH /api/settings/params/{paramName}/value",
     "test_put_params_api.py":                       "PUT /api/settings/params/{paramName}",
-    "test_get_ds_names_list_api.py":                "POST /api/device/DeviceAPI (GETDSNAMESLIST)",
-    "test_get_id_list_api.py":                      "POST /api/device/DeviceAPI (GETIDLIST)",
+    "test_get_ds_names_list_api.py":                "POST /api/device/DeviceAPI",
+    "test_get_id_list_api.py":                      "POST /api/device/DeviceAPI",
     "test_bulkpro_login_api.py":                    "POST /api/login/LoginAPI",
-    "test_get_app_list_api.py":                     "POST /api/device/DeviceAPI (GETAPPLIST)",
+    "test_get_app_list_api.py":                     "POST /api/device/DeviceAPI",
     "test_bulkpro_user_applications_api.py":        "GET /api/v1/employee/applications/by-username/{username}",
     "test_bulkpro_user_menus_api.py":               "GET /api/v1/employee/menus/by-username/{username}",
     "test_bulkpro_user_menus.py":                   "GET /api/v1/employee/menus/by-username/{username}",
     # ── Auth Service ───────────────────────────────────────────────────
     "test_login_api.py":                            "POST /api/auth/login",
-    "test_bulkpro_token_api.py":                    "POST /connect/token (BulkPro)",
-    "test_pickpro_token_api.py":                    "POST /connect/token (PickPro)",
+    "test_bulkpro_token_api.py":                    "POST /connect/token",
+    "test_pickpro_token_api.py":                    "POST /connect/token",
 }
 
 # ======================================================================
