@@ -441,7 +441,6 @@ _FILE_TO_ENDPOINT: dict = {
                                                      "GET /api/settings/workstations/setup"],
     "test_device_configuration_api.py":             "POST /api/settings/devices",
     "test_get_device_information_api.py":           "GET /api/settings/devices/information",
-    "test_get_devices_api.py":                      "GET /api/settings/devices",
     "test_put_zone_update_all_api.py":              ["PUT /api/settings/devices/zone-update-all",
                                                      "GET /api/settings/devices/information"],
     "test_delete_device_configuration_api.py":      ["DELETE /api/settings/devices/{id}",
@@ -558,7 +557,6 @@ _FILE_TO_ENDPOINT: dict = {
     "test_get_app_list_api.py":                     "POST /api/device/DeviceAPI",
     "test_bulkpro_user_applications_api.py":        "GET /api/v1/employee/applications/by-username/{username}",
     "test_bulkpro_user_menus_api.py":               "GET /api/v1/employee/menus/by-username/{username}",
-    "test_bulkpro_user_menus.py":                   "GET /api/v1/employee/menus/by-username/{username}",
     # ── Auth Service ───────────────────────────────────────────────────
     "test_login_api.py":                            "POST /api/auth/login",
     "test_bulkpro_token_api.py":                    "POST /connect/token",
