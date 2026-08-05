@@ -106,6 +106,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_order_for_filter_tests_returns_success(
         self,
         order_service_client,
@@ -151,6 +153,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orders_v2_default_returns_200(
         self,
         order_service_client,
@@ -185,6 +189,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_by_order_number_equals_returns_created_order(
         self,
         order_service_client,
@@ -223,6 +229,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_by_notes_equals_returns_created_order(
         self,
         order_service_client,
@@ -255,6 +263,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_by_priority_equals_returns_orders_with_matching_priority(
         self,
         order_service_client,
@@ -288,6 +298,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_by_required_date_equals_returns_matching_orders(
         self,
         order_service_client,
@@ -319,6 +331,8 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_by_order_type_pending_returns_200(
         self,
         order_service_client,

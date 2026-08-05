@@ -15,19 +15,34 @@ class Config:
     def __init__(self):
         self.environment = os.getenv("ENVIRONMENT", "qa").lower()
 
-        # Frontend Authentication URLs
+        # ------------------------------------------------------------------
+        # PickPro Frontend Authentication URLs
+        # ------------------------------------------------------------------
         self.base_url_frontend_qa = os.getenv(
             "BASE_URL_FRONTEND_QA",
-            "http://pickpro-frontend-qa.azurewebsites.net",
+            "https://pickpro-frontend-qa.azurewebsites.net",
         )
 
-
-
-        # Workstation Cookie Details
+        # ------------------------------------------------------------------
+        # PickPro Workstation Details
+        # ------------------------------------------------------------------
         self.workstation_id = os.getenv("WORKSTATION_ID")
         self.ws_name = os.getenv("WS_NAME")
 
+        # Future-friendly aliases for PickPro only
+        self.pickpro_workstation_id = os.getenv(
+            "PICKPRO_WORKSTATION_ID",
+            self.workstation_id,
+        )
+
+        self.pickpro_ws_name = os.getenv(
+            "PICKPRO_WS_NAME",
+            self.ws_name,
+        )
+
+        # ------------------------------------------------------------------
         # Base URLs
+        # ------------------------------------------------------------------
         self.base_url = self._get_base_url()
 
         self.base_url_settings_qa = os.getenv(
@@ -35,20 +50,85 @@ class Config:
             "https://pickpro-settings-service-qa.azurewebsites.net",
         )
 
-        # BulkPro Settings API (proxied through BulkPro frontend)
-        self.base_url_bulkpro_qa = os.getenv(
-            "BASE_URL_BULKPRO_QA",
-            "https://bulkpro-frontend-qa.azurewebsites.net/settings-api",
+        self.base_url_inventory_qa = os.getenv(
+            "BASE_URL_INVENTORY_QA",
+            "https://pickpro-inventory-service-qa.azurewebsites.net/",
         )
 
-        # BulkPro Frontend URL — used for token generation for BulkPro APIs
+        # ------------------------------------------------------------------
+        # BulkPro Settings Service (Swagger APIs)
+        # Use this for all BulkPro Settings API automation.
+        # ------------------------------------------------------------------
+        self.base_url_bulkpro_qa = os.getenv(
+            "BASE_URL_BULKPRO_QA",
+            self.base_url_settings_qa,
+        )
+
+        # ------------------------------------------------------------------
+        # BulkPro Frontend (UI only - not for API automation)
+        # ------------------------------------------------------------------
         self.base_url_bulkpro_frontend_qa = os.getenv(
             "BASE_URL_BULKPRO_FRONTEND_QA",
             "https://bulkpro-frontend-qa.azurewebsites.net",
         )
 
+        # ------------------------------------------------------------------
+        # BulkPro Authentication Configuration
+        # ------------------------------------------------------------------
+        self.bulkpro_auth_url = os.getenv(
+            "BULKPRO_AUTH_URL",
+            self.base_url_frontend_qa,
+        )
 
+        self.bulkpro_client_id = os.getenv(
+            "BULKPRO_CLIENT_ID",
+            "portal-bff",
+        )
+
+        self.bulkpro_client_secret = os.getenv(
+            "BULKPRO_CLIENT_SECRET",
+            "portal-bff-secret",
+        )
+
+        self.bulkpro_scope = os.getenv(
+            "BULKPRO_SCOPE",
+            "app1-api openid profile email roles",
+        )
+
+        self.bulkpro_username = os.getenv("BULKPRO_USERNAME")
+        self.bulkpro_password = os.getenv("BULKPRO_PASSWORD")
+
+        self.bulkpro_wsid = os.getenv(
+            "BULKPRO_WSID",
+            "f060263e-d66a-4a1f-8ddf-a51953b2ce72",
+        )
+
+        # ------------------------------------------------------------------
+        # PickPro OAuth Authentication Configuration
+        # ------------------------------------------------------------------
+        self.pickpro_auth_url = os.getenv(
+            "PICKPRO_AUTH_URL",
+            self.base_url_frontend_qa,
+        )
+
+        self.pickpro_client_id = os.getenv(
+            "PICKPRO_CLIENT_ID",
+            self.bulkpro_client_id,
+        )
+
+        self.pickpro_client_secret = os.getenv(
+            "PICKPRO_CLIENT_SECRET",
+            self.bulkpro_client_secret,
+        )
+
+        self.pickpro_scope = os.getenv(
+            "PICKPRO_SCOPE",
+            self.bulkpro_scope,
+        )
+
+        # ------------------------------------------------------------------
         # Authentication
+        # ------------------------------------------------------------------
         self.api_key = os.getenv("API_KEY")
         self.auth_token = os.getenv("AUTH_TOKEN")
 
@@ -62,37 +142,82 @@ class Config:
             self.auth_token,
         )
 
-        # Credentials
+        # ------------------------------------------------------------------
+        # PickPro Credentials
+        # ------------------------------------------------------------------
         self.username = os.getenv("PICKPRO_USERNAME")
         self.password = os.getenv("PICKPRO_PASSWORD")
 
+        # ------------------------------------------------------------------
         # Timeout settings
-        self.request_timeout = int(os.getenv("REQUEST_TIMEOUT", "30"))
-        self.connection_timeout = int(os.getenv("CONNECTION_TIMEOUT", "10"))
+        # ------------------------------------------------------------------
+        self.request_timeout = int(
+            os.getenv("REQUEST_TIMEOUT", "30")
+        )
 
+        self.connection_timeout = int(
+            os.getenv("CONNECTION_TIMEOUT", "10")
+        )
+
+        # ------------------------------------------------------------------
         # Retry settings
-        self.retry_total = int(os.getenv("RETRY_TOTAL", "3"))
-        self.retry_backoff_factor = float(os.getenv("RETRY_BACKOFF_FACTOR", "1.0"))
+        # ------------------------------------------------------------------
+        self.retry_total = int(
+            os.getenv("RETRY_TOTAL", "3")
+        )
 
+        self.retry_backoff_factor = float(
+            os.getenv("RETRY_BACKOFF_FACTOR", "1.0")
+        )
+
+        # ------------------------------------------------------------------
         # Logging
-        self.log_level = os.getenv("LOG_LEVEL", "INFO").upper()
-        self.log_to_file = os.getenv("LOG_TO_FILE", "true").lower() == "true"
+        # ------------------------------------------------------------------
+        self.log_level = os.getenv(
+            "LOG_LEVEL",
+            "INFO",
+        ).upper()
 
+        self.log_to_file = (
+            os.getenv("LOG_TO_FILE", "true").lower() == "true"
+        )
+
+        # ------------------------------------------------------------------
         # Performance thresholds
-        self.response_time_fast = float(os.getenv("RESPONSE_TIME_FAST", "5"))
-        self.response_time_standard = float(os.getenv("RESPONSE_TIME_STANDARD", "10"))
-        self.response_time_slow = float(os.getenv("RESPONSE_TIME_SLOW", "30"))
+        # ------------------------------------------------------------------
+        self.response_time_fast = float(
+            os.getenv("RESPONSE_TIME_FAST", "5")
+        )
 
+        self.response_time_standard = float(
+            os.getenv("RESPONSE_TIME_STANDARD", "10")
+        )
+
+        self.response_time_slow = float(
+            os.getenv("RESPONSE_TIME_SLOW", "30")
+        )
+
+        # ------------------------------------------------------------------
         # Parallel execution
-        self.parallel_tests = os.getenv("PARALLEL_TESTS", "false").lower() == "true"
-        self.max_workers = int(os.getenv("MAX_WORKERS", "4"))
+        # ------------------------------------------------------------------
+        self.parallel_tests = (
+            os.getenv("PARALLEL_TESTS", "false").lower() == "true"
+        )
 
-        # Database / cache
+        self.max_workers = int(
+            os.getenv("MAX_WORKERS", "4")
+        )
+
+        # ------------------------------------------------------------------
+        # Database / Cache
+        # ------------------------------------------------------------------
         self.database_url = os.getenv("DATABASE_URL")
         self.redis_url = os.getenv("REDIS_URL")
 
-        # SQL Server connection string for QA DB reference data lookups
-        self.db_connection_string = os.getenv("DB_CONNECTION_STRING")
+        # SQL Server connection string
+        self.db_connection_string = os.getenv(
+            "DB_CONNECTION_STRING"
+        )
 
     def _get_base_url(self) -> str:
         """Return environment-specific base URL."""
@@ -101,12 +226,14 @@ class Config:
 
         if not base_url:
             raise ValueError(
-            f"{env_key} is not configured in environment variables or .env file.")
+                f"{env_key} is not configured in environment variables or .env file."
+            )
 
         return base_url.rstrip("/")
 
     def get_headers(self) -> dict:
         """Return default request headers."""
+
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
@@ -117,13 +244,18 @@ class Config:
             headers["X-API-Key"] = self.api_key
 
         if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
+            headers["Authorization"] = (
+                f"Bearer {self.auth_token}"
+            )
 
         return headers
 
     def get_timeout(self) -> tuple:
         """Return timeout configuration."""
-        return self.connection_timeout, self.request_timeout
+        return (
+            self.connection_timeout,
+            self.request_timeout,
+        )
 
     def is_valid_config(self) -> bool:
         """Validate configuration."""

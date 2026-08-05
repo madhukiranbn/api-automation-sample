@@ -83,6 +83,8 @@ class TestDeleteOrderLineAPI:
     @pytest.mark.api
     @pytest.mark.delete
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_order_line_returns_success(
         self,
         order_service_client,
@@ -115,6 +117,9 @@ class TestDeleteOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_order_line_response_structure(
         self,
         order_service_client,
@@ -141,6 +146,9 @@ class TestDeleteOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_same_order_line_again_returns_not_found(
         self,
         order_service_client,
@@ -180,6 +188,9 @@ class TestDeleteOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_order_line_with_invalid_order_id_returns_400_or_404(
         self,
         order_service_client,
@@ -203,6 +214,9 @@ class TestDeleteOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_order_line_with_invalid_line_id_returns_400_or_404(
         self,
         order_service_client,
@@ -227,6 +241,7 @@ class TestDeleteOrderLineAPI:
     @pytest.mark.api
     @pytest.mark.delete
     @pytest.mark.security
+    @pytest.mark.negative
     def test_delete_order_line_without_auth_returns_401(
         self,
         created_order_with_line,

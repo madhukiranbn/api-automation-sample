@@ -60,6 +60,10 @@ class TestGetOrderHistoryAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_history_for_new_order_returns_empty_list(
         self,
         order_service_client,
@@ -134,6 +138,9 @@ class TestGetOrderHistoryAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_history_response_structure(
         self,
         order_service_client,
@@ -158,6 +165,9 @@ class TestGetOrderHistoryAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_history_with_invalid_order_id_returns_404_or_400(
         self,
         order_service_client,
@@ -176,6 +186,9 @@ class TestGetOrderHistoryAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_history_with_non_existing_order_id_returns_200_or_404(
         self,
         order_service_client,
@@ -196,6 +209,7 @@ class TestGetOrderHistoryAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_order_history_without_auth_returns_401(
         self,
         created_order_details,

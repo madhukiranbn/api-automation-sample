@@ -18,7 +18,9 @@ Key behaviours:
   - DELETE: invalid id      → LOOKUP_NOT_FOUND
 """
 
+import time
 from datetime import datetime
+from random import randint
 from uuid import uuid4
 
 
@@ -84,7 +86,7 @@ class LookupEntryTestData:
     STATUS_UNAUTHORIZED = 401
     STATUS_FORBIDDEN = 403
     STATUS_NOT_FOUND = 404
-    STATUS_Conflict = 409
+    STATUS_CONFLICT = 409
     STATUS_UNPROCESSABLE_ENTITY = 422
     STATUS_UNSUPPORTED_MEDIA_TYPE = 415
     STATUS_INTERNAL_SERVER_ERROR = 500
@@ -146,28 +148,43 @@ class LookupEntryTestData:
         return f"VAL_{unique_id}"
 
     @staticmethod
-    def generate_unique_sequence(base: int = 100) -> int:
+    def generate_unique_sequence(base: int = 1) -> int:
         """
-        Generate a unique sequence number unlikely to conflict.
-        Uses microseconds to get a large, unique-ish integer.
+        Generate a positive sequence within the signed int32 range.
+
+        The value combines timestamp milliseconds and a random suffix while
+        keeping the result below 2,147,483,647.
         """
-        micro = datetime.now().microsecond
-        return base + (micro % 800)
+        timestamp_part = int(time.time() * 1000) % 2_000_000
+        random_part = randint(0, 999)
+
+        sequence = (
+            timestamp_part * 1_000
+            + random_part
+            + base
+        )
+
+        return min(sequence, 2_147_483_647)
 
     # ------------------------------------------------------------------ #
     # POST payload factory methods
     # ------------------------------------------------------------------ #
 
     @staticmethod
-    def get_valid_post_payload(list_key: str = None) -> dict:
-        """
-        Return a valid POST payload for /api/settings/lookup/entry/{listKey}.
-        valueName, value, and sequence are generated uniquely per call.
-        """
+    def get_valid_post_payload(
+        list_key: str | None = None,
+    ) -> dict:
+        """Return a valid POST payload with unique values."""
+        _ = list_key
+
         return {
-            "valueName": LookupEntryTestData.generate_unique_value_name(),
-            "value":     LookupEntryTestData.generate_unique_value(),
-            "sequence":  LookupEntryTestData.generate_unique_sequence(),
+            "valueName": (
+                LookupEntryTestData.generate_unique_value_name()
+            ),
+            "value": LookupEntryTestData.generate_unique_value(),
+            "sequence": (
+                LookupEntryTestData.generate_unique_sequence()
+            ),
         }
 
     @staticmethod

@@ -39,6 +39,8 @@ class TestCreateOrderAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_order_returns_success(
         self,
         order_service_client,
@@ -66,6 +68,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_order_with_unique_order_number_returns_success(
         self,
         order_service_client,
@@ -88,6 +93,7 @@ class TestCreateOrderAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.security
+    @pytest.mark.negative
     def test_create_order_without_auth_returns_401(self):
         client = APIClient(
         base_url=config.base_url,
@@ -114,6 +120,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_blank_order_number_returns_400(
         self,
         order_service_client,
@@ -133,6 +142,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_null_order_number_returns_400(
         self,
         order_service_client,
@@ -152,6 +164,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_missing_order_number_returns_400(
         self,
         order_service_client,
@@ -171,6 +186,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_invalid_client_customer_id_returns_400(
         self,
         order_service_client,
@@ -190,6 +208,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_blank_client_customer_id_returns_400(
         self,
         order_service_client,
@@ -209,6 +230,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_null_client_customer_id_returns_201(
         self,
         order_service_client,
@@ -231,6 +255,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_empty_lines_returns_201(
         self,
         order_service_client,
@@ -275,6 +302,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_negative_requested_quantity_returns_400(
         self,
         order_service_client,
@@ -294,6 +324,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_missing_item_id_returns_400(
         self,
         order_service_client,
@@ -313,6 +346,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_duplicate_order_number_returns_existing_order(
         self,
         order_service_client,

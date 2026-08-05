@@ -96,6 +96,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orders_v2_response_structure(
         self,
         order_service_client,
@@ -278,6 +281,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_required_date_between_includes_created_order(
         self,
         order_service_client,
@@ -311,6 +317,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     @pytest.mark.parametrize("order_type", [
         OrdersFilterTestData.ORDER_TYPE_PENDING,
         OrdersFilterTestData.ORDER_TYPE_OPEN,
@@ -342,6 +351,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     @pytest.mark.parametrize("view_type", [
         OrdersFilterTestData.VIEW_TYPE_ORDER_HEADERS,
         OrdersFilterTestData.VIEW_TYPE_ORDER_LINES,
@@ -373,6 +385,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     @pytest.mark.parametrize("trans_type", [
         OrdersFilterTestData.TRANS_TYPE_PICK,
         OrdersFilterTestData.TRANS_TYPE_PUT_AWAY,
@@ -405,6 +420,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_pagination_first_page_returns_limited_records(
         self,
         order_service_client,
@@ -432,6 +450,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_pagination_second_page_returns_next_records(
         self,
         order_service_client,
@@ -459,6 +480,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_pagination_no_records_returns_empty_list(
         self,
         order_service_client,
@@ -581,6 +605,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_filter_with_non_existing_order_number_returns_empty(
         self,
         order_service_client,
@@ -604,6 +631,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_filter_with_invalid_search_column_returns_error_or_empty(
         self,
         order_service_client,
@@ -625,6 +655,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_filter_between_without_value2_returns_error_or_empty(
         self,
         order_service_client,
@@ -648,6 +681,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_filter_with_invalid_date_format_returns_error_or_empty(
         self,
         order_service_client,
@@ -669,6 +705,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_filter_with_invalid_view_type_returns_error_or_empty(
         self,
         order_service_client,
@@ -690,6 +729,9 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_filter_with_invalid_order_type_returns_error_or_empty(
         self,
         order_service_client,
@@ -712,6 +754,7 @@ class TestOrderFiltersRegressionAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_orders_v2_without_auth_returns_401(self):
         """Security: No Authorization header — expects 401/403."""
         client = APIClient(base_url=config.base_url)

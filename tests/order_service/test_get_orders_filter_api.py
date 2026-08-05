@@ -63,6 +63,8 @@ class TestGetOrdersAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orders_without_filters_returns_200(
         self,
         order_service_client,
@@ -92,6 +94,9 @@ class TestGetOrdersAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orders_response_structure(
         self,
         order_service_client,
@@ -204,6 +209,9 @@ class TestGetOrdersAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orders_with_pagination_returns_limited_records(
         self,
         order_service_client,
@@ -227,6 +235,9 @@ class TestGetOrdersAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_orders_with_invalid_order_number_returns_empty_result(
         self,
         order_service_client,
@@ -252,6 +263,7 @@ class TestGetOrdersAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_orders_without_auth_returns_401(
         self,
     ):

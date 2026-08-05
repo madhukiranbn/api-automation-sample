@@ -66,6 +66,8 @@ class TestGetOrderByIdAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_id_returns_200(
         self,
         order_service_client,
@@ -94,6 +96,9 @@ class TestGetOrderByIdAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_id_response_structure(
         self,
         order_service_client,
@@ -117,6 +122,9 @@ class TestGetOrderByIdAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_by_invalid_id_returns_404(
         self,
         order_service_client,
@@ -132,6 +140,9 @@ class TestGetOrderByIdAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_by_non_existing_id_returns_404_or_400(
         self,
         order_service_client,
@@ -153,6 +164,7 @@ class TestGetOrderByIdAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_order_by_id_without_auth_returns_401(
         self,
         created_order_id,

@@ -72,6 +72,8 @@ class TestGetOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_lines_returns_200(
         self,
         order_service_client,
@@ -96,6 +98,9 @@ class TestGetOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_lines_response_structure(
         self,
         order_service_client,
@@ -121,6 +126,9 @@ class TestGetOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_lines_contains_order_id(
         self,
         order_service_client,
@@ -188,6 +196,9 @@ class TestGetOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_lines_with_invalid_order_id_returns_404(
         self,
         order_service_client,
@@ -206,6 +217,9 @@ class TestGetOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_lines_with_non_existing_order_id_returns_404_or_empty(
         self,
         order_service_client,
@@ -228,6 +242,7 @@ class TestGetOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_order_lines_without_auth_returns_401(
         self,
         order_with_line_id,

@@ -73,6 +73,8 @@ class TestBulkOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_single_bulk_order_line_returns_200(
         self,
         order_service_client,
@@ -122,6 +124,9 @@ class TestBulkOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_multiple_bulk_order_lines_returns_200(
         self,
         order_service_client,
@@ -165,6 +170,9 @@ class TestBulkOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_bulk_order_lines_response_structure(
         self,
         order_service_client,
@@ -205,6 +213,9 @@ class TestBulkOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_bulk_order_lines_with_empty_payload_returns_expected_response(
         self,
         order_service_client,
@@ -231,6 +242,9 @@ class TestBulkOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_bulk_order_lines_with_no_body_returns_400(
         self,
         order_service_client,
@@ -257,6 +271,9 @@ class TestBulkOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_bulk_order_lines_with_invalid_order_id_returns_400_or_404(
         self,
         order_service_client,
@@ -290,6 +307,7 @@ class TestBulkOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.security
+    @pytest.mark.negative
     def test_create_bulk_order_lines_without_auth_returns_401(
         self,
     ):

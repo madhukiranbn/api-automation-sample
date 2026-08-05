@@ -1,5 +1,24 @@
 """
 Pytest configuration and shared fixtures.
+
+Changes in this version (Enterprise Dashboard upgrade):
+  - pytest_sessionstart: records session start time for execution duration.
+  - pytest_runtest_makereport: extracts endpoint marker (if present) and
+    forwards it to CoverageMetricsReport.add_result().
+  - pytest_sessionfinish: records session end time and forwards exec_type
+    to CoverageMetricsReport.generate() so Section 1 shows it correctly.
+
+How to add endpoint attribution to a test class (Section 4):
+    Register the marker in pytest.ini first:
+        endpoint: Endpoint under test (e.g. POST /api/orders)
+
+    Then decorate the class:
+        @pytest.mark.endpoint("POST /api/orders")
+        class TestCreateOrderAPI:
+            ...
+
+    The marker value is automatically picked up here and forwarded to
+    CoverageMetricsReport — no other changes needed.
 """
 
 import time
@@ -34,34 +53,58 @@ def setup_test_environment():
     logger.info("=" * 60)
 
 
+def pytest_sessionstart(session) -> None:
+    """
+    Record session start time so the coverage metrics report can display
+    the total execution duration in Section 1.
+    """
+    CoverageMetricsReport.set_session_start()
+
+
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     """
     Capture test result, feed both CustomHTMLReport and CoverageMetricsReport,
     and log a separator after each test execution.
+
+    Endpoint marker extraction:
+        If a test (or its class) carries @pytest.mark.endpoint("METHOD /path"),
+        the value is extracted here and passed to CoverageMetricsReport so that
+        Section 4 (Endpoint Coverage) can group tests by endpoint precisely.
+        Falls back to file-name-based derivation if the marker is absent.
     """
     outcome = yield
-    report = outcome.get_result()
+    report  = outcome.get_result()
 
     setattr(item, f"rep_{report.when}", report)
 
     if report.when == "call":
-        # --- Existing custom HTML report (unchanged) ---
+        # ── Existing custom HTML report (unchanged) ───────────────────
         CustomHTMLReport.add_result(
             nodeid=report.nodeid,
             outcome=report.outcome,
         )
 
-        # --- Coverage metrics report: collect marker names as strings ---
-        marker_names = [
+        # ── Collect marker names as plain strings ─────────────────────
+        marker_names: list = [
             marker.name
             for marker in item.iter_markers()
         ]
 
+        # ── Extract endpoint marker value (if present) ────────────────
+        # Supports: @pytest.mark.endpoint("POST /api/orders")
+        endpoint_value: str = ""
+        for marker in item.iter_markers():
+            if marker.name == "endpoint" and marker.args:
+                endpoint_value = str(marker.args[0])
+                break
+
+        # ── Coverage metrics report ───────────────────────────────────
         CoverageMetricsReport.add_result(
             nodeid=report.nodeid,
             outcome=report.outcome,
             markers=marker_names,
+            endpoint=endpoint_value,
         )
 
         logger.info("=" * 90)
@@ -77,40 +120,42 @@ def detect_execution_type(session) -> str:
 
     Returns:
         "smoke"      — when -m smoke is used
-        "regression" — when -m api is used, or both order_service and
-                       settings_service paths are selected, or the full
-                       tests/ folder is targeted
+        "regression" — when -m api or -m regression is used, or both
+                       order_service and settings_service paths are selected,
+                       or the full tests/ folder is targeted
         "custom"     — any other targeted execution (single file, etc.)
     """
-    # Check the marker expression (-m flag)
-    marker_expr = getattr(session.config.option, "markexpr", "") or ""
+    marker_expr       = getattr(session.config.option, "markexpr", "") or ""
     marker_expr_lower = marker_expr.lower()
 
     if "smoke" in marker_expr_lower:
         return "smoke"
 
-    if "api" in marker_expr_lower:
+    if "api" in marker_expr_lower or "regression" in marker_expr_lower:
         return "regression"
 
-    # Check the selected paths / arguments
-    args = [str(a) for a in session.config.args]
+    args     = [str(a) for a in session.config.args]
     args_str = " ".join(args).lower().replace("\\", "/")
 
-    # Regression: both order_service and settings_service targeted,
-    # or the full tests/ folder, or no specific path (whole suite)
     has_order    = "order_service"    in args_str
     has_settings = "settings_service" in args_str
+    has_bulkpro  = "bulkpro_service"  in args_str
     has_tests    = "tests" in args_str and not any(
-        f in args_str for f in [".py", "order_service", "settings_service", "auth/"]
+        f in args_str
+        for f in [".py", "order_service", "settings_service",
+                  "bulkpro_service", "auth/"]
     )
 
     if (has_order and has_settings) or has_tests or not args:
         return "regression"
 
+    if has_bulkpro:
+        return "regression"
+
     return "custom"
 
 
-def pytest_sessionfinish(session, exitstatus):
+def pytest_sessionfinish(session, exitstatus) -> None:
     """
     Generate both reports at the end of the test session.
 
@@ -121,46 +166,45 @@ def pytest_sessionfinish(session, exitstatus):
 
     Both reports are timestamped (YYYY_MM_DD_HHMMSS) and written to reports/.
     """
-    timestamp      = datetime.now().strftime("%Y_%m_%d_%H%M%S")
-    exec_type      = detect_execution_type(session)
+    # Record session end time BEFORE generating the report so duration is accurate
+    CoverageMetricsReport.set_session_end()
+
+    timestamp = datetime.now().strftime("%Y_%m_%d_%H%M%S")
+    exec_type = detect_execution_type(session)
 
     report_dir = Path("reports")
     report_dir.mkdir(exist_ok=True)
 
-    # --- Custom HTML execution summary report ---
+    # ── Custom HTML execution summary report ──────────────────────────
     custom_report_path = (
         report_dir / f"pickpro_{exec_type}_execution_report_{timestamp}.html"
     )
+    CustomHTMLReport.generate(output_path=str(custom_report_path))
 
-    CustomHTMLReport.generate(
-        output_path=str(custom_report_path),
-    )
-
-    # --- Coverage metrics report ---
+    # ── Enterprise coverage metrics dashboard ─────────────────────────
     coverage_report_path = (
         report_dir / f"pickpro_{exec_type}_automation_metrics_{timestamp}.html"
     )
-
     CoverageMetricsReport.generate(
         output_path=str(coverage_report_path),
+        exec_type=exec_type,
     )
 
     logger.info(
         f"[{exec_type.upper()}] Execution report  : {custom_report_path}"
     )
     logger.info(
-        f"[{exec_type.upper()}] Coverage metrics  : {coverage_report_path}"
+        f"[{exec_type.upper()}] Coverage dashboard: {coverage_report_path}"
     )
 
 
 @pytest.fixture(autouse=True)
 def log_test_info(request):
     """Log test start and completion."""
-    test_name = request.node.name
+    test_name  = request.node.name
+    start_time = time.time()
 
     logger.info(f"[TEST START] {test_name}")
-
-    start_time = time.time()
 
     def log_completion():
         duration = time.time() - start_time

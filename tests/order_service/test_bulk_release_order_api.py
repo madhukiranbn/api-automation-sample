@@ -91,6 +91,8 @@ class TestBulkReleaseOrderAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_bulk_release_single_order_returns_success(
         self,
         order_service_client,
@@ -135,6 +137,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_bulk_release_two_orders_returns_success(
         self,
         order_service_client,
@@ -179,6 +184,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_bulk_release_response_structure(
         self,
         order_service_client,
@@ -265,6 +273,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_bulk_release_with_invalid_order_and_line_ids_returns_400_or_500(
         self,
         order_service_client,
@@ -295,6 +306,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_bulk_release_with_empty_payload_returns_400_or_422(
         self,
         order_service_client,
@@ -315,6 +329,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_bulk_release_with_no_body_returns_400(
         self,
         order_service_client,
@@ -336,6 +353,7 @@ class TestBulkReleaseOrderAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.security
+    @pytest.mark.negative
     def test_bulk_release_without_auth_returns_401(
         self,
         created_order_with_line,

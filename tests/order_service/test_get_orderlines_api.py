@@ -99,6 +99,8 @@ class TestGetOrderLinesByQueryAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orderlines_by_id_returns_200(
         self,
         order_service_client,
@@ -124,6 +126,9 @@ class TestGetOrderLinesByQueryAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orderlines_by_id_response_structure(
         self,
         order_service_client,
@@ -171,6 +176,9 @@ class TestGetOrderLinesByQueryAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_orderlines_by_invalid_id_returns_expected_response(
         self,
         order_service_client,
@@ -196,6 +204,7 @@ class TestGetOrderLinesByQueryAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_orderlines_without_auth_returns_401(
         self,
         created_order_line_id,

@@ -87,7 +87,27 @@ class APIClient:
             logger.info(f"Request Params: {kwargs.get('params')}")
 
         if payload is not None:
-            logger.info(f"Request Payload: {payload}")
+            if isinstance(payload, dict):
+                sensitive_fields = {
+                    "password",
+                    "client_secret",
+                    "access_token",
+                    "refresh_token",
+                    "id_token",
+                }
+
+                safe_payload = {
+                    key: (
+                        "***MASKED***"
+                        if key.lower() in sensitive_fields
+                        else value
+                    )
+                    for key, value in payload.items()
+                }
+
+                logger.info(f"Request Payload: {safe_payload}")
+            else:
+                logger.info("Request payload provided")
 
         start_time = time.time()
 
@@ -95,7 +115,7 @@ class APIClient:
             response = self.session.request(
                 method=method,
                 url=url,
-                headers=headers,
+                headers=request_headers,
                 timeout=timeout,
                 **kwargs,
             )
@@ -108,7 +128,28 @@ class APIClient:
             )
 
             try:
-                logger.info(f"Response Body: {response.json()}")
+                response_data = response.json()
+
+                if isinstance(response_data, dict):
+                    sensitive_fields = {
+                        "access_token",
+                        "refresh_token",
+                        "id_token",
+                    }
+
+                    safe_response = {
+                        key: (
+                            "***MASKED***"
+                            if key.lower() in sensitive_fields
+                            else value
+                        )
+                        for key, value in response_data.items()
+                    }
+
+                    logger.info(f"Response Body: {safe_response}")
+                else:
+                    logger.info(f"Response Body: {response_data}")
+
             except ValueError:
                 logger.info(f"Response Text: {response.text}")
 

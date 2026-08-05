@@ -73,6 +73,8 @@ class TestAddOrderLineAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_add_order_line_returns_success(
         self,
         order_service_client,
@@ -113,6 +115,9 @@ class TestAddOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_add_order_line_with_invalid_order_id_returns_404(
         self,
         order_service_client,
@@ -142,6 +147,7 @@ class TestAddOrderLineAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.security
+    @pytest.mark.negative
     def test_add_order_line_without_auth_returns_401(
         self,
         created_order_id,
@@ -181,6 +187,9 @@ class TestAddOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_add_order_line_with_missing_item_id_returns_400(
         self,
         order_service_client,
@@ -212,6 +221,9 @@ class TestAddOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_add_order_line_with_negative_quantity_returns_400(
         self,
         order_service_client,
@@ -243,6 +255,9 @@ class TestAddOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_add_order_line_with_empty_payload_returns_400(
         self,
         order_service_client,
@@ -267,6 +282,9 @@ class TestAddOrderLineAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_add_order_line_with_no_body_returns_400(
         self,
         order_service_client,

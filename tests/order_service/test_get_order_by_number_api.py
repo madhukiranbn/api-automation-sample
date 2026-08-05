@@ -89,6 +89,8 @@ class TestGetOrderByNumberAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_with_pending_order_returns_200(
         self,
         order_service_client,
@@ -126,6 +128,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_response_structure(
         self,
         order_service_client,
@@ -158,6 +163,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_by_number_with_invalid_order_number_returns_404_or_400(
         self,
         order_service_client,
@@ -183,6 +191,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_without_order_type_returns_200(
         self,
         order_service_client,
@@ -210,6 +221,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_without_source_id_returns_200(
         self,
         order_service_client,
@@ -237,6 +251,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_without_order_type_and_source_id_returns_200(
         self,
         order_service_client,
@@ -261,6 +278,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_order_by_number_with_invalid_order_type_returns_404_or_400(
         self,
         order_service_client,
@@ -286,6 +306,7 @@ class TestGetOrderByNumberAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_order_by_number_without_auth_returns_401(
         self,
         created_order_details,
@@ -316,6 +337,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_released_order_by_number_with_pending_status_returns_404(
         self,
         order_service_client,
@@ -361,6 +385,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_released_order_by_number_with_completed_status_returns_200(
         self,
         order_service_client,

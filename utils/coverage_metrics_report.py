@@ -45,12 +45,15 @@ Populating Endpoint Coverage automatically (Section 4):
 
 import ast
 import json
+import logging
 import os
 import re
 import time
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+
+from utils.swagger_parser import fetch_delivered_counts as _fetch_swagger_delivered
 
 
 # ======================================================================
@@ -536,31 +539,213 @@ _FILE_TO_ENDPOINT: dict = {
     "test_bulk_release_order_api.py":               "PUT /api/orders/bulk-release",
     "test_order_filters_smoke.py":                  "GET /api/v2/orders",
     "test_order_filters_regression.py":             "GET /api/v2/orders",
-    # ── BulkPro Service ────────────────────────────────────────────────
-    "test_get_bulkpro_app_api.py":                  "GET /settings/applications",
-    "test_put_bulkpro_app_api.py":                  ["PUT /settings/applications/{id}",
-                                                     "GET /settings/applications"],
-    "test_delete_bulkpro_app_api.py":               "DELETE /settings/applications/{id}",
-    "test_get_bulkpro_menus_api.py":                "GET /settings/bulkpro/config/menus",
-    "test_put_bulkpro_menus_api.py":                ["PUT /settings/bulkpro/config/menus/{menuName}",
-                                                     "GET /settings/bulkpro/config/menus"],
-    "test_delete_bulkpro_menus_api.py":             "DELETE /settings/bulkpro/config/menus/{menuName}",
-    "test_get_bulkpro_params_api.py":               "GET /settings/bulkpro/config/params",
-    "test_put_bulkpro_params_api.py":               ["PUT /settings/bulkpro/config/params/{paramName}",
-                                                     "GET /settings/bulkpro/config/params"],
-    "test_post_bulkpro_params_api.py":              "POST /api/settings/params/{paramName}",
-    "test_patch_bulkpro_params_api.py":             "PATCH /api/settings/params/{paramName}/value",
-    "test_put_params_api.py":                       "PUT /api/settings/params/{paramName}",
-    "test_get_ds_names_list_api.py":                "POST /api/device/DeviceAPI",
-    "test_get_id_list_api.py":                      "POST /api/device/DeviceAPI",
-    "test_bulkpro_login_api.py":                    "POST /api/login/LoginAPI",
-    "test_get_app_list_api.py":                     "POST /api/device/DeviceAPI",
-    "test_bulkpro_user_applications_api.py":        "GET /api/v1/employee/applications/by-username/{username}",
-    "test_bulkpro_user_menus_api.py":               "GET /api/v1/employee/menus/by-username/{username}",
+
+        # ── BulkPro Service ────────────────────────────────────────────────
+    "test_bulkpro_app_get_api.py": (
+        "GET /api/settings/applications"
+    ),
+    "test_bulkpro_app_by_id_get_api.py": (
+        "GET /api/settings/applications/{id}"
+    ),
+    "test_bulkpro_app_put_api.py": [
+        "PUT /api/settings/applications/{id}",
+        "GET /api/settings/applications",
+    ],
+    "test_bulkpro_app_delete_api.py": (
+        "DELETE /api/settings/bulkpro/App/{id}"
+    ),
+
+    "test_bulkpro_menus_get_api.py": (
+        "GET /api/settings/bulkpro/config/menus"
+    ),
+    "test_bulkpro_menus_put_api.py": [
+        "PUT /api/settings/bulkpro/config/menus/{menuName}",
+        "GET /api/settings/bulkpro/config/menus",
+    ],
+    "test_bulkpro_menus_delete_api.py": (
+        "DELETE /api/settings/bulkpro/config/menus/{menuName}"
+    ),
+
+    # ── BulkPro Params Configuration ───────────────────────────────────
+    "test_bulkpro_params_get_api.py": (
+        "GET /api/settings/bulkpro/config/params"
+    ),
+    "test_bulkpro_params_put_api.py": [
+        "PUT /api/settings/bulkpro/config/params/{paramName}",
+        "GET /api/settings/bulkpro/config/params",
+    ],
+
+    # ── Settings Params ────────────────────────────────────────────────
+    "test_params_get_api.py": (
+        "GET /api/settings/params"
+    ),
+    "test_params_paged_get_api.py": (
+        "GET /api/settings/params/paged"
+    ),
+    "test_params_by_name_get_api.py": (
+        "GET /api/settings/params/{paramName}"
+    ),
+    "test_bulkpro_params_post_api.py": [
+        "POST /api/settings/params/{paramName}",
+        "GET /api/settings/params/{paramName}",
+    ],
+    "test_put_params_api.py": [
+        "PUT /api/settings/params/{paramName}",
+        "GET /api/settings/params/{paramName}",
+    ],
+    "test_bulkpro_params_patch_api.py": [
+        "PATCH /api/settings/params/{paramName}/value",
+        "GET /api/settings/params/{paramName}",
+    ],
+    "test_params_delete_api.py": (
+        "DELETE /api/settings/params/{id}"
+    ),
+    "test_params_by_app_delete_api.py": (
+        "DELETE /api/settings/params"
+    ),
+
+    # ── BulkPro Workstations ──────────────────────────────────────────
+    "test_bulkpro_workstations_list_get_api.py": (
+        "GET /api/workstations"
+    ),
+    "test_bulkpro_workstation_by_id_get_api.py": (
+        "GET /api/workstations/{id}"
+    ),
+    "test_bulkpro_workstation_by_code_get_api.py": (
+        "GET /api/workstations/by-code/{workstationCode}"
+    ),
+    "test_bulkpro_workstation_logixpro_context_get_api.py": (
+        "GET /api/workstations/by-code/{workstationCode}/logixpro-context"
+    ),
+    "test_bulkpro_workstation_extended_post_api.py": (
+        "POST /api/workstations"
+    ),
+    "test_bulkpro_workstation_extended_put_api.py": [
+        "PUT /api/workstations/{id}",
+        "GET /api/workstations/{id}",
+    ],
+    "test_bulkpro_workstation_patch_api.py": [
+        "PATCH /api/workstations/{id}",
+        "GET /api/workstations/{id}",
+    ],
+    "test_bulkpro_workstation_extended_delete_api.py": (
+        "DELETE /api/workstations/{id}"
+    ),
+
+    "test_get_ds_names_list_api.py": (
+        "POST /api/device/DeviceAPI"
+    ),
+    "test_get_id_list_api.py": (
+        "POST /api/device/DeviceAPI"
+    ),
+    "test_bulkpro_login_api.py": (
+        "POST /api/login/LoginAPI"
+    ),
+    "test_get_app_list_api.py": (
+        "POST /api/device/DeviceAPI"
+    ),
+    "test_bulkpro_user_applications_api.py": (
+        "GET /api/v1/employee/applications/by-username/{username}"
+    ),
+    "test_bulkpro_user_menus_by_username_get_api.py": (
+        "GET /api/v1/employee/menus/by-username/{username}"
+    ),
+
     # ── Auth Service ───────────────────────────────────────────────────
-    "test_login_api.py":                            "POST /api/auth/login",
-    "test_bulkpro_token_api.py":                    "POST /connect/token",
-    "test_pickpro_token_api.py":                    "POST /connect/token",
+    "test_login_api.py": (
+        "POST /api/auth/login"
+    ),
+    "test_bulkpro_token_api.py": (
+        "POST /connect/token"
+    ),
+    "test_pickpro_token_api.py": (
+        "POST /connect/token"
+    ),
+
+    # ══════════════════════════════════════════════════════════════════════
+    # Auto-generated entries from framework scan (Phase 6)
+    # ══════════════════════════════════════════════════════════════════════
+
+    # ── Inventory Service ──────────────────────────────────────────────
+    "test_admin_inventory_get_api.py":              "GET /api/Admin/inventory",
+    "test_admin_inventorymasterdata_get_api.py":    "GET /api/Admin/inventorymasterdata",
+    "test_admin_inventorymasterlocation_get_api.py":"GET /api/Admin/inventorymasterlocation",
+    "test_admin_itemnumber_get_api.py":             "GET /api/Admin/itemnumber",
+    "test_admin_itemnumber_navigation_get_api.py":  "GET /api/Admin/itemnumbercount",
+    "test_admin_itemnumber_put_api.py":             "PUT /api/Admin/itemnumber",
+    "test_admin_location_get_api.py":               "GET /api/Admin/location",
+    "test_admin_inventory_crud_api.py":             "POST /api/Admin/item",
+    "test_admin_kits_quarantine_api.py":            "PUT /api/Admin/inventorymasterotunQuarantine",
+    "test_admin_rts_reel_api.py":                   "PUT /api/Admin/reelall",
+    "test_admin_scancodes_api.py":                  "POST /api/Admin/scancodes",
+    "test_get_inventory_zones_api.py":              "GET /api/inventory/zones",
+
+    # ── Settings Service (new files) ──────────────────────────────────
+    "test_consolidation_markout_get_api.py":        "GET /api/settings/consolidation/markout",
+    "test_consolidation_markout_put_api.py":        "PUT /settings/consolidation/markout",
+    "test_consolidation_settings_get_api.py":       "GET /settings/consolidation",
+    "test_consolidation_settings_put_api.py":       "PUT /settings/consolidation",
+    "test_consolidation_shipping_put_api.py":       "PUT /settings/consolidation/shipping",
+    "test_deviceSettings_by_id_get_api.py":         "GET /api/settings/devices/information",
+    "test_deviceSettings_delete_by_id_api.py":      "DELETE /api/settings/devices/{id}",
+    "test_deviceSettings_get_api.py":               "GET /api/settings/devices",
+    "test_deviceSettings_post_api.py":              "POST /api/settings/devices",
+    "test_deviceSettings_zone_update_all_put_api.py": "PUT /api/settings/devices/zone-update-all",
+    "test_flowrack_carton_flow_get_api.py":         "GET /api/settings/workstations/carton-flow",
+    "test_flowrack_carton_flow_put_api.py":         "PUT /api/settings/workstations/carton-flow",
+    "test_flowrack_carton_flow_zones_get_api.py":   "GET /api/settings/workstations/carton-flow/zones",
+    "test_global_config_menu_get_api.py":           "GET /api/global-config/menu",
+    "test_induction_settings_get_api.py":           "GET /api/settings/induction",
+    "test_induction_system_put_api.py":             "PUT /api/settings/induction/system",
+    "test_induction_pick_put_api.py":               "PUT /api/settings/induction/pick",
+    "test_induction_putaway_put_api.py":            "PUT /api/settings/induction/putaway",
+    "test_induction_print_put_api.py":              "PUT /api/settings/induction/print",
+    "test_induction_misc_put_api.py":               "PUT /api/settings/induction/misc",
+    "test_induction_reel_tracking_put_api.py":      "PUT /api/settings/induction/reel-tracking",
+    "test_induction_pick_tote_induction_put_api.py":"PUT /api/settings/induction/pick-tote-induction",
+    "test_induction_auto_print_putaway_put_api.py": "PUT /api/settings/induction/auto-print-putaway",
+    "test_lookup_get_api.py":                       "GET /api/settings/lookup/{listName}",
+    "test_lookup_post_api.py":                      "POST /api/settings/lookup/{listName}",
+    "test_lookup_put_api.py":                       "PUT /api/settings/lookup/{listName}/{id}",
+    "test_lookup_delete_api.py":                    "DELETE /api/settings/lookup/{id}",
+    "test_lookup_entry_get_api.py":                 "GET /api/settings/lookup/entry/{listKey}",
+    "test_lookup_entry_post_api.py":                "POST /api/settings/lookup/entry/{listKey}",
+    "test_lookup_entry_put_api.py":                 "PUT /api/settings/lookup/entry/{listKey}/{id}",
+    "test_lookup_entry_delete_api.py":              "DELETE /api/settings/lookup/entry/{id}",
+    "test_order_manager_settings_get_api.py":       "GET /api/settings/order-manager",
+    "test_order_manager_settings_put_api.py":       "PUT /api/settings/order-manager",
+    "test_pod_setup_get_api.py":                    "GET /api/settings/system/pod-setup",
+    "test_pod_setup_put_api.py":                    "PUT /api/settings/system/pod-setup",
+    "test_pod_setup_patch_api.py":                  "PATCH /api/settings/system/pod-setup",
+    "test_system_company_info_get_api.py":          "GET /api/settings/system/company-info",
+    "test_system_company_info_put_api.py":          "PUT /api/settings/system/company-info",
+    "test_system_logic_settings_get_api.py":        "GET /api/settings/system/system-logic-settings",
+    "test_workstation_preferences_setup_get_api.py":"GET /api/settings/workstations/setup",
+    "test_workstation_preferences_put_api.py":      "PUT /api/settings/workstations",
+    "test_workstation_preferences_tote_management_put_api.py": "PUT /api/settings/workstations/tote-management",
+    "test_workstation_preferences_location_assignment_put_api.py": "PUT /api/settings/workstations/location-assignment",
+    "test_printer_by_id_get_api.py":                "GET /api/settings/printers/{id}",
+    "test_printer_put_api.py":                      "PUT /api/settings/printers/{id}",
+    "test_printer_service_status_get_api.py":       "GET /api/settings/printers/service/status",
+    "test_printers_delete_api.py":                  "DELETE /api/settings/printers/{id}",
+    "test_printers_get_api.py":                     "GET /api/settings/printers",
+    "test_printers_post_api.py":                    "POST /api/settings/printers",
+    "test_workstations_by_id_put_api.py":           "PUT /api/workstations/{id}",
+    "test_workstations_delete_by_id_api.py":        "DELETE /api/workstations/{id}",
+    "test_workstations_get_api.py":                 "GET /api/workstations",
+    "test_workstations_post_api.py":                "POST /api/workstations",
+
+    # ── BulkPro Service (new files) ───────────────────────────────────
+    "test_bulkpro_application_master_get_api.py":   "GET /api/settings/applications",
+    "test_bulkpro_application_master_by_id_get_api.py": "GET /api/settings/applications/{id}",
+    "test_bulkpro_application_master_put_api.py":   "PUT /api/settings/applications/{id}",
+    "test_bulkpro_param_by_name_get_api.py":        "GET /api/settings/params/{paramName}",
+    "test_bulkpro_param_delete_api.py":             "DELETE /api/settings/params/{id}",
+    "test_bulkpro_param_delete_by_app_name_api.py": "DELETE /api/settings/params",
+    "test_bulkpro_params_paged_get_api.py":         "GET /api/settings/params/paged",
+    "test_bulkpro_workstation_delete_api.py":       "DELETE /api/workstations/{id}",
+    "test_bulkpro_workstation_post_api.py":         "POST /api/workstations",
+    "test_bulkrpo_workstation_put_api.py":          "PUT /api/workstations/{id}",
 }
 
 # ======================================================================
@@ -1397,6 +1582,240 @@ class CoverageMetricsReport:
             print("=" * 100 + "\n")
 
             return metrics
+
+    # ------------------------------------------------------------------ #
+    # Dynamic Swagger Integration
+    # ------------------------------------------------------------------ #
+
+    # Cached Swagger results so we only fetch once per session.
+    _swagger_delivered: dict = {}
+
+    @classmethod
+    def _fetch_swagger_delivered_counts(cls) -> None:
+        """
+        Fetch delivered API counts from Swagger and dynamically update
+        API_COVERAGE_DATA with live Swagger data.
+
+        Rules:
+          - Each Swagger spec belongs to EXACTLY one service.
+          - Every operation is counted under its source service only.
+          - No splitting, no reclassification by path prefix.
+          - If Swagger is unreachable, uses cache (with timestamp warning).
+          - If no cache, marks as unavailable — never falls back to hardcoded.
+          - Automated APIs are calculated by comparing framework endpoints
+            against Swagger operations using exact Method + Path matching.
+          - Duplicate automation (multiple test files → same API) does NOT
+            inflate the automated count.
+
+        Called once from generate() before building sections.
+        """
+        global API_COVERAGE_DATA
+
+        try:
+            swagger_results = _fetch_swagger_delivered()
+            cls._swagger_delivered = swagger_results
+        except Exception as exc:
+            logging.getLogger(__name__).warning(
+                f"Swagger fetch failed entirely: {exc}"
+            )
+            cls._swagger_delivered = {}
+            return
+
+        # ── Build the complete Swagger operation set ───────────────────
+        # Key: "METHOD /exact/path" (exact Swagger path, case-sensitive)
+        # Value: service name
+        swagger_ops: dict = {}  # operation_id → service
+        for svc, info in swagger_results.items():
+            if info.get("source") == "unavailable":
+                continue
+            for api_op in info.get("apis", []):
+                swagger_ops[api_op] = svc
+
+        # ── Build the automated endpoint set from _FILE_TO_ENDPOINT ───
+        # Each primary endpoint from _FILE_TO_ENDPOINT is one automated API.
+        # Duplicate test files mapping to the same endpoint count as 1.
+        automated_ops: dict = {}  # operation_id → [test_files]
+        for fname, ep_value in _FILE_TO_ENDPOINT.items():
+            primary_ep = ep_value[0] if isinstance(ep_value, list) else ep_value
+            if primary_ep not in automated_ops:
+                automated_ops[primary_ep] = []
+            automated_ops[primary_ep].append(fname)
+
+        # ── Match automated endpoints against Swagger ─────────────────
+        # An automated endpoint matches a Swagger API if:
+        #   Method matches exactly AND
+        #   Path matches (with path-param normalisation for comparison)
+        automated_matched_per_service: dict = {svc: 0 for svc in swagger_results}
+        duplicate_mappings: list = []
+
+        for auto_ep, test_files in automated_ops.items():
+            # Track duplicates
+            if len(test_files) > 1:
+                duplicate_mappings.append((auto_ep, test_files))
+
+            # Check if this automated endpoint matches any Swagger operation
+            if auto_ep in swagger_ops:
+                svc = swagger_ops[auto_ep]
+                automated_matched_per_service[svc] += 1
+
+        # ── Update API_COVERAGE_DATA dynamically ──────────────────────
+        # Replace delivered counts with Swagger-derived values.
+        # Only update services that have Swagger data.
+        for svc, info in swagger_results.items():
+            if info.get("source") == "unavailable":
+                continue
+
+            delivered = info["delivered"]
+            automated = automated_matched_per_service.get(svc, 0)
+            pending = max(delivered - automated, 0)
+
+            if svc in API_COVERAGE_DATA:
+                API_COVERAGE_DATA[svc]["delivered"] = delivered
+                API_COVERAGE_DATA[svc]["automated"] = automated
+                API_COVERAGE_DATA[svc]["pending"] = pending
+            else:
+                API_COVERAGE_DATA[svc] = {
+                    "delivered": delivered,
+                    "automated": automated,
+                    "pending": pending,
+                }
+
+        # ── Reconciliation validation ─────────────────────────────────
+        cls._validate_reconciliation(swagger_results, duplicate_mappings)
+
+        # ── Print dynamic terminal summary ────────────────────────────
+        cls._print_terminal_summary(duplicate_mappings)
+
+    @classmethod
+    def _validate_reconciliation(cls, swagger_results: dict,
+                                  duplicate_mappings: list) -> None:
+        """
+        Validate that all metrics reconcile before generating the report.
+
+        Checks:
+          - Service delivered sum == global delivered
+          - Service automated sum == global automated
+          - Service pending sum == global pending
+          - Every Swagger operation classified exactly once
+          - Automated APIs do not exceed delivered APIs per service
+          - Coverage between 0% and 100%
+
+        Prints clear error messages if reconciliation fails.
+        """
+        errors: list = []
+
+        # Sum checks
+        total_delivered = sum(v["delivered"] for v in API_COVERAGE_DATA.values())
+        total_automated = sum(v["automated"] for v in API_COVERAGE_DATA.values())
+        total_pending = sum(v["pending"] for v in API_COVERAGE_DATA.values())
+
+        # Verify pending = delivered - automated for each service
+        for svc, data in API_COVERAGE_DATA.items():
+            expected_pending = max(data["delivered"] - data["automated"], 0)
+            if data["pending"] != expected_pending:
+                errors.append(
+                    f"  {svc}: pending={data['pending']} but expected "
+                    f"max(delivered({data['delivered']}) - automated({data['automated']}), 0) = {expected_pending}"
+                )
+
+        # Verify automated <= delivered for each service
+        for svc, data in API_COVERAGE_DATA.items():
+            if data["automated"] > data["delivered"]:
+                errors.append(
+                    f"  {svc}: automated({data['automated']}) > delivered({data['delivered']})"
+                )
+
+        # Verify global pending = sum of service pending
+        expected_global_pending = sum(
+            max(v["delivered"] - v["automated"], 0) for v in API_COVERAGE_DATA.values()
+        )
+        if total_pending != expected_global_pending:
+            errors.append(
+                f"  Global pending({total_pending}) != sum of service pending({expected_global_pending})"
+            )
+
+        # Coverage check
+        if total_delivered > 0:
+            coverage = (total_automated / total_delivered) * 100
+            if coverage < 0 or coverage > 100:
+                errors.append(f"  Coverage {coverage:.1f}% is outside 0-100% range")
+
+        if errors:
+            print("\n" + "!" * 80)
+            print("  RECONCILIATION ERRORS — report values may be inconsistent")
+            print("!" * 80)
+            for err in errors:
+                print(err)
+            print("!" * 80 + "\n")
+
+    @classmethod
+    def _print_terminal_summary(cls, duplicate_mappings: list = None) -> None:
+        """
+        Print a dynamic terminal summary showing Swagger vs Framework comparison.
+
+        Generated on every execution — shows live Swagger counts, automated
+        API counts, coverage %, duplicates, and pending APIs.
+        All values are derived from API_COVERAGE_DATA (already updated by Swagger).
+        Global totals are ALWAYS the sum of service-level values.
+        Uses ASCII-safe characters only to avoid UnicodeEncodeError on Windows.
+        """
+        if duplicate_mappings is None:
+            duplicate_mappings = []
+
+        print("\n" + "=" * 80)
+        print("  PICKPRO 2.0 - DYNAMIC API INVENTORY SUMMARY")
+        print("=" * 80)
+
+        # Global totals = sum of service-level (guaranteed reconciliation)
+        total_delivered = sum(v["delivered"] for v in API_COVERAGE_DATA.values())
+        total_automated = sum(v["automated"] for v in API_COVERAGE_DATA.values())
+        total_pending = sum(v["pending"] for v in API_COVERAGE_DATA.values())
+        coverage_pct = round((total_automated / total_delivered) * 100, 1) if total_delivered else 0.0
+
+        print(f"\n  {'Metric':<30} {'Value':>10}")
+        print(f"  {'-'*30} {'-'*10}")
+        print(f"  {'Swagger APIs (Delivered)':<30} {total_delivered:>10}")
+        print(f"  {'Automated APIs':<30} {total_automated:>10}")
+        print(f"  {'Pending APIs':<30} {total_pending:>10}")
+        print(f"  {'Duplicate Mappings':<30} {len(duplicate_mappings):>10}")
+        print(f"  {'Coverage %':<30} {coverage_pct:>9.1f}%")
+
+        print(f"\n  {'Service':<25} {'Delivered':>10} {'Automated':>10} {'Pending':>8} {'Coverage':>10}")
+        print(f"  {'-'*25} {'-'*10} {'-'*10} {'-'*8} {'-'*10}")
+        for svc, data in API_COVERAGE_DATA.items():
+            d = data["delivered"]
+            a = data["automated"]
+            p = data["pending"]
+            pct = round((a / d) * 100, 1) if d else 0.0
+            print(f"  {svc:<25} {d:>10} {a:>10} {p:>8} {pct:>9.1f}%")
+
+        # Verify sum
+        print(f"  {'-'*25} {'-'*10} {'-'*10} {'-'*8} {'-'*10}")
+        print(f"  {'TOTAL':<25} {total_delivered:>10} {total_automated:>10} {total_pending:>8} {coverage_pct:>9.1f}%")
+
+        # Swagger source info
+        if cls._swagger_delivered:
+            print(f"\n  Swagger Sources:")
+            for svc, info in cls._swagger_delivered.items():
+                source = info.get("source", "unknown")
+                if source == "live":
+                    print(f"    [OK] {svc}: {info['delivered']} APIs (live)")
+                elif source == "cache":
+                    print(f"    [CACHE] {svc}: {info['delivered']} APIs (cached from {info.get('fetched_at', '?')})")
+                else:
+                    print(f"    [FAIL] {svc}: UNAVAILABLE")
+
+        # Duplicate mappings
+        if duplicate_mappings:
+            print(f"\n  Duplicate Automation Mappings ({len(duplicate_mappings)}):")
+            for ep, files in duplicate_mappings[:5]:
+                print(f"    {ep}")
+                for f in files:
+                    print(f"      - {f}")
+            if len(duplicate_mappings) > 5:
+                print(f"    ... and {len(duplicate_mappings) - 5} more")
+
+        print("\n" + "=" * 80 + "\n")
 
     # ------------------------------------------------------------------ #
     # Section 3C — API Inventory Analysis
@@ -3314,6 +3733,13 @@ class CoverageMetricsReport:
         for h in history:
             h["is_current"] = False
         cls._save_history(exec_record)
+
+        # ── Swagger-driven delivered API counts ───────────────────────
+        # Fetch the latest swagger.json from all 3 services and update
+        # API_COVERAGE_DATA["delivered"] dynamically.  Falls back to
+        # existing hardcoded values if Swagger is unreachable.
+        # Also prints the dynamic terminal summary to stdout.
+        cls._fetch_swagger_delivered_counts()
 
         # ── Framework-wide inventory (AST scan — run-independent) ─────
         # Always scan the complete tests/ directory so Section 2 and

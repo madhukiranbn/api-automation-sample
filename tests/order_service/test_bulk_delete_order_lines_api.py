@@ -88,6 +88,8 @@ class TestBulkDeleteOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.delete
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_single_bulk_order_line_returns_200(
         self,
         order_service_client,
@@ -129,6 +131,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_multiple_bulk_order_lines_returns_200(
         self,
         order_service_client,
@@ -165,6 +170,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_response_structure(
         self,
         order_service_client,
@@ -194,6 +202,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_same_bulk_order_line_again_returns_404(
         self,
         order_service_client,
@@ -239,6 +250,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_with_invalid_line_id_returns_404(
         self,
         order_service_client,
@@ -269,6 +283,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_with_empty_payload_returns_expected_response(
         self,
         order_service_client,
@@ -294,6 +311,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_with_no_body_returns_400(
         self,
         order_service_client,
@@ -320,6 +340,7 @@ class TestBulkDeleteOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.delete
     @pytest.mark.security
+    @pytest.mark.negative
     def test_delete_bulk_order_lines_without_auth_returns_401(
         self,
     ):

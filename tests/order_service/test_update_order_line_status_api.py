@@ -74,6 +74,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_order_line_status_to_same_pending_returns_400(
         self,
         order_service_client,
@@ -108,6 +111,8 @@ class TestUpdateOrderLineStatusAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_update_order_line_status_to_open_returns_200(
         self,
         order_service_client,
@@ -145,6 +150,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_update_order_line_status_to_completed_returns_200(
         self,
         order_service_client,
@@ -176,6 +184,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_update_order_line_status_response_structure(
         self,
         order_service_client,
@@ -208,6 +219,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_order_line_status_with_invalid_order_id_returns_400_or_404(
         self,
         order_service_client,
@@ -234,6 +248,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_order_line_status_with_invalid_line_id_returns_400_or_404(
         self,
         order_service_client,
@@ -262,6 +279,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_order_line_status_with_invalid_status_returns_400_or_500(
         self,
         order_service_client,
@@ -288,6 +308,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_order_line_status_without_line_status_returns_400_or_422(
         self,
         order_service_client,
@@ -310,6 +333,9 @@ class TestUpdateOrderLineStatusAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_order_line_status_with_no_body_returns_400(
         self,
         order_service_client,
@@ -329,6 +355,7 @@ class TestUpdateOrderLineStatusAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.security
+    @pytest.mark.negative
     def test_update_order_line_status_without_auth_returns_401(
         self,
         created_order_with_line,
