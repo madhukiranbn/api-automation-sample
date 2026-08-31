@@ -299,7 +299,6 @@ class TestPutConsolidationMarkoutAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.backend_bug
     def test_put_consolidation_markout_all_values_persist_via_get(
         self,
         markout_clients,
@@ -368,10 +367,9 @@ class TestPutConsolidationMarkoutAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.backend_bug
     @pytest.mark.parametrize(
-        "field_name",
-        ConsolidationTestData.MARKOUT_BOOLEAN_FIELDS,
+    "field_name",
+    ConsolidationTestData.MARKOUT_BOOLEAN_FIELDS,
     )
     def test_put_consolidation_markout_boolean_fields_persist(
         self,

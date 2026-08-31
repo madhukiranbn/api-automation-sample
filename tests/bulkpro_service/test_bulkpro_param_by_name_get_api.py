@@ -387,13 +387,27 @@ class TestGetBulkProParamByNameAPI:
     ):
         """Negative: GET after the param has been deleted returns 404.
         Verifies the endpoint correctly reflects the deleted state.
+
+        AUTOMATION_DEFECT fix: the POST response id and the persisted
+        tenant-override id can differ. DELETE by id requires the persisted
+        id returned by GET-by-name, not the POST response id.
         """
 
-        param_name, param_id = self._create_param(settings_client)
+        param_name, _post_id = self._create_param(settings_client)
 
-        # Delete the created param
+        # Capture the persisted id via GET-by-name (POST id may differ).
+        get_response = self._get_param_by_name(settings_client, param_name)
+        ResponseValidator.validate_status_code(
+            get_response,
+            BulkProParamTestData.STATUS_OK,
+        )
+        stored_id = ResponseValidator.validate_json_response(
+            get_response
+        )["data"]["id"]
+
+        # Delete the created param using the persisted id
         delete_endpoint = BulkProParamTestData.get_delete_param_endpoint(
-            param_id,
+            stored_id,
         )
         settings_client.delete(delete_endpoint)
 

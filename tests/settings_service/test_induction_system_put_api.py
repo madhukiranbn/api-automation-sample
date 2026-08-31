@@ -99,7 +99,14 @@ class TestPutInductionSystemSettingsAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.backend_bug
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT: PUT /api/settings/induction/system returns "
+            "success=True but GET /api/settings/induction does not reflect "
+            "the updated values. Persistence is broken on the backend."
+        ),
+    )
     def test_put_induction_system_settings_persists_via_get(
         self,
         settings_client,

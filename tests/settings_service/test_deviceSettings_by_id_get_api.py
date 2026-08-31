@@ -372,12 +372,18 @@ class TestGetDeviceInformationAPI:
             "createdBy",
         ]
 
-        integer_fields = [
+        # Non-nullable integer fields
+        required_integer_fields = [
             "deviceId",
             "lightTreeNumber",
             "beginAddress",
             "displayPositions",
             "displayCharacters",
+        ]
+
+        # STALE_CONTRACT_EXPECTATION fix: baudRate, wordLength, stopBit are
+        # nullable integers — the QA API returns None for some device records.
+        nullable_integer_fields = [
             "baudRate",
             "wordLength",
             "stopBit",
@@ -400,10 +406,16 @@ class TestGetDeviceInformationAPI:
                 f"got {type(data[field]).__name__}"
             )
 
-        for field in integer_fields:
+        for field in required_integer_fields:
             assert isinstance(data[field], int), (
                 f"Expected '{field}' to be an integer, "
                 f"got {type(data[field]).__name__}"
+            )
+
+        for field in nullable_integer_fields:
+            assert data.get(field) is None or isinstance(data[field], int), (
+                f"Expected '{field}' to be an integer or None, "
+                f"got {type(data.get(field)).__name__}"
             )
 
         for field in boolean_fields:

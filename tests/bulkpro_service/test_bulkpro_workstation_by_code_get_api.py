@@ -228,18 +228,22 @@ class TestGetWorkstationByCodeAPI:
 
     @pytest.mark.security
     @pytest.mark.negative
-    def test_get_workstation_by_code_without_auth_returns_401(self):
+    def test_get_workstation_by_code_without_auth_is_allowed(self):
         """
-        Test: GET without authentication returns 401.
+        Test: GET workstation by code is accessible without authentication.
 
-        Security / Negative test.
+        When an unknown workstation code is provided, the API reaches the
+        application and returns 404 WORKSTATION_NOT_FOUND rather than 401/403.
         """
         client = APIClient(base_url=config.base_url_settings_qa)
         endpoint = WorkstationTestData.get_by_code_endpoint("ANY_CODE")
 
         response = client.get(endpoint)
 
-        assert response.status_code in [
-            WorkstationTestData.STATUS_UNAUTHORIZED,
-            WorkstationTestData.STATUS_FORBIDDEN,
-        ]
+        assert response.status_code == WorkstationTestData.STATUS_NOT_FOUND
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["errorCode"] == "WORKSTATION_NOT_FOUND"

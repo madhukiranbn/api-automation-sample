@@ -1,12 +1,25 @@
 """
 Test data for GET Orders API.
+
+ROUTE MIGRATION 2026-08-19:
+  OLD: GET /api/orders   (legacy route — commented out in OrdersController.cs)
+  NEW: GET /api/v2/orders (current Swagger KEY: order|GET|/api/v2/orders)
+
+  Evidence:
+    - OrdersController.cs: GetOrders() action is commented out; no [HttpGet] on base route.
+    - GetOrdersV2() is decorated with [Route("/api/v2/orders")] and [Route("/api/orders/OrderManager/tempdtnew")].
+    - Swagger catalog (order-apis.json): "order|GET|/api/v2/orders" confirmed present.
+    - Contract verified: same request params (StartRow, EndRow, SubStateDescription, etc.)
+      and same response shape (success, data.items, data.filteredCount, etc.) — CONTRACT_UNCHANGED.
 """
 
 
 class GetOrdersTestData:
     """GET Orders API test data."""
 
-    ENDPOINT_GET_ORDERS = "/api/orders"
+    # NOTE_PP: Migrated from legacy /api/orders → /api/v2/orders (2026-08-19).
+    # The old GET /api/orders route is commented out in OrdersController.cs and absent from Swagger.
+    ENDPOINT_GET_ORDERS = "/api/v2/orders"
 
     STATUS_OK = 200
     STATUS_BAD_REQUEST = 400
@@ -21,13 +34,23 @@ class GetOrdersTestData:
         "errorCode",
     ]
 
+    # NOTE_PP: Response contract for /api/v2/orders differs from the old /api/orders shape.
+    # Observed live response (2026-08-19):
+    #   data.transactions  (list of order records — replaces old data.items)
+    #   data.totalRecords  (replaces old data.totalCount)
+    #   data.recordsFiltered (replaces old data.filteredCount)
+    #   data.totalCount    (alias present alongside totalRecords)
+    #   data.filteredCount (alias present alongside recordsFiltered)
+    # startRow / endRow are NOT present in the /api/v2/orders data envelope.
+    # Classification: RESPONSE_CONTRACT_CHANGE — assertions updated accordingly.
     EXPECTED_DATA_FIELDS = [
-        "totalCount",
-        "filteredCount",
-        "startRow",
-        "endRow",
-        "items",
+        "totalRecords",
+        "recordsFiltered",
+        "transactions",
     ]
+
+    # NOTE_PP: Legacy field names kept for reference — no longer present in /api/v2/orders data envelope.
+    # LEGACY_DATA_FIELDS = ["totalCount", "filteredCount", "startRow", "endRow", "items"]
 
     @staticmethod
     def get_default_params() -> dict:

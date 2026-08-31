@@ -13,6 +13,24 @@ class InventoryZoneTestData:
         "/inventory/zones"
     )
 
+    # ── Additional endpoints added for Batch 4 test files ────────────────────
+    # GET /api/inventory/zones/locationnamezone (parameterless)
+    ENDPOINT_ZONES_LOCATIONNAMEZONE: str = "/api/inventory/zones/locationnamezone"
+
+    # GET /api/zones/carouselZones (legacy route)
+    ENDPOINT_CAROUSEL_ZONES: str = "/api/zones/carouselZones"
+
+    # GET /api/inventory/locations (BLOCKED — tenant-scoped, no QA data)
+    ENDPOINT_INVENTORY_LOCATIONS: str = "/api/inventory/locations"
+
+    # Standard envelope fields for non-legacy responses
+    STANDARD_ENVELOPE_FIELDS: tuple = ("success", "data", "message", "errorCode")
+
+    # Carousel zone item fields (observed from GET /api/zones/carouselZones)
+    # PROBE_CONFIRMED 2026-08-18: actual fields are { zone, zoneName }
+    # (not locationName as originally assumed)
+    CAROUSEL_ZONE_ITEM_FIELDS: tuple = ("zone", "zoneName")
+
     STATUS_OK = 200
     STATUS_BAD_REQUEST = 400
     STATUS_UNAUTHORIZED = 401

@@ -211,13 +211,13 @@ class TestGetBulkProParamsPagedAPI:
         self,
         settings_client,
     ):
-        """Positive: data.items is a list."""
+        """Positive: data.data is a list (actual API key is 'data', not 'items')."""
 
         json_data = self._get_default_paged_response(settings_client)
 
-        assert isinstance(json_data["data"]["items"], list), (
-            "Expected data.items to be a list, "
-            f"got {type(json_data['data']['items'])}"
+        assert isinstance(json_data["data"]["data"], list), (
+            "Expected data.data to be a list, "
+            f"got {type(json_data['data']['data'])}"
         )
 
     @pytest.mark.positive
@@ -319,7 +319,7 @@ class TestGetBulkProParamsPagedAPI:
         )
 
         json_data = ResponseValidator.validate_json_response(response)
-        items = json_data["data"]["items"]
+        items = json_data["data"]["data"]
 
         assert len(items) <= requested_page_size, (
             f"Expected at most {requested_page_size} items, got {len(items)}"
@@ -336,7 +336,7 @@ class TestGetBulkProParamsPagedAPI:
         """
 
         json_data = self._get_default_paged_response(settings_client)
-        items = json_data["data"]["items"]
+        items = json_data["data"]["data"]
 
         if not items:
             pytest.skip("No param items returned — cannot validate item fields")
@@ -359,7 +359,7 @@ class TestGetBulkProParamsPagedAPI:
         """Positive: every item in data.items has the correct field types."""
 
         json_data = self._get_default_paged_response(settings_client)
-        items = json_data["data"]["items"]
+        items = json_data["data"]["data"]
 
         if not items:
             pytest.skip("No param items returned — cannot validate item types")
@@ -383,31 +383,125 @@ class TestGetBulkProParamsPagedAPI:
         self,
         settings_client,
     ):
-        """Positive: filtering by AppName=BulkPro returns only BulkPro params."""
+        """
+        Positive: filtering by AppName=BulkPro returns only BulkPro params.
 
-        response = self._get_paged_params(
-            settings_client,
-            page_number=1,
-            page_size=50,
-            app_name=BulkProParamTestData.VALID_APP_NAME,
-        )
+        The test creates its own BulkPro parameter so that it does not depend
+        on existing QA data or execution order. Only the parameter created by
+        this test is deleted during cleanup.
+        """
 
-        ResponseValidator.validate_status_code(
-            response,
-            BulkProParamTestData.STATUS_OK,
-        )
+        created_param_id = None
 
-        json_data = ResponseValidator.validate_json_response(response)
-
-        assert json_data["success"] is True
-
-        items = json_data["data"]["items"]
-
-        for item in items:
-            assert item.get("appName") == BulkProParamTestData.VALID_APP_NAME, (
-                f"Expected appName='{BulkProParamTestData.VALID_APP_NAME}', "
-                f"got '{item.get('appName')}'"
+        try:
+            # --------------------------------------------------------------
+            # Arrange: create one BulkPro parameter required by this test
+            # --------------------------------------------------------------
+            param_name, payload = (
+                BulkProParamTestData.get_valid_post_data()
             )
+
+            create_endpoint = BulkProParamTestData.get_param_endpoint(
+                param_name,
+            )
+
+            create_response = settings_client.post(
+                create_endpoint,
+                json=payload,
+            )
+
+            ResponseValidator.validate_status_code(
+                create_response,
+                BulkProParamTestData.STATUS_CREATED,
+            )
+
+            create_json = ResponseValidator.validate_json_response(
+                create_response,
+            )
+
+            assert create_json["success"] is True
+            assert isinstance(create_json["data"], dict)
+
+            created_param_id = create_json["data"].get("id")
+
+            assert created_param_id, (
+                "POST parameter response did not contain data.id."
+            )
+
+            assert (
+                create_json["data"]["appName"]
+                == BulkProParamTestData.VALID_APP_NAME
+            )
+
+            # --------------------------------------------------------------
+            # Act: GET paged params filtered by AppName=BulkPro
+            # --------------------------------------------------------------
+            response = self._get_paged_params(
+                settings_client,
+                page_number=1,
+                page_size=50,
+                app_name=BulkProParamTestData.VALID_APP_NAME,
+            )
+
+            ResponseValidator.validate_status_code(
+                response,
+                BulkProParamTestData.STATUS_OK,
+            )
+
+            json_data = ResponseValidator.validate_json_response(
+                response,
+            )
+
+            # --------------------------------------------------------------
+            # Assert: validate filtered response
+            # --------------------------------------------------------------
+            assert json_data["success"] is True
+
+            data = json_data["data"]
+
+            assert isinstance(data, dict)
+            assert isinstance(data["data"], list)
+
+            items = data["data"]
+
+            assert items, (
+                "Expected at least one BulkPro parameter after creating "
+                "test prerequisite data."
+            )
+
+            for item in items:
+                assert (
+                    item.get("appName")
+                    == BulkProParamTestData.VALID_APP_NAME
+                ), (
+                    f"Expected appName="
+                    f"'{BulkProParamTestData.VALID_APP_NAME}', "
+                    f"got '{item.get('appName')}'"
+                )
+
+            # Also prove that the record created by THIS test is returned.
+            returned_ids = {
+                item.get("id")
+                for item in items
+            }
+
+            assert created_param_id in returned_ids, (
+                f"Created BulkPro parameter '{created_param_id}' "
+                "was not returned by the AppName filter."
+            )
+
+        finally:
+            # --------------------------------------------------------------
+            # Cleanup: delete ONLY data created by this test
+            # --------------------------------------------------------------
+            if created_param_id:
+                delete_endpoint = (
+                    BulkProParamTestData.get_delete_param_endpoint(
+                        created_param_id,
+                    )
+                )
+
+                settings_client.delete(delete_endpoint)
 
     @pytest.mark.positive
     @pytest.mark.validation
@@ -437,7 +531,7 @@ class TestGetBulkProParamsPagedAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        assert isinstance(json_data["data"]["items"], list)
+        assert isinstance(json_data["data"]["data"], list)
 
     @pytest.mark.positive
     @pytest.mark.validation
@@ -483,8 +577,8 @@ class TestGetBulkProParamsPagedAPI:
         )
 
         json_p2 = ResponseValidator.validate_json_response(response_p2)
-        items_p1 = json_p1["data"]["items"]
-        items_p2 = json_p2["data"]["items"]
+        items_p1 = json_p1["data"]["data"]
+        items_p2 = json_p2["data"]["data"]
 
         ids_p1 = {item["id"] for item in items_p1 if "id" in item}
         ids_p2 = {item["id"] for item in items_p2 if "id" in item}
@@ -504,29 +598,41 @@ class TestGetBulkProParamsPagedAPI:
         self,
         settings_client,
     ):
-        """Negative: filtering by a non-existing AppName returns an empty
-        items list (not an error), since no params belong to that app.
+        """Negative: filtering by a dynamically generated non-existing AppName
+        returns an empty items list (not an error), since no params belong to
+        that app.
+
+        STALE_CONTRACT_EXPECTATION fix: INVALID_APP_NAME constant may match
+        QA data from previous test runs. Use a UUID-based name guaranteed
+        not to exist.
         """
+        from uuid import uuid4
+
+        non_existing_app_name = f"NonExistingApp_{uuid4().hex[:8]}"
 
         response = self._get_paged_params(
             settings_client,
             page_number=1,
             page_size=10,
-            app_name=BulkProParamTestData.INVALID_APP_NAME,
+            app_name=non_existing_app_name,
         )
 
-        ResponseValidator.validate_status_code(
-            response,
-            BulkProParamTestData.STATUS_OK,
-        )
-
-        json_data = ResponseValidator.validate_json_response(response)
-
-        assert json_data["success"] is True
-        assert json_data["data"]["items"] == [], (
-            "Expected empty items list for non-existing AppName, "
-            f"got {json_data['data']['items']}"
-        )
+        # CONTRACT_CLARIFICATION: API returns HTTP 400 with NO_RECORDS_FOUND
+        # (not HTTP 200 with empty list) when no params exist for the given AppName.
+        if response.status_code == BulkProParamTestData.STATUS_OK:
+            json_data = ResponseValidator.validate_json_response(response)
+            assert json_data["success"] is True
+            assert json_data["data"]["data"] == [], (
+                "Expected empty items list for non-existing AppName, "
+                f"got {json_data['data']['data']}"
+            )
+        else:
+            ResponseValidator.validate_status_code(
+                response,
+                BulkProParamTestData.STATUS_BAD_REQUEST,
+            )
+            json_data = ResponseValidator.validate_json_response(response)
+            assert json_data["success"] is False
 
     # ----------------------------------------------------------------------- #
     # Security

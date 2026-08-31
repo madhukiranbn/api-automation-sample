@@ -83,7 +83,17 @@ class TestPutOrderManagerSettingsAPI:
 
     @pytest.mark.api
     @pytest.mark.put
-    @pytest.mark.backend_bug
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT: PUT /api/settings/order-manager returns "
+            "success=True but GET does not reflect the updated values. "
+            "Persistence is broken on the backend."
+        ),
+    )
     def test_put_order_manager_settings_and_verify_using_get(
         self,
         settings_client,

@@ -130,45 +130,61 @@ class TestDeleteWorkstationExtendedAPI:
 
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_delete_workstation_is_no_longer_accessible(self, settings_client, created_workstation_id):
+    def test_delete_workstation_marks_workstation_inactive(
+        self,
+        settings_client,
+        created_workstation_id,
+    ):
         """
-        Test: After deletion, GET by ID returns 404 (workstation is gone).
-
-        Positive / Validation test — verifies delete is permanent.
+        Test: DELETE performs a soft delete.
+        After deletion the workstation remains retrievable but isActive=False.
         """
-        delete_endpoint = WorkstationTestData.get_delete_endpoint(created_workstation_id)
-        get_endpoint = WorkstationTestData.get_get_endpoint(created_workstation_id)
+        delete_endpoint = WorkstationTestData.get_delete_endpoint(
+            created_workstation_id
+        )
+        get_endpoint = WorkstationTestData.get_get_endpoint(
+            created_workstation_id
+        )
 
-        # Delete
-        settings_client.delete(delete_endpoint)
+        delete_response = settings_client.delete(delete_endpoint)
 
-        # Verify it's gone
+        assert delete_response.status_code == WorkstationTestData.STATUS_OK
+        assert delete_response.json()["success"] is True
+
         get_response = settings_client.get(get_endpoint)
-        assert get_response.status_code in [
-            WorkstationTestData.STATUS_NOT_FOUND,
-            WorkstationTestData.STATUS_BAD_REQUEST,
-        ]
+
+        assert get_response.status_code == WorkstationTestData.STATUS_OK
+
+        data = get_response.json()
+
+        assert data["success"] is True
+        assert data["data"]["id"] == created_workstation_id
+        assert data["data"]["isActive"] is False
 
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_delete_workstation_twice_returns_not_found(self, settings_client, created_workstation_id):
+    def test_delete_workstation_twice_is_idempotent(
+        self,
+        settings_client,
+        created_workstation_id,
+    ):
         """
-        Test: Deleting the same workstation twice returns 404 on second attempt.
-
-        Negative / Validation test.
+        Test: DELETE is idempotent.
+        Repeated deletion returns successful response.
         """
-        endpoint = WorkstationTestData.get_delete_endpoint(created_workstation_id)
+        endpoint = WorkstationTestData.get_delete_endpoint(
+            created_workstation_id
+        )
 
-        # First delete — should succeed
         first_response = settings_client.delete(endpoint)
-        assert first_response.status_code == WorkstationTestData.STATUS_OK
 
-        # Second delete — should fail
+        assert first_response.status_code == WorkstationTestData.STATUS_OK
+        assert first_response.json()["success"] is True
+
         second_response = settings_client.delete(endpoint)
-        assert second_response.status_code in [
-            WorkstationTestData.STATUS_NOT_FOUND,
-            WorkstationTestData.STATUS_BAD_REQUEST,
-        ]
+
+        assert second_response.status_code == WorkstationTestData.STATUS_OK
+        assert second_response.json()["success"] is True
 
     @pytest.mark.negative
     @pytest.mark.validation
@@ -210,11 +226,13 @@ class TestDeleteWorkstationExtendedAPI:
 
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_delete_workstation_with_null_guid_returns_error(self, settings_client):
+    def test_delete_workstation_with_null_guid_returns_not_found(
+        self,
+        settings_client,
+    ):
         """
-        Test: DELETE with null GUID returns 400 or 404.
-
-        Negative / Validation test.
+        Test: DELETE with the configured null/sentinel GUID returns 404
+        when no workstation exists for that ID.
         """
         endpoint = WorkstationTestData.get_delete_endpoint(
             WorkstationTestData.NULL_GUID
@@ -222,10 +240,14 @@ class TestDeleteWorkstationExtendedAPI:
 
         response = settings_client.delete(endpoint)
 
-        assert response.status_code in [
-            WorkstationTestData.STATUS_BAD_REQUEST,
-            WorkstationTestData.STATUS_NOT_FOUND,
-        ]
+        assert response.status_code == WorkstationTestData.STATUS_NOT_FOUND
+
+        data = response.json()
+
+        assert data["success"] is False
+        assert data["data"] is None
+        assert data["errorCode"] == "WORKSTATION_NOT_FOUND"
+        assert "not found" in data["message"].lower()
 
     @pytest.mark.security
     @pytest.mark.negative

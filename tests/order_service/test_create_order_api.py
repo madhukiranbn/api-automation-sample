@@ -372,7 +372,10 @@ class TestCreateOrderAPI:
             first_response,
         )
 
-        first_order_id = first_json["data"]
+        first_data = first_json["data"]
+        # NOTE_PP: POST ottemp returns data = {"id": "<uuid>", "lines": ["<line_uuid>"]}.
+        # Extract order UUID for comparison; lines list differs on duplicate call.
+        first_order_id = first_data["id"] if isinstance(first_data, dict) else first_data
 
         second_response = order_service_client.post(
             CreateOrderTestData.ENDPOINT_CREATE_ORDER,
@@ -393,7 +396,10 @@ class TestCreateOrderAPI:
 
         assert second_json["success"] is True
 
-        assert second_json["data"] == first_order_id
+        second_data = second_json["data"]
+        second_order_id = second_data["id"] if isinstance(second_data, dict) else second_data
+        # Duplicate order returns the same order ID (lines may differ).
+        assert second_order_id == first_order_id
 
         assert (
             second_json["message"]

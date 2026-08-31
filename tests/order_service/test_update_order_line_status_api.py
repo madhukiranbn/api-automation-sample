@@ -2,6 +2,18 @@
 Test cases for Update Order Line Status API.
 """
 
+
+
+
+
+import pytest
+
+pytestmark = [
+    pytest.mark.order_service,
+    pytest.mark.legacy_dead_route,
+    pytest.mark.flagged_for_deletion,
+]
+
 from uuid import uuid4
 
 import pytest

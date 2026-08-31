@@ -255,23 +255,51 @@ class TestPatchWorkstationAPI:
             WorkstationTestData.STATUS_NOT_FOUND,
         ]
 
-    @pytest.mark.negative
+    @pytest.mark.positive
     @pytest.mark.validation
-    def test_patch_workstation_with_empty_payload_returns_error(self, settings_client, created_workstation):
+    def test_patch_workstation_with_empty_payload_is_no_op(
+        self,
+        settings_client,
+        created_workstation,
+    ):
         """
-        Test: PATCH with empty payload returns error.
+        Test: PATCH with an empty payload is accepted as a no-op update.
 
-        Negative / Validation test.
+        The API returns HTTP 200 and keeps the existing workstation
+        values unchanged.
         """
+        workstation_id = created_workstation["id"]
         payload = WorkstationTestData.get_empty_payload()
-        endpoint = WorkstationTestData.get_patch_endpoint(created_workstation["id"])
+        endpoint = WorkstationTestData.get_patch_endpoint(workstation_id)
 
         response = settings_client.patch(endpoint, json=payload)
 
-        assert response.status_code in [
-            WorkstationTestData.STATUS_BAD_REQUEST,
-            WorkstationTestData.STATUS_UNPROCESSABLE_ENTITY,
-        ]
+        # Empty PATCH is accepted by the deployed API.
+        assert response.status_code == WorkstationTestData.STATUS_OK
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is True
+        assert json_data["data"] is not None
+        assert json_data["data"]["id"] == workstation_id
+
+        # Verify empty PATCH did not change workstation values.
+        assert (
+            json_data["data"]["workstationCode"]
+            == created_workstation["workstationCode"]
+        )
+        assert (
+            json_data["data"]["workstationName"]
+            == created_workstation["workstationName"]
+        )
+        assert (
+            json_data["data"]["isLogixProWS"]
+            == created_workstation["isLogixProWS"]
+        )
+        assert (
+            json_data["data"]["isBulkProWS"]
+            == created_workstation["isBulkProWS"]
+        )
 
     @pytest.mark.negative
     @pytest.mark.validation

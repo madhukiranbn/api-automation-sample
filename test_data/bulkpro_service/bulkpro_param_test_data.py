@@ -117,6 +117,9 @@ class BulkProParamTestData(APIStatusCodes):
         "errorCode",
     )
 
+    # CONTRACT_CLARIFICATION: GET by name returns id, moduleId, paramName,
+    # paramDescription, paramValue, appName — but NOT modifiedAt.
+    # POST response includes modifiedAt; GET by name does not.
     EXPECTED_PARAM_FIELDS = (
         "id",
         "moduleId",
@@ -124,7 +127,6 @@ class BulkProParamTestData(APIStatusCodes):
         "paramValue",
         "appName",
         "paramDescription",
-        "modifiedAt",
     )
 
     EXPECTED_PARAM_TYPES = {
@@ -134,11 +136,12 @@ class BulkProParamTestData(APIStatusCodes):
         "paramValue": str,
         "appName": str,
         "paramDescription": (str, type(None)),
-        "modifiedAt": str,
     }
 
+    # CONTRACT_CLARIFICATION: deployed API returns "data" key (not "items")
+    # inside the paged data object: { data: [...], totalCount, pageNumber, pageSize }
     EXPECTED_PAGED_RESPONSE_FIELDS = (
-        "items",
+        "data",
         "pageNumber",
         "pageSize",
         "totalCount",

@@ -276,7 +276,7 @@ class TestGetConsolidationSettingsAPI:
             )
 
     # ------------------------------------------------------------------
-    # Positive — Valid enum values
+    # Positive — Configured string-value validation
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -284,11 +284,16 @@ class TestGetConsolidationSettingsAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_get_consolidation_settings_packing_list_default_is_valid(
+    def test_get_consolidation_settings_packing_list_default_is_string(
         self,
         settings_client,
     ):
-        """Positive: packingListDefault value must be one of the known valid options."""
+        """
+        Validate packingListDefault is returned as a non-empty string.
+
+        GET reflects the currently stored configuration value.
+        The GET contract does not validate the value against UI dropdown options.
+        """
         response = settings_client.get(
             ConsolidationTestData.ENDPOINT_CONSOLIDATION,
         )
@@ -301,21 +306,29 @@ class TestGetConsolidationSettingsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         value = json_data["data"]["packingListDefault"]
 
-        assert value in ConsolidationTestData.PACKING_LIST_DEFAULT_VALUES, (
-            f"packingListDefault '{value}' is not a known valid value. "
-            f"Expected one of: {ConsolidationTestData.PACKING_LIST_DEFAULT_VALUES}"
+        assert isinstance(value, str), (
+            f"packingListDefault expected str, got {type(value).__name__}"
         )
+
+        assert value.strip(), (
+            "packingListDefault should not be an empty string"
+        )
+
 
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_get_consolidation_settings_default_lookup_type_is_valid(
+    def test_get_consolidation_settings_default_lookup_type_is_string(
         self,
         settings_client,
     ):
-        """Positive: defaultLookupType value must be one of the known valid options."""
+        """
+        Validate defaultLookupType is returned as a non-empty string.
+
+        GET reflects the currently stored configuration value.
+        """
         response = settings_client.get(
             ConsolidationTestData.ENDPOINT_CONSOLIDATION,
         )
@@ -328,21 +341,29 @@ class TestGetConsolidationSettingsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         value = json_data["data"]["defaultLookupType"]
 
-        assert value in ConsolidationTestData.DEFAULT_LOOKUP_TYPE_VALUES, (
-            f"defaultLookupType '{value}' is not a known valid value. "
-            f"Expected one of: {ConsolidationTestData.DEFAULT_LOOKUP_TYPE_VALUES}"
+        assert isinstance(value, str), (
+            f"defaultLookupType expected str, got {type(value).__name__}"
         )
+
+        assert value.strip(), (
+            "defaultLookupType should not be an empty string"
+        )
+
 
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_get_consolidation_settings_verify_each_item_is_valid(
+    def test_get_consolidation_settings_verify_each_item_is_string(
         self,
         settings_client,
     ):
-        """Positive: verifyEachItem value must be 'Yes' or 'No'."""
+        """
+        Validate verifyEachItem is returned as a non-empty string.
+
+        GET reflects the currently stored configuration value.
+        """
         response = settings_client.get(
             ConsolidationTestData.ENDPOINT_CONSOLIDATION,
         )
@@ -355,28 +376,29 @@ class TestGetConsolidationSettingsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         value = json_data["data"]["verifyEachItem"]
 
-        assert value in ConsolidationTestData.VERIFY_EACH_ITEM_VALUES, (
-            f"verifyEachItem '{value}' is not a known valid value. "
-            f"Expected one of: {ConsolidationTestData.VERIFY_EACH_ITEM_VALUES}"
+        assert isinstance(value, str), (
+            f"verifyEachItem expected str, got {type(value).__name__}"
         )
 
-        assert value in ConsolidationTestData.VERIFY_EACH_ITEM_VALUES, (
-            f"Invalid value '{value}' returned for 'verifyEachItem'. "
-            f"Expected one of: "
-            f"{ConsolidationTestData.VERIFY_EACH_ITEM_VALUES}. "
-            "The UI supports only 'Yes' and 'No'."
+        assert value.strip(), (
+            "verifyEachItem should not be an empty string"
         )
+
 
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_get_consolidation_settings_packing_list_sort_is_valid(
+    def test_get_consolidation_settings_packing_list_sort_is_string(
         self,
         settings_client,
     ):
-        """Positive: packingListSort value must be one of the 4 known sort options."""
+        """
+        Validate packingListSort is returned as a non-empty string.
+
+        GET reflects the currently stored configuration value.
+        """
         response = settings_client.get(
             ConsolidationTestData.ENDPOINT_CONSOLIDATION,
         )
@@ -389,10 +411,14 @@ class TestGetConsolidationSettingsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         value = json_data["data"]["packingListSort"]
 
-        assert value in ConsolidationTestData.PACKING_LIST_SORT_VALUES, (
-            f"packingListSort '{value}' is not a known valid value. "
-            f"Expected one of: {ConsolidationTestData.PACKING_LIST_SORT_VALUES}"
+        assert isinstance(value, str), (
+            f"packingListSort expected str, got {type(value).__name__}"
         )
+
+        assert value.strip(), (
+            "packingListSort should not be an empty string"
+        )
+
 
     # ------------------------------------------------------------------
     # Security

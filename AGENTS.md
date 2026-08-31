@@ -1998,6 +1998,349 @@ python -m pytest tests/settings_service -v
 
 ---
 
+### Task — Inventory Service Batch 13 — SetItemProductImage (Final NOT_AUTOMATED, 2026-08-17)
+
+**Summary:**
+Automated the last remaining NOT_AUTOMATED Inventory Service API: POST /api/ProductImages/SetItemProductImage. All 108 automatable Inventory Service APIs are now AUTOMATED_VERIFIED. Only 1 BLOCKED endpoint remains (GET /api/inventory/locations — tenant-scoped, no QA data).
+
+**API Automated:**
+
+| # | Key | Method | Swagger Path | Test File | Cases |
+|---|-----|--------|-------------|-----------|-------|
+| 1 | `inventory\|POST\|/api/productimages/setitemproductimage/{id}/{id}/{id}` | POST | `SetItemProductImage/{itemNumber}/{productImageId}/{updateAll}` | test_product_images_set_api.py | A H N P S X |
+
+**Test Results:**
+- First run: 6/7 passed — updateAll test failed (image deduplication)
+- Debug rerun: **7/7 PASSED** in ~55s after adding `MINIMAL_JPEG_BYTES_B`
+
+**ProductImages Lifecycle Used:**
+1. Item A → POST UploadProductImage (MINIMAL_JPEG_BYTES) → imageId_A
+2. Item B → POST SetItemProductImage(B, imageId_A, false) → assigns imageId_A to B
+3. P: GetItemNumbersUsingSameImage(A) → [A, B] (both share imageId_A)
+4. updateAll: Item C → POST UploadProductImage (MINIMAL_JPEG_BYTES_B) → imageId_C
+   SetItemProductImage(A, imageId_C, true) → ALL items sharing imageId_A (A+B) get imageId_C
+   P: GetItemNumbersUsingSameImage(C) → [A, B, C]
+5. X: ClearItemProductImage(A) + ClearItemProductImage(B) → GetItemNumbersUsingSameImage(A) returns []
+6. POST itemdelete all items
+
+**Key Technical Findings:**
+- `SetItemProductImage` returns `ProductImageUploadResponse` (same shape as UploadProductImage): `{ id, mimeType, fileName, fileSizeBytes, width, height, contentHash, isPrimary, displayOrder }`
+- `updateAll=true` reassigns ALL items sharing the same image to the new imageId
+- **Image deduplication**: The repository deduplicates by SHA-256 content hash. Uploading identical bytes returns the same imageId. `MINIMAL_JPEG_BYTES_B` (0xD4→0xD5 in last data byte) produces a distinct hash → distinct imageId.
+- `MINIMAL_JPEG_BYTES_B` is stored inline in the test file — no external file dependency
+- Non-existing imageId → HTTP 400 (InvalidOperationException)
+- Non-existing itemNumber → HTTP 400 (InvalidOperationException)
+
+**Files Created:**
+- `AutomationRepo/tests/inventory_service/test_product_images_set_api.py` — NEW (7 tests)
+- `api-coverage/inventory-coverage-matrix.md` — UPDATED (108/109 = 99.1%)
+- `api-coverage/automation-backlog.md` — UPDATED (SetItemProductImage DONE, batch log row 13)
+
+**Coverage After Batch 13:**
+- Previous: 107/109 AUTOMATED_VERIFIED (98.2%) + 0 PARTIAL + 1 BLOCKED
+- After: **108/109 AUTOMATED_VERIFIED (99.1%)** + 0 PARTIAL + 1 BLOCKED
+- Remaining NOT_AUTOMATED: 0
+- Arithmetic: 108 + 0 + 1 + 0 = 109 ✅
+
+**Run Commands:**
+```bash
+python -m pytest tests/inventory_service/test_product_images_set_api.py -v
+python -m pytest tests/inventory_service -v
+```
+
+---
+
+### Task — Inventory Service Incremental Batch 12 — ProductImages Lifecycle (2026-08-17)
+
+**Summary:**
+Automated 5 ProductImages Inventory Service APIs using a shared lifecycle approach. One API (SetItemProductImage) was deliberately deferred to Batch 13 as a natural follow-on.
+
+**Batch 12 APIs Automated (5 new):**
+
+| # | Key | Method | Swagger Path | Test File | Cases |
+|---|-----|--------|-------------|-----------|-------|
+| 1 | `inventory\|POST\|/api/productimages/uploadproductimage/{id}/{id}` | POST | `UploadProductImage/{itemNumber}/{updateAll}` | test_product_images_lifecycle_api.py | A H N S V |
+| 2 | `inventory\|GET\|/api/productimages/getproductimagebyid/{id}` | GET | `GetProductImageById/{id}` | test_product_images_lifecycle_api.py | A H N S |
+| 3 | `inventory\|GET\|/api/productimages/getimagedata/{id}` | GET | `GetImageData/{id}` | test_product_images_lifecycle_api.py | A H N S |
+| 4 | `inventory\|GET\|/api/productimages/getitemnumbersusingsameimage/{id}` | GET | `GetItemNumbersUsingSameImage/{itemNumber}` | test_product_images_lifecycle_api.py | A H N S |
+| 5 | `inventory\|DELETE\|/api/productimages/clearitemproductimage/{id}` | DELETE | `ClearItemProductImage/{itemNumber}` | test_product_images_lifecycle_api.py | A H N S X |
+
+**Deferred (Batch 13):**
+- `POST /api/ProductImages/SetItemProductImage/{itemNumber}/{productImageId}/{updateAll}` — requires an existing imageId (from upload) AND a separate item number. Natural next-batch candidate now that UploadProductImage is verified.
+
+**Test Results:**
+- Batch 12 run: **22/22 PASSED** in 73.04s
+
+**Product Image Lifecycle (probe-confirmed 2026-08-17):**
+1. POST /api/Admin/item → create AUTO_IMG_ item
+2. POST UploadProductImage/{AUTO_IMG_}/false (multipart JPEG, 332 bytes) → { id: imageId, mimeType, fileName, fileSizeBytes, width=1, height=1, contentHash, isPrimary=true, displayOrder=1 }
+3. GET GetProductImageById/{imageId} → { id, mimeType, imageData (base64) }
+4. GET GetImageData/{imageId} → raw JPEG bytes (Content-Type: image/jpeg, 332 bytes)
+5. GET GetItemNumbersUsingSameImage/{AUTO_IMG_} → [{ itemNumber, itemId, isPrimary=true, displayOrder, caption }]
+6. DELETE ClearItemProductImage/{AUTO_IMG_} → { message: "Image cleared successfully", itemNumber }
+7. POST /api/Admin/itemdelete → cleanup
+
+**Key Technical Findings:**
+- `UploadProductImage`: multipart/form-data with `file` field. Allowed MIME: image/jpeg, image/jpg, image/png. Max 30MB. Returns `ProductImageUploadResponse { id, mimeType, fileName, fileSizeBytes, width, height, contentHash, isPrimary, displayOrder }`.
+- `GetProductImageById`: non-existing imageId → HTTP 204 (CONTRACT_DRIFT: Ok(null) → 204 No Content). Existing → HTTP 200 with `{ id, mimeType, imageData: base64str }`.
+- `GetImageData`: returns raw binary bytes as FileContentResult (not JSON). Content-Type: image/jpeg. Non-existing → HTTP 404.
+- `GetItemNumbersUsingSameImage`: returns bare array `List<ItemUsingImageDto>`. Empty list for items with no image.
+- `ClearItemProductImage`: idempotent for items that exist but have no image (returns 200). HTTP 404 when item does not exist at all.
+- `MINIMAL_JPEG_BYTES`: 332-byte 1×1 pixel JPEG stored inline as a bytes constant. No external file dependency. Confirmed valid by QA API (width=1, height=1).
+- Cleanup strategy: clear image association (ClearItemProductImage) before item deletion (itemdelete). X test verifies cleanup via GetItemNumbersUsingSameImage returning empty after clear.
+
+**Files Created/Modified:**
+- `AutomationRepo/tests/inventory_service/test_product_images_lifecycle_api.py` — NEW (22 tests across 5 API classes)
+- `AutomationRepo/test_data/inventory_service/inventory_master_admin_test_data.py` — UPDATED (8 new ProductImages endpoint constants)
+- `api-coverage/inventory-coverage-matrix.md` — UPDATED (107/109 = 98.2%)
+- `api-coverage/automation-backlog.md` — UPDATED (5 DONE + batch log row 12)
+
+**Coverage After Batch 12:**
+- Previous: 102/109 AUTOMATED_VERIFIED (93.6%) + 0 PARTIAL + 1 BLOCKED
+- After: **107/109 AUTOMATED_VERIFIED (98.2%)** + 0 PARTIAL + 1 BLOCKED
+- Remaining NOT_AUTOMATED: 1 (SetItemProductImage — deferred to Batch 13)
+
+**Run Commands:**
+```bash
+# Run Batch 12 tests
+python -m pytest tests/inventory_service/test_product_images_lifecycle_api.py -v
+
+# Run all Inventory Service tests
+python -m pytest tests/inventory_service -v
+```
+
+---
+
+### Task — Inventory Service Incremental Batch 11 (2026-08-17)
+
+**Summary:**
+Automated 5 NOT_AUTOMATED Inventory Service APIs as part of the incremental batch automation program.
+
+**Batch 11 APIs Automated (5 new):**
+
+| # | Key | Method | Swagger Path | Test File | Cases |
+|---|-----|--------|-------------|-----------|-------|
+| 1 | `inventory\|PUT\|/api/admin/clearwholelocation` | PUT | `/api/Admin/clearwholelocation` | test_admin_clearwholelocation_api.py | A H N S |
+| 2 | `inventory\|PUT\|/api/inventory/layouts/container/{id}` | PUT | `/api/inventory/layouts/container/{rowCode}` | test_layouts_put_api.py | A H N S V |
+| 3 | `inventory\|PUT\|/api/layouts/container/{id}` | PUT | `/api/layouts/container/{containerId}` | test_layouts_put_api.py | A H S V |
+| 4 | `inventory\|GET\|/api/productimages/findproductimageitems/{id}` | GET | `/api/ProductImages/FindProductImageItems/{str}` | test_product_images_get_api.py | A H S |
+| 5 | `inventory\|GET\|/api/productimages/getproductimagebyitemnumber/{id}` | GET | `/api/ProductImages/GetProductImageByItemNumber/{itemNumber}` | test_product_images_get_api.py | A H S |
+
+**Test Results:**
+- Batch 11 run: **20/20 PASSED** in 41.06s
+- 1 debug rerun after fixing legacy route V test assertion
+
+**Key Technical Findings:**
+- `PUT /api/Admin/clearwholelocation` always returns HTTP 200 with `responseMessage=""` (empty string, not a LegacyMessage). `isExecuted` is always `true`. Response is `ClearWholeLocationResponse { pickPutAwayCount, dynamic, mapID, adjustMade }`. MUTATION_SAFE: only non-existing zones used in tests — probe confirmed zone=MN actually clears QA stock.
+- `PUT /api/inventory/layouts/container/{rowCode}` (new route): upserts containers. Returns `{ success, data, message, errorCode }`. HTTP 400 for missing required `BinLayoutId` (ModelState validation). Valid binLayoutIds in QA: [5, 1, 3, 2, 4].
+- `PUT /api/layouts/container/{containerId}` (legacy route): CONTRACT_DRIFT — always HTTP 200 even when `BinLayoutId` is missing (ASP.NET Core defaults int to 0, ModelState passes). Failure signalled via `resource.success=false`. Response: `{ resource: { success, errorMessage }, _links: [] }`.
+- `GET /api/ProductImages/FindProductImageItems/{str}`: returns HTTP 200 with bare empty array `[]` (no product images in QA). No CommonModel wrapper.
+- `GET /api/ProductImages/GetProductImageByItemNumber/{itemNumber}`: CONTRACT_DRIFT — deployed API returns HTTP 204 No Content (not 200 with null body). ASP.NET Core's behavior for `Ok(null)`. xUnit mock expected `OkObjectResult(null)`.
+
+**Files Created/Modified:**
+- `AutomationRepo/tests/inventory_service/test_admin_clearwholelocation_api.py` — NEW
+- `AutomationRepo/tests/inventory_service/test_layouts_put_api.py` — NEW (covers both PUT layouts routes)
+- `AutomationRepo/tests/inventory_service/test_product_images_get_api.py` — NEW (covers 2 GET productimages routes)
+- `AutomationRepo/test_data/inventory_service/inventory_master_admin_test_data.py` — UPDATED (6 new endpoint constants + STATUS_NO_CONTENT)
+- `api-coverage/inventory-coverage-matrix.md` — UPDATED (102/109 = 93.6%)
+- `api-coverage/automation-backlog.md` — UPDATED (5 DONE + batch log row 11)
+
+**Coverage After Batch 11:**
+- Previous: 97/109 AUTOMATED_VERIFIED (89.0%) + 0 PARTIAL + 1 BLOCKED
+- After: **102/109 AUTOMATED_VERIFIED (93.6%)** + 0 PARTIAL + 1 BLOCKED
+- Remaining NOT_AUTOMATED: 6 (3 productimages GET, 2 productimages POST/DELETE — require product image test data)
+
+**Run Commands:**
+```bash
+# Run Batch 11 tests
+python -m pytest tests/inventory_service/test_admin_clearwholelocation_api.py tests/inventory_service/test_layouts_put_api.py tests/inventory_service/test_product_images_get_api.py -v
+
+# Run all Inventory Service tests
+python -m pytest tests/inventory_service -v
+```
+
+---
+
+### Task — Inventory Service Incremental Batch 10 (2026-08-17)
+
+**Summary:**
+Automated 5 NOT_AUTOMATED Inventory Service APIs and reconciled 1 PARTIAL endpoint (POST /api/Admin/itemdelete) as part of the incremental batch automation program.
+
+**Batch 10 APIs Automated (5 new):**
+
+| # | Key | Method | Swagger Path | Test File | Cases |
+|---|-----|--------|-------------|-----------|-------|
+| 1 | `inventory\|POST\|/api/admin/item` | POST | `/api/Admin/item` | test_admin_item_api.py | A C H S |
+| 2 | `inventory\|PUT\|/api/admin/inventorymaster` | PUT | `/api/Admin/inventorymaster` | test_admin_item_api.py | A H S |
+| 3 | `inventory\|PUT\|/api/admin/clearinventorymap` | PUT | `/api/Admin/clearinventorymap` | test_admin_item_api.py | A H N S |
+| 4 | `inventory\|DELETE\|/api/admin/inventorymap/location` | DELETE | `/api/Admin/inventorymap/location` | test_admin_inventorymap_delete_api.py | A H S V |
+| 5 | `inventory\|DELETE\|/api/admin/inventorymap/storagebins/{id}/zone/{id}` | DELETE | `/api/Admin/inventorymap/storagebins/{binId}/zone/{zone}` | test_admin_inventorymap_delete_api.py | A B H N |
+
+**Reconciliation (PARTIAL → AUTOMATED_VERIFIED):**
+
+| Key | Previous State | New State | Notes |
+|-----|---------------|-----------|-------|
+| `inventory\|POST\|/api/admin/itemdelete` | PARTIAL | AUTOMATED_VERIFIED | Positive H/S path now uses automation-owned items (AUTO_ITEM_ prefix) created by POST /api/Admin/item. 3/3 PASSED. |
+
+**Test Results:**
+- Batch 10 run: **14/14 PASSED** in 35.68s (test_admin_item_api.py + test_admin_inventorymap_delete_api.py)
+- Itemdelete reconciliation: **3/3 PASSED** in 17.65s
+
+**Key Technical Findings:**
+- `PUT /api/Admin/clearinventorymap` returns `"Clear Successful"` (not `"Update Successful"` as the backend source code constant name suggests). Confirmed from QA probe.
+- `POST /api/Admin/item` duplicate message is `"Item Number already exist"` (deployed API) — lowercase 'a', no trailing 's'. xUnit mock used `"Item Number Already Exists"`.
+- `DELETE /api/Admin/inventorymap/storagebins/{binId}/zone/{zone}` returns HTTP 404 for non-existing binId+zone. The partial-failure (400) path requires specific QA data setup.
+- Automation-owned items (AUTO_ITEM_ prefix) created via POST /api/Admin/item are fully deletable (no transactions/allocations) — used to reconcile itemdelete positive path.
+- MapID=47 (created by a previous probe) was already cleaned up before Batch 10 tests ran.
+
+**Files Created/Modified:**
+- `AutomationRepo/tests/inventory_service/test_admin_item_api.py` — NEW (POST /api/Admin/item, PUT /api/Admin/inventorymaster, PUT /api/Admin/clearinventorymap)
+- `AutomationRepo/tests/inventory_service/test_admin_inventorymap_delete_api.py` — NEW (DELETE /api/Admin/inventorymap/location, DELETE /api/Admin/inventorymap/storagebins)
+- `AutomationRepo/tests/inventory_service/test_admin_inventorymap_crud_api.py` — UPDATED (TestDeleteItemAPI positive H/S path reconciled)
+- `AutomationRepo/test_data/inventory_service/inventory_master_admin_test_data.py` — UPDATED (5 new endpoint constants)
+- `api-coverage/inventory-coverage-matrix.md` — UPDATED (97/109 = 89.0%)
+- `api-coverage/automation-backlog.md` — UPDATED (5 DONE + itemdelete reconciliation + batch log row 10)
+
+**Coverage After Batch 10:**
+- Previous: 91/109 AUTOMATED_VERIFIED (83.5%) + 1 PARTIAL + 1 BLOCKED
+- After: **97/109 AUTOMATED_VERIFIED (89.0%)** + 0 PARTIAL + 1 BLOCKED
+- Remaining NOT_AUTOMATED: 11 (8 productimages, clearwholelocation, layouts/container PUT × 2)
+
+**Run Commands:**
+```bash
+# Run Batch 10 tests
+python -m pytest tests/inventory_service/test_admin_item_api.py tests/inventory_service/test_admin_inventorymap_delete_api.py -v
+
+# Run itemdelete reconciliation tests
+python -m pytest tests/inventory_service/test_admin_inventorymap_crud_api.py::TestDeleteItemAPI -v
+
+# Run all Inventory Service tests
+python -m pytest tests/inventory_service -v
+```
+
+---
+
+### Task — Inventory Service API Automation Batch 4 (2026-08-13)
+
+**Summary:**
+Incremental batch automation of 5 NOT_AUTOMATED Inventory Service APIs. Completed the Lookups CRUD suite (PUT + DELETE) and automated the full Locations CRUD suite (POST + PUT + DELETE). 28 tests written and verified passing. Inventory service coverage moved from 62/109 (56.9%) to 67/109 (61.5%).
+
+**APIs Automated (Batch 4):**
+
+| # | Key | Method | Test File |
+|---|-----|--------|-----------|
+| 1 | `inventory\|PUT\|/api/inventory/lookups/lookup/{listName}/{id}` | PUT | `test_inventory_lookup_update_api.py` |
+| 2 | `inventory\|DELETE\|/api/inventory/lookups/lookup/{id}` | DELETE | `test_inventory_lookup_delete_api.py` |
+| 3 | `inventory\|POST\|/api/inventory/locations` | POST | `test_inventory_locations_post_api.py` |
+| 4 | `inventory\|PUT\|/api/inventory/locations/{id}` | PUT | `test_inventory_locations_put_api.py` |
+| 5 | `inventory\|DELETE\|/api/inventory/locations/{id}` | DELETE | `test_inventory_locations_delete_api.py` |
+
+**Test Data Files Created:**
+- `test_data/inventory_service/inventory_locations_test_data.py` — `InventoryLocationsTestData` (locations + zones payloads, field name constants)
+
+**Key Findings / CONTRACT_DRIFT:**
+- `CreateLocationRequest` uses `[JsonPropertyName]` attributes — JSON keys differ from Swagger: `ZoneId` -> `"zone"`, `LocationCode` -> `"locationNumber"`. Confirmed from `CreateLocationRequest.cs`.
+- `UpdateLocationRequest` has NO `[JsonPropertyName]` attributes — uses ASP.NET Core default camelCase.
+- Both POST and PUT locations return 500 (not 400) when the required Guid ZoneId is missing — server-side validation gap. Documented as CONTRACT_DRIFT; tests accept 400 or 500.
+- POST CreateLocation has a timing sensitivity — the service occasionally returns 500 immediately after zone creation due to zone FK commit race. Fixed with a 1-second sleep.
+- `DeleteLocation_WhenLocationHasStock_ReturnsConflict` scenario is BLOCKED — no stock-creation endpoint automated yet.
+
+**Test Results:**
+- 28 tests collected, 28 passed, 0 failed
+- Duration: 69.04s
+
+**Artifacts Updated:**
+- `api-coverage/automation-backlog.md` — Batch 4 entries marked DONE; batch log updated
+- `api-coverage/inventory-coverage-matrix.md` — 5 rows updated to AUTOMATED_VERIFIED; header updated to 67/109 (61.5%)
+- `api-coverage/report-2026-08-13.md` — Phase 5 report written
+
+**Run Command:**
+```bash
+python -m pytest tests/inventory_service/test_inventory_lookup_update_api.py tests/inventory_service/test_inventory_lookup_delete_api.py tests/inventory_service/test_inventory_locations_post_api.py tests/inventory_service/test_inventory_locations_put_api.py tests/inventory_service/test_inventory_locations_delete_api.py -v
+```
+
+---
+
+### Task — Inventory Service Batch 3 Automation (5 new Swagger operations)
+
+**Summary:**
+Automated the next 5 best NOT_AUTOMATED Inventory Swagger operations, selected dynamically based on
+feasibility, shared domain/dependencies, existing test-data reuse, backend implementation evidence,
+and developer xUnit scenarios. 24 test cases created across 3 test files + 1 new test data module.
+All 24 tests pass (return code 0).
+
+**Coverage Delta:**
+- Baseline (pre-Batch 3): 58 AUTOMATED_VERIFIED / 109 Swagger operations (53.2%)
+- Post-Batch 3: **62 AUTOMATED_VERIFIED / 109 Swagger operations (56.9%)**
+- Net gain: **+5 operations** (+3.7pp)
+- Arithmetic gate: 62 + 0 + 1 + 46 = 109 ✅
+
+**Operations Automated (5):**
+
+| # | Swagger Key | Method | Endpoint | Tag | Test File |
+|---|------------|--------|----------|-----|-----------|
+| 1 | `inventory\|POST\|/api/common/category` | POST | `/api/Common/category` | Common | `test_common_category_crud_api.py` |
+| 2 | `inventory\|PUT\|/api/common/category` | PUT | `/api/Common/category` | Common | `test_common_category_crud_api.py` |
+| 3 | `inventory\|POST\|/api/common/scancodetype` | POST | `/api/Common/scancodetype` | Common | `test_common_scancodetype_api.py` |
+| 4 | `inventory\|GET\|/api/inventory/lookups/lookup/{id}` | GET | `/api/inventory/lookups/lookup/{listName}` | Lookups | `test_inventory_lookups_crud_api.py` |
+| 5 | `inventory\|POST\|/api/inventory/lookups/lookup/{id}` | POST | `/api/inventory/lookups/lookup/{listName}` | Lookups | `test_inventory_lookups_crud_api.py` |
+
+**Selection Rationale:**
+- Operations 1-3 (Common category/scancodetype): test data already existed in `common_lookups_test_data.py`; domain proven by existing Common batch tests; GET counterparts already AUTOMATED_VERIFIED.
+- Operations 4-5 (Lookups GET/POST): rich response codes (200/400/409); new domain with self-contained CRUD; developer xUnit scenarios available (LookupsControllerTests.cs — commented out); full cleanup via DELETE endpoint.
+
+**Test Files Created:**
+
+| File | Classes | Tests | Operations Covered |
+|------|---------|-------|--------------------|
+| `tests/inventory_service/test_common_category_crud_api.py` | `TestCommonCategoryCreateAPI`, `TestCommonCategorySaveAPI` | 8 | POST + PUT `/api/Common/category` |
+| `tests/inventory_service/test_common_scancodetype_api.py` | `TestCommonScanCodeTypeAPI` | 5 | POST `/api/Common/scancodetype` |
+| `tests/inventory_service/test_inventory_lookups_crud_api.py` | `TestGetInventoryLookupAPI`, `TestAddInventoryLookupAPI` | 11 | GET + POST `/api/inventory/lookups/lookup/{listName}` |
+
+**Test Data Module Created:**
+- `test_data/inventory_service/inventory_lookups_test_data.py` — `InventoryLookupsTestData`
+  - Endpoints, status codes, error codes, payload factories for GET/POST/PUT/DELETE Lookup operations
+  - `generate_unique_lookup_value()` — `AUTO_ALS_` prefix for safe mutation
+
+**Test Data Module Updated:**
+- `test_data/inventory_service/common_lookups_test_data.py` — `InventoryCommonLookupsTestData`
+  - `get_create_category_payload()` signature changed: `sub_category` param now `str | None = None`
+  - Empty string `subCategory` causes `isExecuted=False` (observed deployed behavior); `None` omits the field
+
+**Contract Discoveries:**
+- **LEGACY QUIRK (POST /api/Common/category):** `responseMessage = "Category Deleted Successfully"` on successful INSERT. Preserved legacy contract from original SP (`insNewCategory` used DELETE-then-INSERT semantics). Asserted verbatim.
+- **CONTRACT_DRIFT (POST /api/inventory/lookups/lookup — empty newValue):** xUnit mock expects `errorCode='LOOKUP_VALUE_REQUIRED'` (service layer); deployed API returns `errorCode='VALIDATION_ERROR'` (ASP.NET model binding `[Required]` fires first). Both accepted in the V test.
+- **subCategory empty string behavior:** Sending `subCategory=""` to POST `/api/Common/category` returns `isExecuted=False`. Must omit `subCategory` or send a non-empty string.
+
+**Mutation Safety:**
+- Category and scancodetype tests: no DELETE endpoint — automation-owned data (AUTO_CAT_, AUTO_SCT_ prefixes) left in place.
+- Lookup tests: cleanup via `DELETE /api/inventory/lookups/lookup/{id}` using integer id from GET response.
+- No QA data modified or deleted.
+
+**Reconcile Artifacts Updated:**
+- `api-coverage/reconcile_inventory_full.py` — MULTI_OP_FILES updated with Batch 3 entries
+- `api-coverage/inventory-current-coverage.json` — regenerated
+- `api-coverage/inventory-current-coverage.md` — regenerated
+- `api-coverage/inventory-coverage-matrix.md` — regenerated
+- `api-coverage/inventory-duplicate-review.md` — regenerated
+
+**Run Commands:**
+```bash
+# Run Batch 3 tests only (targeted)
+python -m pytest tests/inventory_service/test_common_category_crud_api.py tests/inventory_service/test_common_scancodetype_api.py tests/inventory_service/test_inventory_lookups_crud_api.py -v
+
+# Run all Inventory Service tests
+python -m pytest tests/inventory_service -v
+
+# Run smoke only
+python -m pytest tests/inventory_service -v -m smoke
+
+# Reconcile coverage
+python api-coverage/reconcile_inventory_full.py
+```
+
+---
+
 ### Task 37 — Fix Helper Endpoint Overcounting in Automated API Metrics
 
 **Summary:**

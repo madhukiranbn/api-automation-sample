@@ -57,7 +57,18 @@ class TestPutPodSetupAPI:
 
     @pytest.mark.api
     @pytest.mark.put
-    @pytest.mark.backend_bug
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT: PUT /api/settings/system/pod-setup returns "
+            "success=True but GET does not reflect the updated field values. "
+            "Field name mismatch between request (redField) and response "
+            "(osFieldNameRed) indicates persistence is broken on the backend."
+        ),
+    )
     def test_put_pod_setup_and_verify_using_get(
         self,
         settings_client,

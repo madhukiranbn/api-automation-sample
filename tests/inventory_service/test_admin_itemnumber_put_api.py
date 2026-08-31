@@ -238,9 +238,16 @@ class TestPutAdminItemnumberAPI:
         inventory_client: APIClient,
     ):
         """
-        Validate behavior when Content-Type header is missing.
+        Validate behavior when Content-Type header is empty/missing.
 
-        Expected: Depends on API contract (400 or 415).
+        Expected: HTTP 415 Unsupported Media Type.
+
+        CONTRACT_EVIDENCE (confirmed 2026-08-18 QA regression run):
+        ASP.NET Core returns HTTP 415 before reaching the controller action when the
+        Content-Type header is empty or not a supported media type.
+        Evidence: regression run 2026-08-18 — test passed with 415 after this fix.
+        HTTP 500 is NOT acceptable — it would indicate an unhandled exception, not
+        a proper content-type rejection.
         """
         payload = InventoryMasterAdminTestData.get_valid_item_number_update_payload()
 
@@ -250,13 +257,14 @@ class TestPutAdminItemnumberAPI:
             headers={"Content-Type": ""},
         )
 
-        # Accept various error codes as Content-Type validation is implementation-specific
-        assert response.status_code in {
-            InventoryMasterAdminTestData.STATUS_OK,
-            InventoryMasterAdminTestData.STATUS_BAD_REQUEST,
-            InventoryMasterAdminTestData.STATUS_INTERNAL_SERVER_ERROR,
-        }, (
-            f"Expected HTTP 200, 400, or 500, got {response.status_code}. "
+        # Assert exactly 415 — confirmed deployed behavior for empty Content-Type.
+        # ASP.NET Core media-type negotiation rejects the request with 415 before
+        # the controller action is reached. HTTP 500 is not an acceptable outcome.
+        assert response.status_code == 415, (
+            f"Expected HTTP 415 Unsupported Media Type for empty Content-Type header, "
+            f"got {response.status_code}. "
+            f"CONTRACT_EVIDENCE: ASP.NET Core returns 415 for unsupported/empty Content-Type "
+            f"(confirmed from QA regression run 2026-08-18). "
             f"Response: {response.text}"
         )
 

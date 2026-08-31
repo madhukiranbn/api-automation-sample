@@ -16,7 +16,22 @@ Covered scenarios:
 - Released order should be found under Completed
 """
 
+
+
+
+
 import pytest
+
+# NOTE_PP: GET /api/orders/by-number/{orderNumber} IS present in current Swagger catalog
+# (order|GET|/api/orders/by-number/{ordernumber}). This file tests that active route.
+# The legacy_dead_route / flagged_for_deletion markers were applied in error during
+# the bulk legacy-classification pass (2026-08-19). Corrected 2026-08-19.
+# CAUTION: The created_order_details fixture uses GET /api/orders/{id} (dead route).
+# Tests will ERROR at setup until the fixture is updated to use a current route.
+# Classification: LEGACY_RETAINED_OUT_OF_CURRENT_CONTRACT (fixture dependency on dead route).
+pytestmark = [
+    pytest.mark.order_service,
+]
 
 from config.settings import config
 from services.api_client import APIClient

@@ -545,14 +545,18 @@ class TestPostBulkProParamAPI:
             created_param_ids,
         )
 
-    @pytest.mark.positive
+    @pytest.mark.negative
     @pytest.mark.validation
-    def test_post_param_accepts_null_param_value(
+    def test_post_param_null_param_description_returns_400(
         self,
         settings_client,
-        created_param_ids,
     ):
-        """Validate POST accepts null paramValue and stores empty text."""
+        """
+        STALE_CONTRACT_EXPECTATION fix: paramDescription is a required field.
+        Sending null paramDescription returns HTTP 400 VALIDATION_ERROR.
+        The original test name 'accepts_null_param_value' was misleading —
+        it was actually sending null paramDescription (not paramValue).
+        """
 
         param_name = (
             BulkProParamTestData.generate_unique_param_name()
@@ -567,16 +571,14 @@ class TestPostBulkProParamAPI:
             param_name,
             payload,
         )
-        json_data = self._validate_created_response(response)
 
-        assert json_data["data"]["paramName"] == param_name
-        assert json_data["data"]["paramValue"] == ""
-        assert json_data["data"]["paramDescription"] is None
-
-        self._track_created_param(
-            json_data,
-            created_param_ids,
+        ResponseValidator.validate_status_code(
+            response,
+            BulkProParamTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+        assert json_data["success"] is False
 
     @pytest.mark.positive
     @pytest.mark.validation

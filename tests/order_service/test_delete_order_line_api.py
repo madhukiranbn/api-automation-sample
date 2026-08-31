@@ -36,7 +36,14 @@ def get_delete_order_line_endpoint(order_id: str, line_id: str) -> str:
 
 @pytest.fixture(scope="function")
 def created_order_with_line(order_service_client) -> dict:
-    """Create order and return order ID and order line ID."""
+    """Create order via POST ottemp and return order_id + first line_id.
+
+    NOTE_PP: POST /api/orders/OrderManager/ottemp returns
+    data = {'id': '<order_uuid>', 'lines': ['<line_uuid>', ...]}.
+    The line IDs are embedded in the creation response — no separate GET needed.
+    GET /api/orders/{id} is FLAGGED_FOR_DELETION (HTTP 405) and cannot be used.
+    Fix: AUTOMATION_DEFECT resolved 2026-08-19.
+    """
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     create_response = order_service_client.post(
@@ -53,27 +60,19 @@ def created_order_with_line(order_service_client) -> dict:
     )
 
     create_json = ResponseValidator.validate_json_response(create_response)
-    order_id = create_json["data"]
+    data = create_json["data"]
+    # data = {'id': '<order_uuid>', 'lines': ['<line_uuid>', ...]}
+    order_id = data["id"] if isinstance(data, dict) else data
+    line_ids = data.get("lines", []) if isinstance(data, dict) else []
 
-    get_response = order_service_client.get(
-        f"/api/orders/{order_id}",
+    assert len(line_ids) > 0, (
+        "Expected at least one line ID in ottemp response data.lines"
     )
-
-    ResponseValidator.validate_status_code(
-        get_response,
-        CreateOrderTestData.STATUS_OK,
-    )
-
-    get_json = ResponseValidator.validate_json_response(get_response)
-
-    assert len(get_json["data"]["lines"]) > 0, "Order line should be present"
-
-    order_line = get_json["data"]["lines"][0]
 
     return {
         "order_id": order_id,
-        "order_line_id": order_line["id"],
-        "order_line": order_line,
+        "order_line_id": line_ids[0],
+        "order_line": {"id": line_ids[0]},
     }
 
 

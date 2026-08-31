@@ -53,7 +53,7 @@ class ApplicationMasterTestData:
         "id": int,
         "appName": str,
         "appDisplayName": str,
-        "appUrl": str,
+        "appUrl": (str, type(None)),  # CONTRACT_CLARIFICATION: nullable field
         "licenseKey": str,
         "isActive": bool,
         "userSecurityEnabled": bool,

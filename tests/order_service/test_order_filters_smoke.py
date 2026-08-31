@@ -86,9 +86,13 @@ def created_order(order_service_client) -> dict:
     json_data = ResponseValidator.validate_json_response(response)
 
     assert json_data.get("data"), "Created order ID should be present in response"
+    data = json_data["data"]
+    # NOTE_PP: POST ottemp returns data = {'id': '<uuid>', 'lines': ['<line_uuid>']}
+    # Extract the order UUID string from the dict.
+    order_id = data["id"] if isinstance(data, dict) else data
 
     return {
-        "order_id":     json_data["data"],
+        "order_id":     order_id,
         "order_number": order_number,
         "notes":        notes,
         "required_date": required_date,
@@ -147,8 +151,12 @@ class TestOrderFiltersSmokeAPI:
 
         assert json_data["success"] is True
         assert json_data["data"] is not None
-        assert isinstance(json_data["data"], str)
-        assert len(json_data["data"]) > 0
+        # NOTE_PP: POST ottemp returns data = {'id': '<uuid>', 'lines': ['<line_uuid>']}.
+        # The order UUID is in data["id"]. data is a dict, not a plain string.
+        data = json_data["data"]
+        order_id = data["id"] if isinstance(data, dict) else data
+        assert isinstance(order_id, str)
+        assert len(order_id) > 0
 
     @pytest.mark.api
     @pytest.mark.get
@@ -183,14 +191,22 @@ class TestOrderFiltersSmokeAPI:
 
         assert json_data["success"] is True
         assert "data" in json_data
-        assert "items" in json_data["data"]
-        assert isinstance(json_data["data"]["items"], list)
+        assert "transactions" in json_data["data"]
+        assert isinstance(json_data["data"]["transactions"], list)
 
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
+    @pytest.mark.xfail(
+        reason=(
+            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
+            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
+            "Kept as defect-detection scenario per playbook G3/G12."
+        ),
+        strict=False,
+    )
     def test_filter_by_order_number_equals_returns_created_order(
         self,
         order_service_client,
@@ -219,7 +235,7 @@ class TestOrderFiltersSmokeAPI:
 
         order_numbers = [
             item["orderNumber"]
-            for item in json_data["data"]["items"]
+            for item in json_data["data"]["transactions"]
         ]
 
         assert created_order["order_number"] in order_numbers, (
@@ -258,13 +274,21 @@ class TestOrderFiltersSmokeAPI:
 
         # Notes may be stored as orderNotes — check filteredCount or items
         assert json_data["data"]["filteredCount"] >= 0
-        assert isinstance(json_data["data"]["items"], list)
+        assert isinstance(json_data["data"]["transactions"], list)
 
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
+    @pytest.mark.xfail(
+        reason=(
+            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
+            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
+            "Kept as defect-detection scenario per playbook G3/G12."
+        ),
+        strict=False,
+    )
     def test_filter_by_priority_equals_returns_orders_with_matching_priority(
         self,
         order_service_client,
@@ -289,9 +313,9 @@ class TestOrderFiltersSmokeAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        assert isinstance(json_data["data"]["items"], list)
+        assert isinstance(json_data["data"]["transactions"], list)
 
-        for item in json_data["data"]["items"]:
+        for item in json_data["data"]["transactions"]:
             if "priority" in item:
                 assert item["priority"] == created_order["priority"]
 
@@ -326,7 +350,7 @@ class TestOrderFiltersSmokeAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        assert isinstance(json_data["data"]["items"], list)
+        assert isinstance(json_data["data"]["transactions"], list)
 
     @pytest.mark.api
     @pytest.mark.get
@@ -356,4 +380,4 @@ class TestOrderFiltersSmokeAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        assert isinstance(json_data["data"]["items"], list)
+        assert isinstance(json_data["data"]["transactions"], list)

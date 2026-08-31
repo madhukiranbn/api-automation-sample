@@ -1,46 +1,54 @@
 """
-PickPro 2.0 — API Automation Enterprise Dashboard Report Generator.
+PickPro 2.0 — API Automation Enterprise Dashboard Report Generator (Registry-Based V2).
 
-Generates a client-facing, enterprise-grade HTML dashboard with 8 sections:
+Purpose
+-------
+Generate the client-facing HTML execution/coverage dashboard without allowing
+test-file names, historical diffs, sprint metadata, or hardcoded counters to
+silently become the API-coverage source of truth.
 
-  Section 1:  Execution Summary           — current run metrics only
-  Section 2:  Automation Coverage Summary — framework-level coverage KPIs
-  Section 3:  Service-wise API Coverage   — per-service delivered/automated/pending
-  Section 3B: Test Case Coverage          — per-endpoint smoke/regression breakdown
-  Section 3C: API Inventory Analysis      — documented vs automated gap analysis
-  Section 4:  Endpoint Coverage           — per-endpoint scenario breakdown
-  Section 5:  Scenario Coverage           — positive/negative/security/etc. counts
-  Section 6:  HTTP Method Coverage        — GET/POST/PUT/PATCH/DELETE breakdown
-  Section 7:  Definition of Done          — quality checklist with visual badges
+Coverage source-of-truth hierarchy
+----------------------------------
+1. api-coverage/current/operation-registry.json
+2. api-coverage/current/*-operation-registry.json
+3. TEMPORARY migration fallback: latest "Accepted <Service> Baseline" in
+   api-coverage/automation-backlog.md
 
-Design principles:
-  - Section 1 shows ONLY execution data for the current run.
-  - Section 2 shows ONLY framework-level automation coverage (static + live).
-  - Sections are collapsible. Charts use pure CSS / inline SVG (no external CDN).
-  - All colours follow green ≥90 % / amber ≥70 % / red <70 % convention.
-  - Endpoint Coverage (Section 4) is populated automatically from pytest markers
-    and test-name keyword analysis — no hardcoding required.
-  - API counts and sprint metrics are centralised in API_COVERAGE_DATA,
-    ENDPOINT_REGISTRY and SPRINT_DATA at the top of this file.
-  - Totals and percentages are recalculated automatically.
+The canonical registry is authoritative for API coverage. One operation is:
 
-Usage:
-    Called automatically from conftest.pytest_sessionfinish hook.
-    Report written to:
-        reports/pickpro_{exec_type}_automation_metrics_{YYYY_MM_DD_HHMMSS}.html
+    SERVICE + HTTP METHOD + CANONICAL PATH
 
-Populating Endpoint Coverage automatically (Section 4):
-    Add an ``endpoint`` marker to each test class or function:
+Final coverage states:
+    AUTOMATED_VERIFIED
+    PARTIAL
+    BLOCKED
+    NOT_AUTOMATED
 
-        @pytest.mark.endpoint("POST /api/settings/devices")
-        class TestCreateDeviceConfigurationAPI: ...
+Required invariant per service:
+    AUTOMATED_VERIFIED + PARTIAL + BLOCKED + NOT_AUTOMATED
+    == CURRENT_SWAGGER_OPERATIONS
 
-    The ``endpoint`` marker value is collected in conftest.pytest_runtest_makereport
-    and forwarded to CoverageMetricsReport.add_result(..., endpoint=...).
-    See conftest.py for the updated hook.
+PENDING_WORK:
+    PARTIAL + BLOCKED + NOT_AUTOMATED
 
-    If the marker is absent the system falls back to deriving the endpoint from
-    the test-file name (best-effort) so existing tests continue to work.
+Important rules
+---------------
+- A Python test file is NOT an API.
+- A test-data endpoint constant is NOT automation evidence.
+- A passing test alone is NOT AUTOMATED_VERIFIED.
+- POST/PUT/PATCH/DELETE/GET on the same route are separate Swagger operations.
+- Historical diff/report files are audit artifacts only.
+- SPRINT_DATA, ENDPOINT_REGISTRY and _FILE_TO_ENDPOINT may support display,
+  diagnostics and migration, but MUST NOT drive current API coverage totals.
+- IAM is excluded from API-coverage reporting unless explicitly enabled with a
+  canonical Swagger registry.
+- Auth is framework support by default and does not contribute to application
+  service coverage.
+- Live Swagger fetching is NOT performed automatically by this report generator.
+- Full repository AST scanning is opt-in via COVERAGE_FULL_SCAN=1.
+
+Execution Summary remains current-run only. API coverage is independent of which
+pytest subset was executed.
 """
 
 import ast
@@ -53,120 +61,91 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from utils.swagger_parser import fetch_delivered_counts as _fetch_swagger_delivered
-
 
 # ======================================================================
-# ① Configurable coverage data — update as APIs are automated.
-#
-#    API_COVERAGE_DATA: tracks how many APIs per service are delivered
-#    vs automated. "automated" is derived from the framework scan —
-#    update "delivered" and "pending" as the project scope changes.
-#
-#    Keys must match the service names used in _classify_service().
-#
-#   Source of truth:
-#   Documented APIs  -> Markdown mapping files
-#   Automated APIs   -> _FILE_TO_ENDPOINT
-#   Test inventory   -> AST scan + pytest endpoint markers
-#   Sprint reporting -> SPRINT_DATA
+# Coverage source configuration
 # ======================================================================
 
+# Resolve coverage paths from this file location, NOT from pytest's working directory.
+#
+# Expected repository layout:
+#   <repo-root>/
+#       api-coverage/
+#       AutomationRepo/
+#           utils/
+#               coverage_metrics_report.py
+#
+# coverage_metrics_report.py lives at:
+#   <repo-root>/AutomationRepo/utils/coverage_metrics_report.py
+#
+# Therefore:
+#   parents[1] -> AutomationRepo
+#   parents[2] -> repository root
+REPORT_FILE = Path(__file__).resolve()
+AUTOMATION_REPO_ROOT = REPORT_FILE.parents[1]
+REPO_ROOT = REPORT_FILE.parents[2]
+
+COVERAGE_ROOT = REPO_ROOT / "api-coverage"
+CURRENT_COVERAGE_ROOT = COVERAGE_ROOT / "current"
+CATALOG_ROOT = COVERAGE_ROOT / "catalog"
+AUTOMATION_BACKLOG_PATH = COVERAGE_ROOT / "automation-backlog.md"
+
+GLOBAL_OPERATION_REGISTRY = CURRENT_COVERAGE_ROOT / "operation-registry.json"
+PER_SERVICE_REGISTRY_GLOB = "*-operation-registry.json"
+
+FINAL_COVERAGE_STATES = frozenset({
+    "AUTOMATED_VERIFIED",
+    "PARTIAL",
+    "BLOCKED",
+    "NOT_AUTOMATED",
+})
+
+# These are application API-coverage services.
+# Auth is support-only by default. IAM is intentionally excluded.
+REPORTING_SERVICES = (
+    "Order Service",
+    "Settings Service",
+    "BulkPro Service",
+    "Inventory Service",
+)
+
+SERVICE_SLUG_TO_NAME = {
+    "order": "Order Service",
+    "settings": "Settings Service",
+    "bulkpro": "BulkPro Service",
+    "inventory": "Inventory Service",
+}
+
+SERVICE_NAME_TO_SLUG = {
+    value: key for key, value in SERVICE_SLUG_TO_NAME.items()
+}
+
+# Populated dynamically from the canonical registry / accepted baseline.
+# Keep "pending" as a compatibility alias for old dashboard builders.
 API_COVERAGE_DATA: dict = {
-    # ── Order Service ──────────────────────────────────────────────────
-    # Delivered: 25 endpoints (OrdersController 11 + OrderLinesController 9
-    #            + LookupsController 5) — source: API-Endpoint-Ticket-Mapping 1.md
-    # Automated: 19 (all core Order + OrderLines endpoints; Lookups not yet automated)
-    "Order Service": {
-        "delivered": 25,
-        "automated": 19,
-        "pending": 6,
-    },
-    # ── Settings Service ───────────────────────────────────────────────
-    # Delivered: 98 endpoints (all settings-service controllers across
-    #            Sprints 4–12) — source: API-Endpoint-Ticket-Mapping 1.md
-    #            + API-Endpoint-Ticket-Mapping-Sprint8-9.md
-    # Automated: 55 (Sprint 1–11: 45 + Sprint 12: 10 new endpoints)
-    "Settings Service": {
-        "delivered": 98,
-        "automated": 55,
-        "pending": 43,
-    },
-    # ── BulkPro Service ────────────────────────────────────────────────
-    # Delivered: 37 (BulkPro proxy/frontend APIs + WorkstationsController 8
-    #            + BulkProApp 3 + BulkProMenus 3 + BulkProParams 2
-    #            + Legacy frontend 4 + Employee by-username 2
-    #            + logixpro-context 1 + params POST/PATCH/PUT 3
-    #            + bulk-zone 7 — some endpoints share the workstations path)
-    # Automated: 24 (Sprint 12 adds 7 new Workstation extended APIs)
-    "BulkPro Service": {
-        "delivered": 37,
-        "automated": 24,
-        "pending": 13,
-    },
-    # ── Auth Service ───────────────────────────────────────────────────
-    "Auth Service": {
-        "delivered": 3,
-        "automated": 3,
+    service: {
+        "delivered": 0,
+        "automated": 0,
+        "partial": 0,
+        "blocked": 0,
+        "not_automated": 0,
         "pending": 0,
-    },
-    # ── Inventory Service ──────────────────────────────────────────────
-    # Delivered: 73 endpoints (ZonesController 8 in Sprint 9 +
-    #            ItemsController 14, LookupsController 10, StockController 16,
-    #            LocationsController 9, WarehousesController 6,
-    #            StorageContainersController 4, LayoutsController 6 in Sprint 10)
-    # Source: API-Endpoint-Ticket-Mapping-Sprint8-9.md
-    #         + API-Endpoint-Ticket-Mapping-Sprint10.md
-    # Automated: 0 (planned for future sprints)
-    "Inventory Service": {
-        "delivered": 73,
-        "automated": 0,
-        "pending": 73,
-    },
-    # ── IAM Service ────────────────────────────────────────────────────
-    # Delivered: 19 endpoints (EmployeeController — core CRUD + zone,
-    #            pick level, bulk pick range, control management)
-    # Source: API-Endpoint-Ticket-Mapping-Sprint8-9.md (Sprint 9)
-    # Automated: 0 (planned for future sprints)
-    "IAM Service": {
-        "delivered": 19,
-        "automated": 0,
-        "pending": 19,
-    },
+        "pending_work": 0,
+        "coverage_pct": 0.0,
+        "source": "unavailable",
+        "reconciled": False,
+        "unreconciled": 0,
+    }
+    for service in REPORTING_SERVICES
 }
 
+# Test-case counts are execution/inventory metrics, NOT API coverage.
+# They are populated from current-run results or an explicit full AST scan.
 TEST_CASE_COVERAGE_DATA: dict = {
-    "Order Service": {
-        "total": 144,
-        "automated": 144,
-        "pending": 0,
-    },
-    "Settings Service": {
-        "total": 550,
-        "automated": 550,
-        "pending": 0,
-    },
-    "BulkPro Service": {
-        "total": 290,
-        "automated": 290,
-        "pending": 0,
-    },
-    "Auth Service": {
-        "total": 12,
-        "automated": 12,
-        "pending": 0,
-    },
-    "Inventory Service": {
-        "total": 0,
-        "automated": 0,
-        "pending": 0,
-    },
-    "IAM Service": {
-        "total": 0,
-        "automated": 0,
-        "pending": 0,
-    },
+    service: {"total": 0, "automated": 0, "pending": 0}
+    for service in REPORTING_SERVICES
 }
+
 
 # ======================================================================
 # ① Sprint Metrics — centralised sprint-by-sprint delivery data.
@@ -775,6 +754,15 @@ class CoverageMetricsReport:
     _session_start_time: float = 0.0
     _session_end_time: float = 0.0
 
+    # Canonical coverage state.
+    _coverage_registry: list = []
+    _coverage_registry_by_key: dict = {}
+    _coverage_source: str = "unavailable"
+    _coverage_valid: bool = False
+    _coverage_proof_level: str = "NONE"  # REGISTRY | BASELINE_ONLY | NONE
+    _coverage_errors: list = []
+    _framework_inventory_scope: str = "current_run"
+
     # ------------------------------------------------------------------ #
     # Classification helpers
     # ------------------------------------------------------------------ #
@@ -782,15 +770,17 @@ class CoverageMetricsReport:
     @staticmethod
     def _classify_service(nodeid: str) -> str:
         """Derive service name from the test node-ID path."""
-        nid = nodeid.lower()
+        nid = nodeid.lower().replace("\\", "/")
+        if "inventory_service" in nid:
+            return "Inventory Service"
         if "bulkpro_service" in nid:
             return "BulkPro Service"
         if "order_service" in nid:
             return "Order Service"
         if "settings_service" in nid:
             return "Settings Service"
-        if "/auth/" in nid or "\\auth\\" in nid:
-            return "Auth Service"
+        if "/auth/" in nid or "auth_service" in nid:
+            return "Auth Support"
         return "Other"
 
     @staticmethod
@@ -805,34 +795,35 @@ class CoverageMetricsReport:
     @staticmethod
     def _classify_scenarios(test_name: str, markers: list) -> list:
         """
-        Classify a test into one or more scenario types (multi-label).
+        Classify a test into one or more scenario types.
 
-        Returns a list that may contain any combination of:
-          Security, Performance, Smoke, Regression, Negative, Validation, Positive
+        Explicit pytest markers are authoritative. Test-name inference is used only
+        as a supplement so Section 2/3B/5 remain consistent.
         """
         name = test_name.lower()
+        marker_names = {
+            (m[0] if isinstance(m, tuple) and m else m)
+            for m in markers
+            if isinstance(m, (str, tuple))
+        }
         scenarios: list = []
 
-        # ── Security ──────────────────────────────────────────────────
-        security_kw = ["without_auth", "unauthorized", "forbidden", "sql_injection",
-                       "invalid_token", "missing_token"]
-        if "security" in markers or any(kw in name for kw in security_kw):
+        security_kw = [
+            "without_auth", "unauthorized", "forbidden", "sql_injection",
+            "invalid_token", "missing_token",
+        ]
+        if "security" in marker_names or any(kw in name for kw in security_kw):
             scenarios.append("Security")
 
-        # ── Performance ───────────────────────────────────────────────
         perf_kw = ["response_time", "performance"]
-        if "performance" in markers or any(kw in name for kw in perf_kw):
+        if "performance" in marker_names or any(kw in name for kw in perf_kw):
             scenarios.append("Performance")
 
-        # ── Smoke ─────────────────────────────────────────────────────
-        if "smoke" in markers:
+        if "smoke" in marker_names:
             scenarios.append("Smoke")
-
-        # ── Regression ────────────────────────────────────────────────
-        if "regression" in markers:
+        if "regression" in marker_names:
             scenarios.append("Regression")
 
-        # ── Negative ──────────────────────────────────────────────────
         negative_kw = [
             "invalid", "missing", "empty", "error", "not_found", "null",
             "blank", "duplicate", "malformed", "no_body", "without",
@@ -840,31 +831,26 @@ class CoverageMetricsReport:
             "returns_409", "returns_415", "returns_422", "returns_500",
             "non_existing", "non-existing",
         ]
-        if any(kw in name for kw in negative_kw):
+        if "negative" in marker_names or any(kw in name for kw in negative_kw):
             scenarios.append("Negative")
 
-        # ── Validation / Schema ───────────────────────────────────────
         validation_kw = [
             "structure", "schema", "data_type", "data_types", "field_validation",
             "verify", "validation", "response_structure", "data_fields",
             "fields_present", "sections_present", "fields_match",
         ]
-        if any(kw in name for kw in validation_kw):
+        if "validation" in marker_names or any(kw in name for kw in validation_kw):
             scenarios.append("Validation")
 
-        # ── Positive — everything that isn't negative/validation/security ──
-        if not scenarios or scenarios == ["Smoke"] or scenarios == ["Regression"] \
-                or set(scenarios) <= {"Smoke", "Regression"}:
+        # Positive is explicitly multi-label. A validation/smoke/regression test can
+        # still be positive when @pytest.mark.positive is present.
+        if "positive" in marker_names:
+            scenarios.append("Positive")
+        elif "Negative" not in scenarios and "Security" not in scenarios:
             scenarios.append("Positive")
 
-        # Deduplicate while preserving order
-        seen: set = set()
-        deduped: list = []
-        for s in scenarios:
-            if s not in seen:
-                seen.add(s)
-                deduped.append(s)
-        return deduped
+        seen = set()
+        return [s for s in scenarios if not (s in seen or seen.add(s))]
 
     @staticmethod
     def _extract_file_name(nodeid: str) -> str:
@@ -921,25 +907,21 @@ class CoverageMetricsReport:
         markers: list,
         endpoint: str = "",
     ) -> None:
-        """
-        Record a single test result.
-
-        Args:
-            nodeid:   Pytest node ID  (e.g. tests/order_service/test_x.py::Class::test_y)
-            outcome:  'passed' | 'failed' | 'skipped'
-            markers:  List of marker name strings (or (name, arg) tuples for
-                      parametrised markers like ``endpoint``)
-            endpoint: Optional explicit endpoint string. When provided it takes
-                      priority over marker / file-name derivation.
-        """
+        """Record one current-run pytest result."""
         test_name = nodeid.split("::")[-1] if "::" in nodeid else nodeid
         file_name = cls._extract_file_name(nodeid)
-        service   = cls._classify_service(nodeid)
-        method    = cls._classify_http_method(markers)
+        service = cls._classify_service(nodeid)
+        method = cls._classify_http_method(markers)
         scenarios = cls._classify_scenarios(test_name, markers)
 
         if not endpoint:
             endpoint = cls._derive_endpoint(file_name, markers)
+
+        marker_names = {
+            (m[0] if isinstance(m, tuple) and m else m)
+            for m in markers
+            if isinstance(m, (str, tuple))
+        }
 
         cls._results.append({
             "nodeid": nodeid,
@@ -950,26 +932,14 @@ class CoverageMetricsReport:
             "http_method": method,
             "scenarios": scenarios,
             "outcome": outcome,
-
-            # Explicit pytest markers
-            "is_api": "api" in markers,
-            "is_smoke": "smoke" in markers,
-            "is_regression": "regression" in markers,
-
-            "is_security": (
-                "security" in markers
-                or any(
-                    keyword in test_name.lower()
-                    for keyword in [
-                        "without_auth",
-                        "unauthorized",
-                        "forbidden",
-                        "sql_injection",
-                        "invalid_token",
-                        "missing_token",
-                    ]
-                )
-            ),
+            "is_api": "api" in marker_names,
+            "is_smoke": "Smoke" in scenarios,
+            "is_regression": "Regression" in scenarios,
+            "is_security": "Security" in scenarios,
+            "is_performance": "Performance" in scenarios,
+            "is_positive": "Positive" in scenarios,
+            "is_negative": "Negative" in scenarios,
+            "is_validation": "Validation" in scenarios,
         })
 
     @classmethod
@@ -1062,7 +1032,7 @@ class CoverageMetricsReport:
           - Called once from generate() at the start of report generation.
         """
         inventory: list = []
-        tests_dir = Path("tests")
+        tests_dir = AUTOMATION_REPO_ROOT / "tests"
         if not tests_dir.exists():
             cls._framework_inventory = inventory
             return
@@ -1584,238 +1554,663 @@ class CoverageMetricsReport:
             return metrics
 
     # ------------------------------------------------------------------ #
-    # Dynamic Swagger Integration
+    # Canonical operation-registry coverage integration
     # ------------------------------------------------------------------ #
 
-    # Cached Swagger results so we only fetch once per session.
-    _swagger_delivered: dict = {}
+    @staticmethod
+    def _canonical_service_name(raw_service: str) -> str:
+        """Normalize registry service labels to report service names."""
+        raw = (raw_service or "").strip()
+        if raw in REPORTING_SERVICES:
+            return raw
+        key = raw.lower().replace(" service", "").strip()
+        return SERVICE_SLUG_TO_NAME.get(key, raw)
+
+    @classmethod
+    def _canonical_operation_key(cls, service: str, method: str, path: str) -> str:
+        """
+        Canonical operation identity.
+
+        Path parameter names are intentionally normalized by
+        _normalize_endpoint_path(), so {id}, {zoneId}, {code}, etc. compare by
+        route position rather than variable naming.
+        """
+        svc = cls._canonical_service_name(service)
+        method = (method or "").upper().strip()
+        norm_path = cls._normalize_endpoint_path(path or "")
+        return f"{svc}|{method}|{norm_path}"
+
+    @staticmethod
+    def _extract_registry_records(payload) -> list:
+        """Accept either a JSON list or {'operations': [...]} registry shape."""
+        if isinstance(payload, list):
+            return payload
+        if isinstance(payload, dict):
+            operations = payload.get("operations")
+            if isinstance(operations, list):
+                return operations
+        return []
+
+    @classmethod
+    def _find_registry_files(cls) -> list:
+        """
+        Return canonical registry files in precedence order.
+
+        A global registry wins. Otherwise all per-service registries are merged.
+        """
+        if GLOBAL_OPERATION_REGISTRY.exists():
+            return [GLOBAL_OPERATION_REGISTRY]
+
+        if not CURRENT_COVERAGE_ROOT.exists():
+            return []
+
+        return sorted(
+            p for p in CURRENT_COVERAGE_ROOT.glob(PER_SERVICE_REGISTRY_GLOB)
+            if p.name != GLOBAL_OPERATION_REGISTRY.name
+        )
+
+    @classmethod
+    def _load_canonical_operation_registry(cls) -> bool:
+        """
+        Load and strictly validate canonical operation records.
+
+        Required fields per record:
+            service, method, path, state
+
+        Optional:
+            swagger_present (defaults True)
+            canonical_key
+            test_files
+            test_data
+            coverage
+            partial_reason
+            blocked_reason
+            batch
+            evidence
+        """
+        cls._coverage_registry = []
+        cls._coverage_registry_by_key = {}
+        cls._coverage_errors = []
+
+        registry_files = cls._find_registry_files()
+        if not registry_files:
+            return False
+
+        records: list = []
+        for path in registry_files:
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                cls._coverage_errors.append(f"{path}: unreadable JSON: {exc}")
+                continue
+
+            file_records = cls._extract_registry_records(payload)
+            if not file_records:
+                cls._coverage_errors.append(f"{path}: no 'operations' list found")
+                continue
+            records.extend(file_records)
+
+        seen: dict = {}
+
+        for index, raw in enumerate(records, start=1):
+            if not isinstance(raw, dict):
+                cls._coverage_errors.append(
+                    f"registry row {index}: expected object, got {type(raw).__name__}"
+                )
+                continue
+
+            service = cls._canonical_service_name(str(raw.get("service", "")))
+            method = str(raw.get("method", "")).upper().strip()
+            path = str(raw.get("path", "")).strip()
+            state = str(raw.get("state", "")).upper().strip()
+            swagger_present = raw.get("swagger_present", True)
+
+            if service not in REPORTING_SERVICES:
+                # Auth/IAM/non-application records may exist for audit, but they
+                # do not participate in application service coverage.
+                continue
+
+            if method not in {"GET", "POST", "PUT", "PATCH", "DELETE"}:
+                cls._coverage_errors.append(
+                    f"registry row {index}: invalid method {method!r}"
+                )
+                continue
+
+            if not path:
+                cls._coverage_errors.append(f"registry row {index}: missing path")
+                continue
+
+            if state not in FINAL_COVERAGE_STATES:
+                cls._coverage_errors.append(
+                    f"registry row {index}: invalid state {state!r} for {method} {path}"
+                )
+                continue
+
+            if swagger_present is False:
+                # Historical/non-current operation: keep it out of current
+                # denominator. It may remain elsewhere for audit history.
+                continue
+
+            key = cls._canonical_operation_key(service, method, path)
+            if key in seen:
+                cls._coverage_errors.append(
+                    f"duplicate canonical operation: {key}"
+                )
+                continue
+
+            normalized = dict(raw)
+            normalized.update({
+                "service": service,
+                "method": method,
+                "path": path,
+                "state": state,
+                "canonical_key": key,
+                "swagger_present": True,
+            })
+
+            if state == "AUTOMATED_VERIFIED" and not normalized.get("test_files"):
+                cls._coverage_errors.append(
+                    f"{key}: AUTOMATED_VERIFIED has no test_files evidence"
+                )
+
+            if state == "PARTIAL" and not normalized.get("partial_reason"):
+                cls._coverage_errors.append(
+                    f"{key}: PARTIAL has no partial_reason"
+                )
+
+            if state == "BLOCKED" and not normalized.get("blocked_reason"):
+                cls._coverage_errors.append(
+                    f"{key}: BLOCKED has no blocked_reason"
+                )
+
+            seen[key] = normalized
+
+        cls._coverage_registry = list(seen.values())
+        cls._coverage_registry_by_key = seen
+
+        if cls._coverage_errors:
+            cls._coverage_valid = False
+            cls._coverage_source = ", ".join(str(p) for p in registry_files)
+            cls._coverage_proof_level = "REGISTRY_INVALID"
+            return False
+
+        cls._coverage_valid = True
+        cls._coverage_source = ", ".join(str(p) for p in registry_files)
+        cls._coverage_proof_level = "REGISTRY"
+        return True
+
+    @classmethod
+    def _load_accepted_service_baselines(cls) -> bool:
+        """
+        Temporary migration fallback for all supported application services.
+
+        Reads the latest accepted baseline for each service from
+        api-coverage/automation-backlog.md.
+
+        This is BASELINE_ONLY evidence and must not be treated as equivalent
+        to the canonical operation-level registry.
+
+        Supported services:
+            Order Service
+            Settings Service
+            BulkPro Service
+            Inventory Service
+
+        Auth is framework support only.
+        IAM is excluded.
+        """
+        if not AUTOMATION_BACKLOG_PATH.exists():
+            return False
+
+        try:
+            body = AUTOMATION_BACKLOG_PATH.read_text(encoding="utf-8")
+        except Exception as exc:
+            cls._coverage_errors.append(
+                f"Cannot read {AUTOMATION_BACKLOG_PATH}: {exc}"
+            )
+            return False
+
+        service_patterns = {
+            "Order Service": r"Accepted\s+Order(?:\s+Service)?\s+Baseline",
+            "Settings Service": r"Accepted\s+Settings(?:\s+Service)?\s+Baseline",
+            "BulkPro Service": r"Accepted\s+BulkPro(?:\s+Service)?\s+Baseline",
+            "Inventory Service": r"Accepted\s+Inventory(?:\s+Service)?\s+Baseline",
+        }
+
+        loaded_services = []
+
+        def _num(section: str, name: str):
+            match = re.search(
+                rf"{re.escape(name)}\s*=\s*(\d+)",
+                section,
+                flags=re.IGNORECASE,
+            )
+            return int(match.group(1)) if match else None
+
+        for service_name, heading_pattern in service_patterns.items():
+
+            matches = list(
+                re.finditer(
+                    rf"{heading_pattern}.*?(?=\n##\s|\Z)",
+                    body,
+                    flags=re.IGNORECASE | re.DOTALL,
+                )
+            )
+
+            if not matches:
+                # No accepted baseline yet for this service.
+                # Leave it unavailable rather than inventing counts.
+                continue
+
+            section = matches[-1].group(0)
+
+            delivered = _num(section, "CURRENT_SWAGGER_OPERATIONS")
+            automated = _num(section, "AUTOMATED_VERIFIED")
+            partial = _num(section, "PARTIAL")
+            blocked = _num(section, "BLOCKED")
+            not_automated = _num(section, "NOT_AUTOMATED")
+
+            values = (
+                delivered,
+                automated,
+                partial,
+                blocked,
+                not_automated,
+            )
+
+            if any(value is None for value in values):
+                cls._coverage_errors.append(
+                    f"{service_name}: accepted baseline is incomplete"
+                )
+                continue
+
+            calculated_total = (
+                automated
+                + partial
+                + blocked
+                + not_automated
+            )
+
+            if calculated_total != delivered:
+                cls._coverage_errors.append(
+                    f"{service_name}: accepted baseline does not reconcile: "
+                    f"{automated}+{partial}+{blocked}+{not_automated}"
+                    f"!={delivered}"
+                )
+                continue
+
+            pending_work = (
+                partial
+                + blocked
+                + not_automated
+            )
+
+            coverage_pct = (
+                round((automated / delivered) * 100, 1)
+                if delivered
+                else 0.0
+            )
+
+            API_COVERAGE_DATA[service_name].update({
+                "delivered": delivered,
+                "automated": automated,
+                "partial": partial,
+                "blocked": blocked,
+                "not_automated": not_automated,
+                "pending": pending_work,
+                "pending_work": pending_work,
+                "coverage_pct": coverage_pct,
+                "source": "accepted_backlog_baseline",
+                "reconciled": True,
+                "unreconciled": 0,
+            })
+
+            loaded_services.append(service_name)
+
+        if not loaded_services:
+            return False
+
+        cls._coverage_valid = True
+        cls._coverage_source = str(AUTOMATION_BACKLOG_PATH)
+        cls._coverage_proof_level = "BASELINE_ONLY"
+
+        return True
+
+
+    @classmethod
+    def _load_catalog_counts_for_unreconciled_services(cls) -> bool:
+        """
+        Load Swagger-operation denominators from existing normalized catalog JSON.
+
+        This does NOT infer automation state. If a service has a catalog but no
+        accepted baseline/registry state, the service is shown as UNRECONCILED
+        rather than as 0% or NOT_AUTOMATED.
+        """
+        if not CATALOG_ROOT.exists():
+            return False
+
+        loaded = False
+
+        for service_name in REPORTING_SERVICES:
+            data = API_COVERAGE_DATA[service_name]
+            if data.get("reconciled"):
+                continue
+
+            slug = SERVICE_NAME_TO_SLUG[service_name]
+            candidates = [
+                CATALOG_ROOT / f"{slug}-apis-v2.json",
+                CATALOG_ROOT / f"{slug}-apis.json",
+            ]
+
+            catalog_path = next((p for p in candidates if p.exists()), None)
+            if catalog_path is None:
+                continue
+
+            try:
+                payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                cls._coverage_errors.append(f"{catalog_path}: unreadable JSON: {exc}")
+                continue
+
+            operation_count = payload.get("operation_count")
+            if not isinstance(operation_count, int):
+                keys = payload.get("keys")
+                entries = payload.get("entries")
+                if isinstance(keys, list):
+                    operation_count = len(keys)
+                elif isinstance(entries, dict):
+                    operation_count = len(entries)
+
+            if not isinstance(operation_count, int) or operation_count < 0:
+                cls._coverage_errors.append(
+                    f"{catalog_path}: unable to determine operation_count"
+                )
+                continue
+
+            data.update({
+                "delivered": operation_count,
+                "automated": 0,
+                "partial": 0,
+                "blocked": 0,
+                "not_automated": 0,
+                "pending": 0,
+                "pending_work": 0,
+                "coverage_pct": 0.0,
+                "source": f"catalog_only:{catalog_path.as_posix()}",
+                "reconciled": False,
+                "unreconciled": operation_count,
+            })
+            loaded = True
+
+        return loaded
+
+    @classmethod
+    def _apply_registry_coverage_metrics(cls) -> None:
+        """Populate API_COVERAGE_DATA entirely from canonical operation states."""
+        for service in REPORTING_SERVICES:
+            records = [
+                r for r in cls._coverage_registry
+                if r["service"] == service and r.get("swagger_present", True)
+            ]
+            delivered = len(records)
+            automated = sum(
+                1 for r in records if r["state"] == "AUTOMATED_VERIFIED"
+            )
+            partial = sum(1 for r in records if r["state"] == "PARTIAL")
+            blocked = sum(1 for r in records if r["state"] == "BLOCKED")
+            not_automated = sum(
+                1 for r in records if r["state"] == "NOT_AUTOMATED"
+            )
+            pending_work = partial + blocked + not_automated
+
+            if delivered and (
+                automated + partial + blocked + not_automated != delivered
+            ):
+                cls._coverage_errors.append(
+                    f"{service}: state totals do not equal current operations"
+                )
+                cls._coverage_valid = False
+
+            API_COVERAGE_DATA[service].update({
+                "delivered": delivered,
+                "automated": automated,
+                "partial": partial,
+                "blocked": blocked,
+                "not_automated": not_automated,
+                "pending": pending_work,
+                "pending_work": pending_work,
+                "coverage_pct": (
+                    round((automated / delivered) * 100, 1)
+                    if delivered else 0.0
+                ),
+                "source": "canonical_operation_registry",
+                "reconciled": True,
+                "unreconciled": 0,
+            })
+
+        total_delivered = sum(v["delivered"] for v in API_COVERAGE_DATA.values())
+        total_automated = sum(v["automated"] for v in API_COVERAGE_DATA.values())
+        total_pending = sum(v["pending_work"] for v in API_COVERAGE_DATA.values())
+
+        cls._api_inventory_metrics = {
+            "documented_count": total_delivered,
+            "automated_count": total_automated,
+            "automated_matching_docs": total_automated,
+            "undocumented_automated": 0,
+            "overall_inventory": total_delivered,
+            "pending_documented": total_pending,
+            "overall_coverage_pct": (
+                round(total_automated / total_delivered * 100, 1)
+                if total_delivered else 0.0
+            ),
+            "documented_coverage_pct": (
+                round(total_automated / total_delivered * 100, 1)
+                if total_delivered else 0.0
+            ),
+            "pending_list": [
+                {
+                    "display_key": f"{r['method']} {r['path']}",
+                    "service": r["service"],
+                    "state": r["state"],
+                    "reason": (
+                        r.get("partial_reason")
+                        or r.get("blocked_reason")
+                        or ""
+                    ),
+                }
+                for r in cls._coverage_registry
+                if r["state"] != "AUTOMATED_VERIFIED"
+            ],
+        }
+        cls._undocumented_automated = []
 
     @classmethod
     def _fetch_swagger_delivered_counts(cls) -> None:
         """
-        Fetch delivered API counts from Swagger and dynamically update
-        API_COVERAGE_DATA with live Swagger data.
+        Load current API coverage without performing network calls.
 
-        Rules:
-          - Each Swagger spec belongs to EXACTLY one service.
-          - Every operation is counted under its source service only.
-          - No splitting, no reclassification by path prefix.
-          - If Swagger is unreachable, uses cache (with timestamp warning).
-          - If no cache, marks as unavailable — never falls back to hardcoded.
-          - Automated APIs are calculated by comparing framework endpoints
-            against Swagger operations using exact Method + Path matching.
-          - Duplicate automation (multiple test files → same API) does NOT
-            inflate the automated count.
+        Priority:
+          1. canonical operation registry
+          2. accepted service baselines
+          3. catalog-only operation counts for services not yet reconciled
 
-        Called once from generate() before building sections.
+        Catalog-only services are explicitly UNRECONCILED. Their delivered count is
+        visible, but no automation state or coverage percentage is invented.
         """
-        global API_COVERAGE_DATA
+        for service in REPORTING_SERVICES:
+            API_COVERAGE_DATA[service].update({
+                "delivered": 0,
+                "automated": 0,
+                "partial": 0,
+                "blocked": 0,
+                "not_automated": 0,
+                "pending": 0,
+                "pending_work": 0,
+                "coverage_pct": 0.0,
+                "source": "unavailable",
+                "reconciled": False,
+                "unreconciled": 0,
+            })
 
-        try:
-            swagger_results = _fetch_swagger_delivered()
-            cls._swagger_delivered = swagger_results
-        except Exception as exc:
-            logging.getLogger(__name__).warning(
-                f"Swagger fetch failed entirely: {exc}"
-            )
-            cls._swagger_delivered = {}
-            return
+        cls._coverage_valid = False
+        cls._coverage_source = "unavailable"
+        cls._coverage_proof_level = "NONE"
+        cls._coverage_errors = []
 
-        # ── Build the complete Swagger operation set ───────────────────
-        # Key: "METHOD /exact/path" (exact Swagger path, case-sensitive)
-        # Value: service name
-        swagger_ops: dict = {}  # operation_id → service
-        for svc, info in swagger_results.items():
-            if info.get("source") == "unavailable":
-                continue
-            for api_op in info.get("apis", []):
-                swagger_ops[api_op] = svc
+        if cls._load_canonical_operation_registry():
+            cls._apply_registry_coverage_metrics()
+            cls._coverage_proof_level = "REGISTRY"
+            cls._coverage_source = cls._coverage_source or str(GLOBAL_OPERATION_REGISTRY)
+        elif not cls._coverage_errors:
+            baseline_loaded = cls._load_accepted_service_baselines()
+            catalog_loaded = cls._load_catalog_counts_for_unreconciled_services()
 
-        # ── Build the automated endpoint set from _FILE_TO_ENDPOINT ───
-        # Each primary endpoint from _FILE_TO_ENDPOINT is one automated API.
-        # Duplicate test files mapping to the same endpoint count as 1.
-        automated_ops: dict = {}  # operation_id → [test_files]
-        for fname, ep_value in _FILE_TO_ENDPOINT.items():
-            primary_ep = ep_value[0] if isinstance(ep_value, list) else ep_value
-            if primary_ep not in automated_ops:
-                automated_ops[primary_ep] = []
-            automated_ops[primary_ep].append(fname)
+            if baseline_loaded or catalog_loaded:
+                reconciled_services = [
+                    s for s, d in API_COVERAGE_DATA.items() if d.get("reconciled")
+                ]
+                unreconciled_services = [
+                    s for s, d in API_COVERAGE_DATA.items()
+                    if d.get("delivered", 0) > 0 and not d.get("reconciled")
+                ]
 
-        # ── Match automated endpoints against Swagger ─────────────────
-        # An automated endpoint matches a Swagger API if:
-        #   Method matches exactly AND
-        #   Path matches (with path-param normalisation for comparison)
-        automated_matched_per_service: dict = {svc: 0 for svc in swagger_results}
-        duplicate_mappings: list = []
+                if reconciled_services and unreconciled_services:
+                    cls._coverage_proof_level = "MIXED_BASELINE_CATALOG"
+                elif reconciled_services:
+                    cls._coverage_proof_level = "BASELINE_ONLY"
+                else:
+                    cls._coverage_proof_level = "CATALOG_ONLY"
 
-        for auto_ep, test_files in automated_ops.items():
-            # Track duplicates
-            if len(test_files) > 1:
-                duplicate_mappings.append((auto_ep, test_files))
+                sources = sorted({
+                    d["source"]
+                    for d in API_COVERAGE_DATA.values()
+                    if d.get("source") != "unavailable"
+                })
+                cls._coverage_source = "; ".join(sources) if sources else "unavailable"
+                cls._coverage_valid = True
 
-            # Check if this automated endpoint matches any Swagger operation
-            if auto_ep in swagger_ops:
-                svc = swagger_ops[auto_ep]
-                automated_matched_per_service[svc] += 1
+                reconciled_records = [
+                    d for d in API_COVERAGE_DATA.values() if d.get("reconciled")
+                ]
+                total_reconciled = sum(d["delivered"] for d in reconciled_records)
+                total_automated = sum(d["automated"] for d in reconciled_records)
+                total_pending = sum(d["pending_work"] for d in reconciled_records)
+                reconciled_pct = (
+                    round(total_automated / total_reconciled * 100, 1)
+                    if total_reconciled else 0.0
+                )
 
-        # ── Update API_COVERAGE_DATA dynamically ──────────────────────
-        # Replace delivered counts with Swagger-derived values.
-        # Only update services that have Swagger data.
-        for svc, info in swagger_results.items():
-            if info.get("source") == "unavailable":
-                continue
-
-            delivered = info["delivered"]
-            automated = automated_matched_per_service.get(svc, 0)
-            pending = max(delivered - automated, 0)
-
-            if svc in API_COVERAGE_DATA:
-                API_COVERAGE_DATA[svc]["delivered"] = delivered
-                API_COVERAGE_DATA[svc]["automated"] = automated
-                API_COVERAGE_DATA[svc]["pending"] = pending
-            else:
-                API_COVERAGE_DATA[svc] = {
-                    "delivered": delivered,
-                    "automated": automated,
-                    "pending": pending,
+                cls._api_inventory_metrics = {
+                    "documented_count": sum(
+                        d["delivered"] for d in API_COVERAGE_DATA.values()
+                    ),
+                    "automated_count": total_automated,
+                    "automated_matching_docs": total_automated,
+                    "undocumented_automated": 0,
+                    "overall_inventory": sum(
+                        d["delivered"] for d in API_COVERAGE_DATA.values()
+                    ),
+                    "pending_documented": total_pending,
+                    "overall_coverage_pct": reconciled_pct,
+                    "documented_coverage_pct": reconciled_pct,
+                    "pending_list": [],
                 }
+                cls._undocumented_automated = []
 
-        # ── Reconciliation validation ─────────────────────────────────
-        cls._validate_reconciliation(swagger_results, duplicate_mappings)
-
-        # ── Print dynamic terminal summary ────────────────────────────
-        cls._print_terminal_summary(duplicate_mappings)
+        cls._validate_reconciliation({}, [])
+        cls._print_terminal_summary([])
 
     @classmethod
-    def _validate_reconciliation(cls, swagger_results: dict,
-                                  duplicate_mappings: list) -> None:
-        """
-        Validate that all metrics reconcile before generating the report.
+    def _validate_reconciliation(
+        cls,
+        swagger_results: dict = None,
+        duplicate_mappings: list = None,
+    ) -> None:
+        """Validate reconciled states without treating catalog-only services as 0%."""
+        errors = list(cls._coverage_errors)
 
-        Checks:
-          - Service delivered sum == global delivered
-          - Service automated sum == global automated
-          - Service pending sum == global pending
-          - Every Swagger operation classified exactly once
-          - Automated APIs do not exceed delivered APIs per service
-          - Coverage between 0% and 100%
+        for service, data in API_COVERAGE_DATA.items():
+            delivered = data["delivered"]
+            automated = data["automated"]
+            partial = data.get("partial", 0)
+            blocked = data.get("blocked", 0)
+            not_automated = data.get("not_automated", 0)
+            pending_work = data.get("pending_work", 0)
+            reconciled = data.get("reconciled", False)
+            unreconciled = data.get("unreconciled", 0)
 
-        Prints clear error messages if reconciliation fails.
-        """
-        errors: list = []
+            if reconciled:
+                if automated + partial + blocked + not_automated != delivered:
+                    errors.append(
+                        f"{service}: reconciled state totals "
+                        f"{automated}+{partial}+{blocked}+{not_automated}!={delivered}"
+                    )
+                if partial + blocked + not_automated != pending_work:
+                    errors.append(
+                        f"{service}: pending_work={pending_work}, expected "
+                        f"{partial + blocked + not_automated}"
+                    )
+                if unreconciled != 0:
+                    errors.append(f"{service}: reconciled service has unreconciled rows")
+            elif delivered:
+                if any((automated, partial, blocked, not_automated, pending_work)):
+                    errors.append(
+                        f"{service}: catalog-only service must not invent coverage states"
+                    )
+                if unreconciled != delivered:
+                    errors.append(
+                        f"{service}: unreconciled={unreconciled}, expected {delivered}"
+                    )
 
-        # Sum checks
-        total_delivered = sum(v["delivered"] for v in API_COVERAGE_DATA.values())
-        total_automated = sum(v["automated"] for v in API_COVERAGE_DATA.values())
-        total_pending = sum(v["pending"] for v in API_COVERAGE_DATA.values())
-
-        # Verify pending = delivered - automated for each service
-        for svc, data in API_COVERAGE_DATA.items():
-            expected_pending = max(data["delivered"] - data["automated"], 0)
-            if data["pending"] != expected_pending:
-                errors.append(
-                    f"  {svc}: pending={data['pending']} but expected "
-                    f"max(delivered({data['delivered']}) - automated({data['automated']}), 0) = {expected_pending}"
-                )
-
-        # Verify automated <= delivered for each service
-        for svc, data in API_COVERAGE_DATA.items():
-            if data["automated"] > data["delivered"]:
-                errors.append(
-                    f"  {svc}: automated({data['automated']}) > delivered({data['delivered']})"
-                )
-
-        # Verify global pending = sum of service pending
-        expected_global_pending = sum(
-            max(v["delivered"] - v["automated"], 0) for v in API_COVERAGE_DATA.values()
+        cls._coverage_errors = list(dict.fromkeys(errors))
+        cls._coverage_valid = bool(
+            any(d["delivered"] for d in API_COVERAGE_DATA.values())
+            and not cls._coverage_errors
         )
-        if total_pending != expected_global_pending:
-            errors.append(
-                f"  Global pending({total_pending}) != sum of service pending({expected_global_pending})"
-            )
 
-        # Coverage check
-        if total_delivered > 0:
-            coverage = (total_automated / total_delivered) * 100
-            if coverage < 0 or coverage > 100:
-                errors.append(f"  Coverage {coverage:.1f}% is outside 0-100% range")
-
-        if errors:
-            print("\n" + "!" * 80)
-            print("  RECONCILIATION ERRORS — report values may be inconsistent")
-            print("!" * 80)
-            for err in errors:
-                print(err)
-            print("!" * 80 + "\n")
+        if cls._coverage_errors:
+            print("\n" + "!" * 88)
+            print("  COVERAGE DATA INVALID")
+            print("!" * 88)
+            for err in cls._coverage_errors:
+                print(f"  - {err}")
+            print("!" * 88 + "\n")
 
     @classmethod
     def _print_terminal_summary(cls, duplicate_mappings: list = None) -> None:
-        """
-        Print a dynamic terminal summary showing Swagger vs Framework comparison.
+        """Print an honest service summary including unreconciled catalog-only scope."""
+        print("\n" + "=" * 112)
+        print("  PICKPRO 2.0 - API COVERAGE SUMMARY")
+        print("=" * 112)
+        print(f"  Coverage source : {cls._coverage_source}")
+        print(f"  Proof level     : {cls._coverage_proof_level}")
+        print(f"  Data valid      : {'YES' if cls._coverage_valid else 'NO'}")
+        print(
+            f"\n  {'Service':<22} {'Swagger':>8} {'Verified':>9} "
+            f"{'Partial':>8} {'Blocked':>8} {'NotAuto':>8} "
+            f"{'Pending':>8} {'Unrecon':>8} {'Coverage':>10}"
+        )
+        print("  " + "-" * 103)
 
-        Generated on every execution — shows live Swagger counts, automated
-        API counts, coverage %, duplicates, and pending APIs.
-        All values are derived from API_COVERAGE_DATA (already updated by Swagger).
-        Global totals are ALWAYS the sum of service-level values.
-        Uses ASCII-safe characters only to avoid UnicodeEncodeError on Windows.
-        """
-        if duplicate_mappings is None:
-            duplicate_mappings = []
+        for service, data in API_COVERAGE_DATA.items():
+            if data.get("reconciled"):
+                coverage = f"{data.get('coverage_pct', 0.0):.1f}%"
+                verified = str(data["automated"])
+                partial = str(data.get("partial", 0))
+                blocked = str(data.get("blocked", 0))
+                not_auto = str(data.get("not_automated", 0))
+                pending = str(data.get("pending_work", 0))
+            else:
+                coverage = "N/A"
+                verified = partial = blocked = not_auto = pending = "—"
 
-        print("\n" + "=" * 80)
-        print("  PICKPRO 2.0 - DYNAMIC API INVENTORY SUMMARY")
-        print("=" * 80)
+            print(
+                f"  {service:<22} {data['delivered']:>8} {verified:>9} "
+                f"{partial:>8} {blocked:>8} {not_auto:>8} "
+                f"{pending:>8} {data.get('unreconciled', 0):>8} {coverage:>10}"
+            )
 
-        # Global totals = sum of service-level (guaranteed reconciliation)
-        total_delivered = sum(v["delivered"] for v in API_COVERAGE_DATA.values())
-        total_automated = sum(v["automated"] for v in API_COVERAGE_DATA.values())
-        total_pending = sum(v["pending"] for v in API_COVERAGE_DATA.values())
-        coverage_pct = round((total_automated / total_delivered) * 100, 1) if total_delivered else 0.0
-
-        print(f"\n  {'Metric':<30} {'Value':>10}")
-        print(f"  {'-'*30} {'-'*10}")
-        print(f"  {'Swagger APIs (Delivered)':<30} {total_delivered:>10}")
-        print(f"  {'Automated APIs':<30} {total_automated:>10}")
-        print(f"  {'Pending APIs':<30} {total_pending:>10}")
-        print(f"  {'Duplicate Mappings':<30} {len(duplicate_mappings):>10}")
-        print(f"  {'Coverage %':<30} {coverage_pct:>9.1f}%")
-
-        print(f"\n  {'Service':<25} {'Delivered':>10} {'Automated':>10} {'Pending':>8} {'Coverage':>10}")
-        print(f"  {'-'*25} {'-'*10} {'-'*10} {'-'*8} {'-'*10}")
-        for svc, data in API_COVERAGE_DATA.items():
-            d = data["delivered"]
-            a = data["automated"]
-            p = data["pending"]
-            pct = round((a / d) * 100, 1) if d else 0.0
-            print(f"  {svc:<25} {d:>10} {a:>10} {p:>8} {pct:>9.1f}%")
-
-        # Verify sum
-        print(f"  {'-'*25} {'-'*10} {'-'*10} {'-'*8} {'-'*10}")
-        print(f"  {'TOTAL':<25} {total_delivered:>10} {total_automated:>10} {total_pending:>8} {coverage_pct:>9.1f}%")
-
-        # Swagger source info
-        if cls._swagger_delivered:
-            print(f"\n  Swagger Sources:")
-            for svc, info in cls._swagger_delivered.items():
-                source = info.get("source", "unknown")
-                if source == "live":
-                    print(f"    [OK] {svc}: {info['delivered']} APIs (live)")
-                elif source == "cache":
-                    print(f"    [CACHE] {svc}: {info['delivered']} APIs (cached from {info.get('fetched_at', '?')})")
-                else:
-                    print(f"    [FAIL] {svc}: UNAVAILABLE")
-
-        # Duplicate mappings
-        if duplicate_mappings:
-            print(f"\n  Duplicate Automation Mappings ({len(duplicate_mappings)}):")
-            for ep, files in duplicate_mappings[:5]:
-                print(f"    {ep}")
-                for f in files:
-                    print(f"      - {f}")
-            if len(duplicate_mappings) > 5:
-                print(f"    ... and {len(duplicate_mappings) - 5} more")
-
-        print("\n" + "=" * 80 + "\n")
+        print("=" * 112 + "\n")
 
     # ------------------------------------------------------------------ #
     # Section 3C — API Inventory Analysis
@@ -1823,354 +2218,69 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section3c(cls) -> str:
-        """
-        Section 3C — API Inventory Analysis.
+        """Section 3C — coverage-source and reconciliation integrity view."""
+        rows = ""
+        for service, data in API_COVERAGE_DATA.items():
+            status = "RECONCILED" if data.get("reconciled") else "UNRECONCILED"
+            color = _GREEN if data.get("reconciled") else _AMBER
+            rows += f"""
+            <tr>
+                <td><strong>{service}</strong></td>
+                <td style="text-align:center">{data['delivered']}</td>
+                <td><span style="color:{color};font-weight:700">{status}</span></td>
+                <td><code>{data.get('source', 'unavailable')}</code></td>
+            </tr>"""
 
-        Shows the 7 required inventory metrics as KPI tiles, then renders
-        a detailed table of automated endpoints that are not present in any
-        developer mapping (markdown) file.
-
-        Data sources:
-          - cls._api_inventory_metrics  (from compute_api_inventory_metrics)
-          - cls._undocumented_automated (from compute_api_inventory_metrics)
-          - cls._documented_inventory   (from collect_documented_inventory)
-
-        Design constraints:
-          - No changes to existing section design, layout, colours, or styling.
-          - No hardcoded totals — all numbers calculated dynamically.
-          - Sections 1–3B and 4–7 are untouched.
-        """
-        m = cls._api_inventory_metrics
-        if not m:
-            # Metrics not yet computed — render a placeholder
-            return f"""
-            <div class="section collapsible-section" id="sec3c">
-                <div class="section-header" onclick="toggleSection('sec3c')">
-                    <h2>🗂️ Section 3C — API Inventory Analysis</h2>
-                    <span class="toggle-icon" id="sec3c-icon">▼</span>
-                </div>
-                <div class="section-body" id="sec3c-body">
-                    <div class="note" style="padding:20px;text-align:center;color:#95a5a6">
-                        Inventory metrics not available. Run <code>generate()</code> to populate.
-                    </div>
-                </div>
-            </div>"""
-
-        doc_count      = m['documented_count']
-        auto_count     = m['automated_count']
-        match_count    = m['automated_matching_docs']
-        undoc_count    = m['undocumented_automated']
-        overall_inv    = m['overall_inventory']
-        pending_count  = m['pending_documented']
-        overall_cov    = m['overall_coverage_pct']
-        doc_cov        = m['documented_coverage_pct']
-
-        overall_color  = cls._pct_color(overall_cov)
-        doc_cov_color  = cls._pct_color(doc_cov)
-        undoc_color    = _RED if undoc_count > 0 else _GREEN
-
-        # ── KPI tiles ─────────────────────────────────────────────────
-        kpi_html = f"""
-        <div class="kpi-grid" style="margin-bottom:24px">
-            <div class="kpi-card" style="border-top-color:{_TEAL}">
-                <div class="kpi-icon">📄</div>
-                <div class="kpi-value" style="color:{_TEAL}">{doc_count}</div>
-                <div class="kpi-label">Documented Delivered APIs</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{_GREEN}">
-                <div class="kpi-icon">🤖</div>
-                <div class="kpi-value" style="color:{_GREEN}">{auto_count}</div>
-                <div class="kpi-label">Automated APIs (Total)</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{_BLUE}">
-                <div class="kpi-icon">✅</div>
-                <div class="kpi-value" style="color:{_BLUE}">{match_count}</div>
-                <div class="kpi-label">Automated Matching Docs</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{undoc_color}">
-                <div class="kpi-icon">⚠️</div>
-                <div class="kpi-value" style="color:{undoc_color}">{undoc_count}</div>
-                <div class="kpi-label">Automated Not in Mapping</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{_NAVY}">
-                <div class="kpi-icon">🌐</div>
-                <div class="kpi-value" style="color:{_NAVY}">{overall_inv}</div>
-                <div class="kpi-label">Overall Unique API Inventory</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{_AMBER}">
-                <div class="kpi-icon">⏳</div>
-                <div class="kpi-value" style="color:{_AMBER}">{pending_count}</div>
-                <div class="kpi-label">Pending Documented APIs</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{overall_color}">
-                <div class="kpi-icon">📈</div>
-                <div class="kpi-value" style="color:{overall_color}">{overall_cov}%</div>
-                <div class="kpi-label">Overall Automation Coverage</div>
-                <div style="margin-top:8px">{cls._progress_bar(overall_cov)}</div>
-            </div>
-            <div class="kpi-card" style="border-top-color:{doc_cov_color}">
-                <div class="kpi-icon">📋</div>
-                <div class="kpi-value" style="color:{doc_cov_color}">{doc_cov}%</div>
-                <div class="kpi-label">Documented Coverage</div>
-                <div style="margin-top:8px">{cls._progress_bar(doc_cov)}</div>
-            </div>
-        </div>"""
-
-        # ── Metrics explanation note ───────────────────────────────────
-        metrics_note = f"""
-        <div class="note" style="padding:12px 16px;background:#f0f4ff;
-            border-left:4px solid {_NAVY};border-radius:4px;margin-bottom:20px">
-            <strong>📐 How these metrics are calculated:</strong><br>
-            <strong>Documented Delivered APIs</strong> = unique endpoints extracted from all
-            <code>docs/API-Endpoint-Ticket-Mapping*.md</code> files.<br>
-            <strong>Automated APIs</strong> = unique endpoints exercised by the automation
-            framework (from <code>_FILE_TO_ENDPOINT</code> + <code>SPRINT_DATA</code>).<br>
-            <strong>Overall Unique API Inventory</strong> = union of documented + automated
-            (documented + undocumented automated).<br>
-            <strong>Overall Automation Coverage</strong> = Automated APIs ÷ Overall Inventory × 100.<br>
-            <strong>Documented Coverage</strong> = Automated matching Markdown ÷ Documented
-            Delivered APIs × 100.<br>
-            <em>Endpoint normalisation: typed route constraints stripped, path parameters
-            unified to <code>{{param}}</code>, lowercased.</em>
-        </div>"""
-
-        # ── Undocumented automated APIs table ─────────────────────────
-        undoc_list = cls._undocumented_automated
-
-        if not undoc_list:
-            undoc_section = f"""
-            <div style="padding:20px;text-align:center;background:#f0fdf4;
-                border-radius:8px;border:1px solid {_GREEN}">
-                <div style="font-size:32px">✅</div>
-                <div style="font-weight:700;color:{_GREEN};margin-top:8px">
-                    All automated endpoints are present in the developer mapping files.
-                </div>
-                <div class="note" style="margin-top:4px">
-                    No undocumented automated APIs detected.
-                </div>
-            </div>"""
-        else:
-            method_colors = {
-                'GET': _GREEN, 'POST': _BLUE, 'PUT': _ORANGE,
-                'PATCH': _PURPLE, 'DELETE': _RED,
-            }
-
-            # Build reverse lookup: source_file → sprint (from _FILE_TO_ENDPOINT + SPRINT_DATA)
-            # For source files, derive sprint from SPRINT_DATA by matching endpoint
-            sprint_by_ep: dict = {}
-            for sprint_entry in SPRINT_DATA:
-                sprint_label = sprint_entry.get('sprint', '')
-                for api in sprint_entry.get('apis', []):
-                    raw = api.get('endpoint', '')
-                    clean = re.sub(r'\s*\([^)]+\)\s*$', '', raw).strip()
-                    norm  = cls._normalize_endpoint_path(clean)
-                    meth  = api.get('method', '').upper()
-                    ck    = meth + ' ' + norm
-                    if ck not in sprint_by_ep:
-                        sprint_by_ep[ck] = sprint_label
-
-            # Group by service for organised display
-            by_service: dict = defaultdict(list)
-            for item in undoc_list:
-                by_service[item['service']].append(item)
-
-            rows_html = ""
-            for svc in sorted(by_service.keys()):
-                # Service group header
-                rows_html += f"""
-                <tr>
-                    <td colspan="6" style="background:{_NAVY};color:white;
-                        font-weight:700;font-size:12px;padding:8px 14px;
-                        letter-spacing:0.5px">
-                        🏢 {svc}
-                    </td>
-                </tr>"""
-
-                for item in sorted(by_service[svc], key=lambda x: x['display_key']):
-                    method = item['method']
-                    mc     = method_colors.get(method, _GREY)
-
-                    method_badge = (
-                        f"<span style='display:inline-block;padding:2px 8px;"
-                        f"border-radius:4px;font-size:11px;font-weight:700;"
-                        f"background:{mc}20;color:{mc};border:1px solid {mc};"
-                        f"margin-right:6px'>{method}</span>"
-                    )
-
-                    # Display endpoint path (strip method prefix)
-                    display_path = item['display_key'].replace(method + ' ', '', 1)
-
-                    # Source test files
-                    src_files = item['sources']
-                    src_html  = (
-                        ', '.join(f"<code style='font-size:10px'>{f}</code>" for f in src_files[:3])
-                        + (f" <em style='color:{_GREY}'>+{len(src_files)-3} more</em>"
-                           if len(src_files) > 3 else "")
-                        if src_files else
-                        f"<span style='color:{_GREY}'>via SPRINT_DATA</span>"
-                    )
-
-                    # Sprint (from SPRINT_DATA lookup)
-                    sprint_val = sprint_by_ep.get(item['comp_key'], '')
-                    sprint_html = (
-                        f"<span style='display:inline-block;padding:2px 8px;"
-                        f"border-radius:4px;font-size:11px;font-weight:600;"
-                        f"background:{_BLUE}20;color:{_BLUE};border:1px solid {_BLUE}'>"
-                        f"{sprint_val}</span>"
-                        if sprint_val else
-                        f"<span style='color:{_GREY};font-style:italic'>Unknown</span>"
-                    )
-
-                    # Classification badge
-                    class_badge = (
-                        f"<span style='display:inline-block;padding:2px 8px;"
-                        f"border-radius:4px;font-size:11px;font-weight:600;"
-                        f"background:{_AMBER}20;color:{_AMBER};border:1px solid {_AMBER}'>"
-                        f"Undocumented</span>"
-                    )
-
-                    rows_html += f"""
-                    <tr>
-                        <td>{method_badge}</td>
-                        <td><code style="font-size:12px">{display_path}</code></td>
-                        <td style="font-size:12px;color:#555">{svc}</td>
-                        <td style="font-size:11px">{src_html}</td>
-                        <td>{sprint_html}</td>
-                        <td>{class_badge}</td>
-                    </tr>"""
-
-            undoc_section = f"""
-            <div style="margin-top:8px">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;
-                    flex-wrap:wrap">
-                    <div style="padding:8px 16px;border-radius:8px;background:#fff8e1;
-                        border:1px solid {_AMBER};color:{_AMBER};font-weight:700;font-size:13px">
-                        ⚠️ {undoc_count} endpoint(s) automated but not in any developer mapping file
-                    </div>
-                    <div class="note">
-                        These APIs are exercised by the automation framework but have no
-                        corresponding entry in the <code>docs/API-Endpoint-Ticket-Mapping*.md</code>
-                        files. They are included in the Overall Unique API Inventory and
-                        Automated APIs count. Add them to a mapping file when the sprint
-                        and ticket can be reliably determined.
-                    </div>
-                </div>
-                <div style="overflow-x:auto">
-                <table>
-                    <thead><tr>
-                        <th style="min-width:70px">Method</th>
-                        <th style="min-width:280px">Normalized Endpoint</th>
-                        <th style="min-width:120px">Service / Module</th>
-                        <th style="min-width:200px">Source Test File(s)</th>
-                        <th style="min-width:100px">Sprint</th>
-                        <th style="min-width:120px">Classification</th>
-                    </tr></thead>
-                    <tbody>{rows_html}</tbody>
-                </table>
-                </div>
-            </div>"""
-
-        # ── Pending documented APIs (documented but not automated) ─────
-        pending_list = m.get('pending_list', [])
-        if pending_list:
+        detail = ""
+        pending_list = cls._api_inventory_metrics.get("pending_list", [])
+        if cls._coverage_proof_level == "REGISTRY" and pending_list:
             pending_rows = ""
-            for item in pending_list[:20]:   # show first 20 to keep report readable
-                method = item['display_key'].split(' ')[0] if ' ' in item['display_key'] else '?'
-                mc     = {'GET': _GREEN, 'POST': _BLUE, 'PUT': _ORANGE,
-                          'PATCH': _PURPLE, 'DELETE': _RED}.get(method, _GREY)
-                path   = item['display_key'].replace(method + ' ', '', 1)
-                sprint_html = (
-                    f"<span style='font-size:11px;font-weight:600;color:{_BLUE}'>"
-                    f"{item['sprint']}</span>"
-                    if item['sprint'] else
-                    f"<span style='color:{_GREY};font-style:italic'>—</span>"
-                )
-                ticket_html = (
-                    f"<a href='https://peaklogix.atlassian.net/browse/{item['ticket']}' "
-                    f"target='_blank' style='color:{_BLUE};font-size:11px'>{item['ticket']}</a>"
-                    if item['ticket'] else
-                    f"<span style='color:{_GREY}'>—</span>"
-                )
+            for item in pending_list[:25]:
                 pending_rows += f"""
                 <tr>
-                    <td>
-                        <span style="display:inline-block;padding:2px 8px;border-radius:4px;
-                            font-size:11px;font-weight:700;background:{mc}20;color:{mc};
-                            border:1px solid {mc};margin-right:4px">{method}</span>
-                    </td>
-                    <td><code style="font-size:12px">{path}</code></td>
-                    <td style="font-size:12px;color:#555">{item['service']}</td>
-                    <td>{sprint_html}</td>
-                    <td>{ticket_html}</td>
+                    <td>{item.get('service','')}</td>
+                    <td><code>{item.get('display_key','')}</code></td>
+                    <td>{item.get('state','')}</td>
+                    <td>{item.get('reason','')}</td>
                 </tr>"""
-
-            more_note = (
-                f"<div class='note' style='margin-top:8px;padding:8px 12px;"
-                f"background:#f0f4ff;border-left:3px solid {_NAVY};border-radius:4px'>"
-                f"Showing first 20 of <strong>{pending_count}</strong> pending APIs. "
-                f"Run <code>python scripts/analyze_api_inventory.py</code> for the complete list."
-                f"</div>"
-                if pending_count > 20 else ""
-            )
-
-            pending_section = f"""
-            <div style="margin-top:24px">
-                <h3 style="font-size:14px;color:{_AMBER};margin-bottom:10px;
-                    padding-bottom:6px;border-bottom:2px solid {_AMBER}20">
-                    ⏳ Pending Documented APIs — Automated but Not Yet Covered
-                    ({pending_count} total)
-                </h3>
-                <div style="overflow-x:auto">
-                <table>
-                    <thead><tr>
-                        <th style="min-width:70px">Method</th>
-                        <th style="min-width:280px">Endpoint</th>
-                        <th style="min-width:120px">Service</th>
-                        <th style="min-width:100px">Sprint</th>
-                        <th style="min-width:100px">Ticket</th>
-                    </tr></thead>
-                    <tbody>{pending_rows}</tbody>
-                </table>
-                </div>
-                {more_note}
-            </div>"""
+            detail = f"""
+            <h3 style="margin:20px 0 10px">Outstanding operation details</h3>
+            <table>
+                <thead><tr>
+                    <th>Service</th><th>Operation</th><th>State</th><th>Reason</th>
+                </tr></thead>
+                <tbody>{pending_rows}</tbody>
+            </table>"""
         else:
-            pending_section = f"""
-            <div style="margin-top:24px;padding:12px 16px;background:#f0fdf4;
-                border-left:4px solid {_GREEN};border-radius:4px">
-                ✅ <strong>All documented APIs are automated.</strong>
-                No pending documented APIs.
+            detail = """
+            <div class="note" style="margin-top:16px;padding:12px 16px;
+                background:#fff8e1;border-left:4px solid #f39c12;border-radius:4px">
+                Operation-level pending details are not shown until the canonical
+                operation registry exists. Baseline/catalog summaries must not be
+                expanded using historical Markdown mappings or hardcoded filename maps.
             </div>"""
 
         return f"""
         <div class="section collapsible-section" id="sec3c">
             <div class="section-header" onclick="toggleSection('sec3c')">
-                <h2>🗂️ Section 3C — API Inventory Analysis</h2>
+                <h2>🗂️ Section 3C — Coverage Data Integrity</h2>
                 <span class="toggle-icon" id="sec3c-icon">▼</span>
             </div>
             <div class="section-body" id="sec3c-body">
                 <p class="note" style="margin-bottom:16px">
-                    Complete API inventory derived from Markdown mapping files (developer-delivered)
-                    and the automation framework (automated endpoints). Identifies automated APIs
-                    that are not present in any developer mapping file, and documented APIs that
-                    are not yet automated.
-                    <br>
-                    <strong>Source of truth for documented APIs:</strong>
-                    <code>docs/API-Endpoint-Ticket-Mapping*.md</code> (3 files, all sprints).
-                    <strong>Source of truth for automated APIs:</strong>
-                    <code>_FILE_TO_ENDPOINT</code> + <code>SPRINT_DATA</code> in this file.
+                    Coverage source hierarchy: canonical operation registry →
+                    accepted service baseline → catalog-only denominator.
+                    Historical diff/report files, SPRINT_DATA and filename mappings
+                    are not current coverage authority.
                 </p>
-                {kpi_html}
-                {metrics_note}
-
-                <h3 style="font-size:14px;color:{_AMBER};margin:0 0 10px;
-                    padding-bottom:6px;border-bottom:2px solid {_AMBER}20">
-                    ⚠️ Automated APIs Not Present in Developer Mapping
-                    ({undoc_count} endpoint{'s' if undoc_count != 1 else ''})
-                </h3>
-                {undoc_section}
-
-                {pending_section}
+                <table>
+                    <thead><tr>
+                        <th>Service</th><th style="text-align:center">Swagger Ops</th>
+                        <th>State</th><th>Source</th>
+                    </tr></thead>
+                    <tbody>{rows}</tbody>
+                </table>
+                {detail}
             </div>
         </div>"""
 
@@ -2276,156 +2386,285 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section2(cls, results: list) -> str:
         """
-        Section 2 — Automation Coverage Summary (framework-level).
+        Section 2 — Framework-wide Automation Coverage Summary.
 
-        All TC counts (Smoke, Regression, Security, Performance, Positive,
-        Negative, Validation, Total) are derived from the COMPLETE framework
-        inventory collected via AST scanning — NOT from the current run's
-        executed tests. This means the counts are identical whether the user
-        runs -m smoke, -m regression, a single folder, or the full suite.
+        API coverage is RUN-INDEPENDENT:
+          - Swagger/OpenAPI catalog defines which current API operations exist.
+          - Canonical operation reconciliation defines AUTOMATED_VERIFIED /
+            PARTIAL / BLOCKED / NOT_AUTOMATED.
+          - The latest pytest execution is NOT used to calculate API coverage.
+
+        Test-case metrics are also RUN-INDEPENDENT:
+          - They are derived from a complete AST scan of tests/.
+          - They are not calculated from only the tests selected in the latest run.
+
+        Missing/unreconciled API state is shown explicitly and is never silently
+        converted to 0% automated coverage.
         """
-        inventory_metrics = cls._api_inventory_metrics
 
-        total_delivered = inventory_metrics.get(
-            "documented_count",
-            sum(v["delivered"] for v in API_COVERAGE_DATA.values()),
+        # --------------------------------------------------------------
+        # API coverage — use canonical reconciled coverage data only.
+        # _fetch_swagger_delivered_counts() is called before Section 2.
+        # --------------------------------------------------------------
+        service_data = [
+            API_COVERAGE_DATA[service]
+            for service in REPORTING_SERVICES
+            if service in API_COVERAGE_DATA
+        ]
+
+        known_swagger_ops = sum(
+            int(d.get("delivered", 0) or 0)
+            for d in service_data
         )
 
-        total_automated_api = inventory_metrics.get(
-            "automated_count",
-            sum(v["automated"] for v in API_COVERAGE_DATA.values()),
+        reconciled_ops = sum(
+            int(d.get("delivered", 0) or 0)
+            for d in service_data
+            if d.get("reconciled")
         )
 
-        total_pending_api = max(
-            total_delivered - total_automated_api,
-            0,
+        unreconciled_ops = sum(
+            int(d.get("unreconciled", 0) or 0)
+            for d in service_data
+            if not d.get("reconciled")
         )
 
-        overall_api_pct = (
-            round(
-                (total_automated_api / total_delivered) * 100,
-                1,
+        automated_verified = sum(
+            int(d.get("automated", 0) or 0)
+            for d in service_data
+            if d.get("reconciled")
+        )
+
+        partial = sum(
+            int(d.get("partial", 0) or 0)
+            for d in service_data
+            if d.get("reconciled")
+        )
+
+        blocked = sum(
+            int(d.get("blocked", 0) or 0)
+            for d in service_data
+            if d.get("reconciled")
+        )
+
+        not_automated = sum(
+            int(d.get("not_automated", 0) or 0)
+            for d in service_data
+            if d.get("reconciled")
+        )
+
+        pending_work = partial + blocked + not_automated
+
+        reconciled_state_total = (
+            automated_verified + partial + blocked + not_automated
+        )
+
+        # The framework-wide coverage percentage is only authoritative when
+        # every known Swagger operation has reconciled state evidence.
+        coverage_complete = (
+            known_swagger_ops > 0
+            and unreconciled_ops == 0
+            and reconciled_ops == known_swagger_ops
+            and reconciled_state_total == known_swagger_ops
+        )
+
+        if coverage_complete:
+            api_coverage_pct = round(
+                (automated_verified / known_swagger_ops) * 100, 1
             )
-            if total_delivered
-            else 0.0
-        )
+            coverage_display = f"{api_coverage_pct}%"
+            coverage_label = "API Coverage %"
+            coverage_bar = cls._progress_bar(api_coverage_pct)
+            api_pct_color = cls._pct_color(api_coverage_pct)
+        else:
+            reconciled_pct = (
+                round((automated_verified / reconciled_ops) * 100, 1)
+                if reconciled_ops
+                else None
+            )
+            coverage_display = (
+                f"{reconciled_pct}%*"
+                if reconciled_pct is not None
+                else "N/A"
+            )
+            coverage_label = "Coverage (Reconciled Scope)"
+            coverage_bar = (
+                cls._progress_bar(reconciled_pct)
+                if reconciled_pct is not None
+                else ""
+            )
+            api_pct_color = (
+                cls._pct_color(reconciled_pct)
+                if reconciled_pct is not None
+                else _GREY
+            )
 
-        # ── Use framework inventory for all TC counts ─────────────────
+        # --------------------------------------------------------------
+        # Test-case inventory — always scan the COMPLETE framework for
+        # Section 2. Do not use only the current pytest run.
+        # --------------------------------------------------------------
+        if cls._framework_inventory_scope != "full_repository_ast_scan":
+            cls.collect_framework_inventory()
+            cls._framework_inventory_scope = "full_repository_ast_scan"
+
         inv = cls._framework_inventory
+        inventory_available = bool(inv)
 
-        # Total = unique nodeids from the full framework scan
-        total_inv = len(set(t["nodeid"] for t in inv))
+        if inventory_available:
+            total_inv = len({t["nodeid"] for t in inv})
+            smoke_count = sum(1 for t in inv if t.get("is_smoke"))
+            regression_count = sum(1 for t in inv if t.get("is_regression"))
+            security_count = sum(1 for t in inv if t.get("is_security"))
+            perf_count = sum(1 for t in inv if t.get("is_performance"))
+            positive_count = sum(1 for t in inv if t.get("is_positive"))
+            negative_count = sum(1 for t in inv if t.get("is_negative"))
+            validation_count = sum(1 for t in inv if t.get("is_validation"))
+            test_file_count = len({
+                t.get("file_name")
+                for t in inv
+                if t.get("file_name")
+            })
+        else:
+            # Missing inventory must not silently look like genuine zero coverage.
+            total_inv = smoke_count = regression_count = security_count = None
+            perf_count = positive_count = negative_count = validation_count = None
+            test_file_count = None
 
-        # Each count is independent — a test can belong to multiple categories
-        smoke_count      = sum(1 for t in inv if t["is_smoke"])
-        regression_count = sum(1 for t in inv if t["is_regression"])
-        security_count   = sum(1 for t in inv if t["is_security"])
-        perf_count       = sum(1 for t in inv if t["is_performance"])
-        positive_count   = sum(1 for t in inv if t["is_positive"])
-        negative_count   = sum(1 for t in inv if t["is_negative"])
-        validation_count = sum(1 for t in inv if t["is_validation"])
+        def _tc_value(value):
+            return value if value is not None else "N/A"
 
-        # Fallback: if inventory is empty (e.g. tests/ not found), use configured total
-        if total_inv == 0:
-            total_inv = sum(v["automated"] for v in TEST_CASE_COVERAGE_DATA.values())
-
-        api_pct_color = cls._pct_color(overall_api_pct)
-
-        # ── KPI cards ─────────────────────────────────────────────────
+        # --------------------------------------------------------------
+        # API KPI cards
+        # --------------------------------------------------------------
         coverage_cards = f"""
         <div class="kpi-card" style="border-top-color:{_TEAL}">
             <div class="kpi-icon">🚀</div>
-            <div class="kpi-value" style="color:{_TEAL}">{total_delivered}</div>
-            <div class="kpi-label">Delivered APIs</div>
+            <div class="kpi-value" style="color:{_TEAL}">{known_swagger_ops}</div>
+            <div class="kpi-label">Known Swagger APIs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_GREEN}">
             <div class="kpi-icon">✅</div>
-            <div class="kpi-value" style="color:{_GREEN}">{total_automated_api}</div>
-            <div class="kpi-label">Automated APIs</div>
+            <div class="kpi-value" style="color:{_GREEN}">{automated_verified}</div>
+            <div class="kpi-label">Automated &amp; Verified APIs</div>
         </div>
+
+        <div class="kpi-card" style="border-top-color:{_BLUE}">
+            <div class="kpi-icon">◐</div>
+            <div class="kpi-value" style="color:{_BLUE}">{partial}</div>
+            <div class="kpi-label">Partial APIs</div>
+        </div>
+
+        <div class="kpi-card" style="border-top-color:{_RED}">
+            <div class="kpi-icon">⛔</div>
+            <div class="kpi-value" style="color:{_RED}">{blocked}</div>
+            <div class="kpi-label">Blocked APIs</div>
+        </div>
+
         <div class="kpi-card" style="border-top-color:{_AMBER}">
             <div class="kpi-icon">⏳</div>
-            <div class="kpi-value" style="color:{_AMBER}">{total_pending_api}</div>
-            <div class="kpi-label">Pending APIs</div>
+            <div class="kpi-value" style="color:{_AMBER}">{not_automated}</div>
+            <div class="kpi-label">Not Automated APIs</div>
         </div>
+
+        <div class="kpi-card" style="border-top-color:{_ORANGE}">
+            <div class="kpi-icon">📋</div>
+            <div class="kpi-value" style="color:{_ORANGE}">{pending_work}</div>
+            <div class="kpi-label">Pending Work</div>
+        </div>
+
         <div class="kpi-card" style="border-top-color:{api_pct_color}">
             <div class="kpi-icon">📈</div>
-            <div class="kpi-value" style="color:{api_pct_color}">{overall_api_pct}%</div>
-            <div class="kpi-label">API Coverage %</div>
-            <div style="margin-top:8px">{cls._progress_bar(overall_api_pct)}</div>
+            <div class="kpi-value" style="color:{api_pct_color}">{coverage_display}</div>
+            <div class="kpi-label">{coverage_label}</div>
+            <div style="margin-top:8px">{coverage_bar}</div>
         </div>
+        """
+
+        # --------------------------------------------------------------
+        # TC KPI cards — complete framework AST inventory.
+        # --------------------------------------------------------------
+        tc_cards = f"""
         <div class="kpi-card" style="border-top-color:{_ORANGE}">
             <div class="kpi-icon">🧪</div>
-            <div class="kpi-value" style="color:{_ORANGE}">{total_inv}</div>
+            <div class="kpi-value" style="color:{_ORANGE}">{_tc_value(total_inv)}</div>
             <div class="kpi-label">Total Automated TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_BLUE}">
             <div class="kpi-icon">💨</div>
-            <div class="kpi-value" style="color:{_BLUE}">{smoke_count}</div>
+            <div class="kpi-value" style="color:{_BLUE}">{_tc_value(smoke_count)}</div>
             <div class="kpi-label">Smoke TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_NAVY}">
             <div class="kpi-icon">🔄</div>
-            <div class="kpi-value" style="color:{_NAVY}">{regression_count}</div>
+            <div class="kpi-value" style="color:{_NAVY}">{_tc_value(regression_count)}</div>
             <div class="kpi-label">Regression TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_PURPLE}">
             <div class="kpi-icon">🔒</div>
-            <div class="kpi-value" style="color:{_PURPLE}">{security_count}</div>
+            <div class="kpi-value" style="color:{_PURPLE}">{_tc_value(security_count)}</div>
             <div class="kpi-label">Security TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_TEAL}">
             <div class="kpi-icon">⚡</div>
-            <div class="kpi-value" style="color:{_TEAL}">{perf_count}</div>
+            <div class="kpi-value" style="color:{_TEAL}">{_tc_value(perf_count)}</div>
             <div class="kpi-label">Performance TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_GREEN}">
             <div class="kpi-icon">✅</div>
-            <div class="kpi-value" style="color:{_GREEN}">{positive_count}</div>
+            <div class="kpi-value" style="color:{_GREEN}">{_tc_value(positive_count)}</div>
             <div class="kpi-label">Positive TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_RED}">
             <div class="kpi-icon">❌</div>
-            <div class="kpi-value" style="color:{_RED}">{negative_count}</div>
+            <div class="kpi-value" style="color:{_RED}">{_tc_value(negative_count)}</div>
             <div class="kpi-label">Negative TCs</div>
         </div>
+
         <div class="kpi-card" style="border-top-color:{_BLUE}">
             <div class="kpi-icon">🔍</div>
-            <div class="kpi-value" style="color:{_BLUE}">{validation_count}</div>
+            <div class="kpi-value" style="color:{_BLUE}">{_tc_value(validation_count)}</div>
             <div class="kpi-label">Validation TCs</div>
-        </div>"""
+        </div>
+        """
 
-        # ── Inventory note ────────────────────────────────────────────
-        inv_source = (
-            f"Scanned <strong>{total_inv}</strong> test functions from "
-            f"<strong>{len(set(t['file_name'] for t in inv))}</strong> test files "
-            f"across all service folders."
-            if inv else
-            "Framework inventory not available — counts may reflect configured data."
-        )
+        # --------------------------------------------------------------
+        # Reconciliation/inventory note.
+        # --------------------------------------------------------------
+        if coverage_complete:
+            coverage_note = (
+                f"Arithmetic gate: <strong>{automated_verified} Automated + "
+                f"{partial} Partial + {blocked} Blocked + "
+                f"{not_automated} Not Automated = "
+                f"{known_swagger_ops} Swagger operations ✅</strong>"
+            )
+        else:
+            coverage_note = (
+                f"<strong>Coverage is not fully reconciled.</strong> "
+                f"Known Swagger operations: {known_swagger_ops}; "
+                f"reconciled operations: {reconciled_ops}; "
+                f"unreconciled operations: {unreconciled_ops}. "
+                f"Overall coverage is intentionally not presented as authoritative "
+                f"until all current Swagger operations have accepted states."
+            )
 
-        breakdown = (
-            f"<div class='note' style='margin-top:16px;padding:12px 16px;"
-            f"background:#f0f4ff;border-left:4px solid {_NAVY};border-radius:4px'>"
-            f"<strong>📦 Framework Inventory (complete framework — run-independent):</strong>"
-            f"<br>{inv_source}"
-            f"<br><br>"
-            f"<strong>Scenario breakdown</strong> (multi-label — one test may appear in multiple categories):"
-            f"<br>"
-            f"Smoke <strong>{smoke_count}</strong> &nbsp;|&nbsp; "
-            f"Regression <strong>{regression_count}</strong> &nbsp;|&nbsp; "
-            f"Security <strong>{security_count}</strong> &nbsp;|&nbsp; "
-            f"Performance <strong>{perf_count}</strong> &nbsp;|&nbsp; "
-            f"Positive <strong>{positive_count}</strong> &nbsp;|&nbsp; "
-            f"Negative <strong>{negative_count}</strong> &nbsp;|&nbsp; "
-            f"Validation <strong>{validation_count}</strong>"
-            f"<br><span style='font-size:11px;color:#7f8c8d;margin-top:6px;display:block'>"
-            f"These counts are from the <strong>complete framework inventory</strong> "
-            f"(all test files in tests/), independent of the current execution scope. "
-            f"They remain the same whether you run smoke, regression, a single folder, "
-            f"or the full suite. See Section 3B for endpoint-level breakdown.</span>"
-            f"</div>"
-        )
+        if inventory_available:
+            inventory_note = (
+                f"Scanned <strong>{total_inv}</strong> test functions from "
+                f"<strong>{test_file_count}</strong> test files across the complete "
+                f"automation framework."
+            )
+        else:
+            inventory_note = (
+                "<strong>Framework test inventory unavailable.</strong> "
+                "TC KPI values are shown as N/A rather than silently treated as zero."
+            )
 
         return f"""
         <div class="section collapsible-section" id="sec2">
@@ -2433,84 +2672,133 @@ class CoverageMetricsReport:
                 <h2>🎯 Section 2 — Automation Coverage Summary</h2>
                 <span class="toggle-icon" id="sec2-icon">▼</span>
             </div>
+
             <div class="section-body" id="sec2-body">
                 <p class="note" style="margin-bottom:16px">
-                    Overall framework automation status — <strong>independent of any single run</strong>.
-                    All TC counts are derived from the complete framework inventory (AST scan of all test files).
-                    API counts are derived from the documented API inventory and automated endpoint mappings. 
-                    Automated APIs include endpoints that have automation even if they are not yet present in the Markdown documentation.</code>.
+                    <strong>Framework-wide API automation coverage — independent of
+                    the current pytest execution.</strong>
+                    Swagger/OpenAPI is the primary source of truth for current API
+                    operations. Automation coverage comes from accepted
+                    operation-level reconciliation against active pytest automation.
+                    Test-case metrics come independently from a complete AST scan of
+                    the automation framework, not only from the latest run.
+                    APIs with valid automation remain counted even when auxiliary
+                    Markdown/documentation mappings are missing; missing or
+                    unreconciled coverage data is reported explicitly and is never
+                    silently treated as zero.
+                    <br><br>
+                    <strong>Swagger defines what exists. AutomationRepo defines what
+                    is automated. The latest pytest run defines execution status only.</strong>
                 </p>
-                <div class="kpi-grid">{coverage_cards}</div>
-                {breakdown}
+
+                <div class="kpi-grid">
+                    {coverage_cards}
+                    {tc_cards}
+                </div>
+
+                <div class="note"
+                     style="margin-top:16px;padding:12px 16px;
+                            background:#f0f4ff;border-left:4px solid {_NAVY};
+                            border-radius:4px">
+                    <strong>📦 Framework Coverage Inventory</strong><br>
+                    {coverage_note}<br><br>
+                    {inventory_note}
+                    <br><br>
+                    <strong>Scenario breakdown</strong>
+                    (multi-label — one test may appear in multiple categories):
+                    <br>
+                    Smoke <strong>{_tc_value(smoke_count)}</strong> &nbsp;|&nbsp;
+                    Regression <strong>{_tc_value(regression_count)}</strong> &nbsp;|&nbsp;
+                    Security <strong>{_tc_value(security_count)}</strong> &nbsp;|&nbsp;
+                    Performance <strong>{_tc_value(perf_count)}</strong> &nbsp;|&nbsp;
+                    Positive <strong>{_tc_value(positive_count)}</strong> &nbsp;|&nbsp;
+                    Negative <strong>{_tc_value(negative_count)}</strong> &nbsp;|&nbsp;
+                    Validation <strong>{_tc_value(validation_count)}</strong>
+                </div>
             </div>
         </div>"""
 
     @classmethod
     def _build_section3(cls) -> str:
-        """Section 3 — Service-wise API Coverage table."""
+        """Section 3 — service-wise current Swagger scope and reconciliation state."""
         rows = ""
+        total_swagger = total_verified = total_partial = 0
+        total_blocked = total_not_auto = total_pending = total_unreconciled = 0
+        total_reconciled_ops = 0
 
         for service, data in API_COVERAGE_DATA.items():
             delivered = data["delivered"]
-            automated = data["automated"]
-            pending = data["pending"]
+            reconciled = data.get("reconciled", False)
+            total_swagger += delivered
+            total_unreconciled += data.get("unreconciled", 0)
 
-            coverage_pct = (
-                round((automated / delivered) * 100, 1)
-                if delivered
-                else 0.0
-            )
+            if reconciled:
+                automated = data["automated"]
+                partial = data.get("partial", 0)
+                blocked = data.get("blocked", 0)
+                not_auto = data.get("not_automated", 0)
+                pending = data.get("pending_work", 0)
+                pct = data.get("coverage_pct", 0.0)
 
+                total_reconciled_ops += delivered
+                total_verified += automated
+                total_partial += partial
+                total_blocked += blocked
+                total_not_auto += not_auto
+                total_pending += pending
+
+                state_cells = (
+                    f"<td style='text-align:center;color:{_GREEN};font-weight:600'>{automated}</td>"
+                    f"<td style='text-align:center;color:{_BLUE};font-weight:600'>{partial}</td>"
+                    f"<td style='text-align:center;color:{_RED};font-weight:600'>{blocked}</td>"
+                    f"<td style='text-align:center'>{not_auto}</td>"
+                    f"<td style='text-align:center;color:{_AMBER};font-weight:600'>{pending}</td>"
+                )
+                coverage_html = (
+                    f"{cls._progress_bar(pct, '10px')}"
+                    f"<div style='text-align:right;margin-top:2px'>{cls._pct_badge(pct)}</div>"
+                )
+                status = "<span style='color:#27ae60;font-weight:700'>RECONCILED</span>"
+            else:
+                state_cells = "".join(
+                    "<td style='text-align:center;color:#95a5a6'>—</td>"
+                    for _ in range(5)
+                )
+                coverage_html = "<span style='color:#95a5a6;font-weight:600'>N/A</span>"
+                status = "<span style='color:#f39c12;font-weight:700'>UNRECONCILED</span>"
+
+            source = data.get("source", "unavailable")
             rows += f"""
             <tr>
                 <td><strong>{service}</strong></td>
                 <td style="text-align:center">{delivered}</td>
-                <td style="text-align:center;color:{_GREEN};font-weight:600">
-                    {automated}
-                </td>
-                <td style="text-align:center;color:{_AMBER};font-weight:600">
-                    {pending}
-                </td>
-                <td>
-                    {cls._progress_bar(coverage_pct, "10px")}
-                    <div style="text-align:right;margin-top:2px">
-                        {cls._pct_badge(coverage_pct)}
-                    </div>
-                </td>
+                {state_cells}
+                <td>{coverage_html}</td>
+                <td>{status}<br><small style="color:#95a5a6">{source}</small></td>
             </tr>"""
 
-        total_delivered = sum(
-            data["delivered"] for data in API_COVERAGE_DATA.values()
+        reconciled_pct = (
+            round(total_verified / total_reconciled_ops * 100, 1)
+            if total_reconciled_ops else 0.0
         )
-        total_automated = sum(
-            data["automated"] for data in API_COVERAGE_DATA.values()
-        )
-        total_pending = sum(
-            data["pending"] for data in API_COVERAGE_DATA.values()
-        )
-
-        total_pct = (
-            round((total_automated / total_delivered) * 100, 1)
-            if total_delivered
-            else 0.0
+        overall_cov = (
+            cls._pct_badge(reconciled_pct)
+            if total_unreconciled == 0
+            else f"<span style='color:#7f8c8d'>N/A overall<br>"
+                 f"<small>{reconciled_pct}% of reconciled scope</small></span>"
         )
 
         rows += f"""
         <tr style="background:#f0f4ff;font-weight:700">
             <td>TOTAL</td>
-            <td style="text-align:center">{total_delivered}</td>
-            <td style="text-align:center;color:{_GREEN}">
-                {total_automated}
-            </td>
-            <td style="text-align:center;color:{_AMBER}">
-                {total_pending}
-            </td>
-            <td>
-                {cls._progress_bar(total_pct, "10px")}
-                <div style="text-align:right;margin-top:2px">
-                    {cls._pct_badge(total_pct)}
-                </div>
-            </td>
+            <td style="text-align:center">{total_swagger}</td>
+            <td style="text-align:center;color:{_GREEN}">{total_verified}</td>
+            <td style="text-align:center;color:{_BLUE}">{total_partial}</td>
+            <td style="text-align:center;color:{_RED}">{total_blocked}</td>
+            <td style="text-align:center">{total_not_auto}</td>
+            <td style="text-align:center;color:{_AMBER}">{total_pending}</td>
+            <td>{overall_cov}</td>
+            <td>Unreconciled ops: {total_unreconciled}</td>
         </tr>"""
 
         return f"""
@@ -2521,20 +2809,23 @@ class CoverageMetricsReport:
             </div>
             <div class="section-body" id="sec3-body">
                 <p class="note" style="margin-bottom:16px">
-                    Service-level coverage is maintained in
-                    <code>API_COVERAGE_DATA</code>. See Section 3C for the
-                    dynamically calculated documented-versus-automated inventory.
+                    <strong>RECONCILED</strong> services have accepted operation states.
+                    <strong>UNRECONCILED</strong> services show only the Swagger/catalog
+                    denominator; their Verified/Partial/Blocked/Not Automated values are
+                    intentionally not guessed. Auth support and IAM are excluded.
                 </p>
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Service</th>
-                            <th style="text-align:center">Delivered APIs</th>
-                            <th style="text-align:center">Automated APIs</th>
-                            <th style="text-align:center">Pending APIs</th>
-                            <th style="min-width:200px">Coverage %</th>
-                        </tr>
-                    </thead>
+                    <thead><tr>
+                        <th>Service</th>
+                        <th style="text-align:center">Swagger Ops</th>
+                        <th style="text-align:center">Verified</th>
+                        <th style="text-align:center">Partial</th>
+                        <th style="text-align:center">Blocked</th>
+                        <th style="text-align:center">Not Automated</th>
+                        <th style="text-align:center">Pending Work</th>
+                        <th>Coverage</th>
+                        <th>Reconciliation / Source</th>
+                    </tr></thead>
                     <tbody>{rows}</tbody>
                 </table>
             </div>
@@ -2543,9 +2834,9 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section3b(cls) -> str:
         """
-        Section 3B — Test Case Coverage by Endpoint (framework-level, run-independent).
+        Section 3B — Test Case Coverage by Endpoint for the configured test-inventory scope.
 
-        Reads from cls._framework_inventory (AST-scanned complete framework).
+        Reads from cls._framework_inventory (current run by default; full AST scan only when explicitly enabled).
         Shows two separate tables:
           Table 1: Smoke Coverage Summary    — tests with @pytest.mark.smoke
           Table 2: Regression Coverage Summary — tests with @pytest.mark.regression
@@ -2563,8 +2854,7 @@ class CoverageMetricsReport:
         if not inv:
             empty = """
             <div class="note" style="padding:20px;text-align:center;color:#95a5a6">
-                Framework inventory not available. Run at least one test to populate this section.
-                <br><small>The inventory is built by scanning all test files in <code>tests/</code>.</small>
+                Test inventory not available for the configured scope.
             </div>"""
             return f"""
             <div class="section collapsible-section" id="sec3b">
@@ -2587,7 +2877,7 @@ class CoverageMetricsReport:
             if not suite_tests:
                 return (
                     f"<div class='note' style='padding:16px;text-align:center;"
-                    f"color:#95a5a6'>No {suite_label} tests found in the framework.</div>"
+                    f"color:#95a5a6'>No {suite_label} tests found in the configured scope.</div>"
                 )
 
             # Group by (service, endpoint, http_method)
@@ -2841,7 +3131,7 @@ class CoverageMetricsReport:
             </div>
             <div style="padding:10px 18px;border-radius:8px;background:#fff8f0;
                 border:1px solid {_ORANGE};color:{_ORANGE};font-weight:700;font-size:13px">
-                🧪 Total Framework TCs: {total_inv}
+                🧪 Tests in Scope: {total_inv}
             </div>
             <div style="padding:10px 18px;border-radius:8px;background:#f0fdf4;
                 border:1px solid {_GREEN};color:{_GREEN};font-weight:700;font-size:13px">
@@ -2872,8 +3162,7 @@ class CoverageMetricsReport:
             </div>
             <div class="section-body" id="sec3b-body">
                 <p class="note" style="margin-bottom:16px">
-                    Endpoint-level test case inventory from the <strong>complete framework</strong>
-                    (AST scan of all test files). These counts are
+                    Endpoint-level test case inventory from <strong>{cls._framework_inventory_scope}</strong>. These counts are
                     <strong>run-independent</strong> — they remain the same whether you run
                     smoke, regression, a single folder, or the full suite.
                     Category counts are multi-label (one test may appear in multiple columns).
@@ -2903,168 +3192,66 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section4(cls, results: list) -> str:
-        """
-        Section 4 — Endpoint Coverage (most important section).
-
-        Groups all test results by endpoint, computes per-endpoint scenario
-        breakdown, and highlights weak endpoints with coloured badges.
-        """
-        # Group results by endpoint
-        ep_data: dict = defaultdict(list)
+        """Section 4 — endpoint results for the current pytest execution only."""
+        groups = defaultdict(list)
         for r in results:
-            ep_data[r["endpoint"]].append(r)
-
-        # Also include registered endpoints that had zero tests run
-        for ep in ENDPOINT_REGISTRY:
-            if ep not in ep_data:
-                ep_data[ep] = []
-
-        # Sort: service then endpoint
-        def _sort_key(ep: str) -> tuple:
-            svc = ENDPOINT_REGISTRY.get(ep, {}).get("service", "ZZZ")
-            return (svc, ep)
+            key = (r.get("service", "Other"), r.get("http_method", ""),
+                   r.get("endpoint", "Unknown"))
+            groups[key].append(r)
 
         rows = ""
-        current_service = ""
-
-        for ep in sorted(ep_data.keys(), key=_sort_key):
-            ep_results  = ep_data[ep]
-            reg_info    = ENDPOINT_REGISTRY.get(ep, {})
-            service     = reg_info.get("service", "Other")
-            planned_tcs = reg_info.get("planned_tcs", 0)
-
-            # Service group header
-            if service != current_service:
-                current_service = service
-                rows += f"""
-                <tr class="service-group-header">
-                    <td colspan="15" style="background:{_NAVY};color:white;
-                        font-weight:700;font-size:13px;padding:10px 14px;
-                        letter-spacing:0.5px">
-                        🏢 {service}
-                    </td>
-                </tr>"""
-
-            # Scenario counts
-            total    = len(ep_results)
-            passed   = sum(1 for r in ep_results if r["outcome"] == "passed")
-            failed   = sum(1 for r in ep_results if r["outcome"] == "failed")
-            skipped  = sum(1 for r in ep_results if r["outcome"] == "skipped")
-            pass_pct = round((passed / total) * 100, 1) if total else 0.0
-
-            sc_counts = {
-                "Smoke":       sum(1 for r in ep_results if "Smoke"       in r["scenarios"]),
-                "Regression":  sum(1 for r in ep_results if "Regression"  in r["scenarios"]),
-                "Positive":    sum(1 for r in ep_results if "Positive"    in r["scenarios"]),
-                "Negative":    sum(1 for r in ep_results if "Negative"    in r["scenarios"]),
-                "Validation":  sum(1 for r in ep_results if "Validation"  in r["scenarios"]),
-                "Security":    sum(1 for r in ep_results if "Security"    in r["scenarios"]),
-                "Performance": sum(1 for r in ep_results if "Performance" in r["scenarios"]),
+        for (service, method, endpoint), recs in sorted(groups.items()):
+            total = len(recs)
+            passed = sum(1 for r in recs if r["outcome"] == "passed")
+            failed = sum(1 for r in recs if r["outcome"] == "failed")
+            skipped = sum(1 for r in recs if r["outcome"] == "skipped")
+            pass_pct = round(passed / total * 100, 1) if total else 0.0
+            scenarios = {
+                name: sum(1 for r in recs if name in r.get("scenarios", []))
+                for name in ["Smoke", "Regression", "Positive", "Negative",
+                             "Validation", "Security", "Performance"]
             }
-
-            # Coverage % = tests run / planned (or 100% if no planned defined)
-            if planned_tcs > 0:
-                coverage_pct = round((total / planned_tcs) * 100, 1)
-                coverage_pct = min(coverage_pct, 100.0)
-            else:
-                coverage_pct = 100.0 if total > 0 else 0.0
-
-            # HTTP method badge
-            method = ep.split(" ")[0] if " " in ep else "?"
-            method_colors = {
-                "GET": "#27ae60", "POST": "#2980b9", "PUT": "#e67e22",
-                "PATCH": "#8e44ad", "DELETE": "#e74c3c",
-            }
-            mc = method_colors.get(method, _GREY)
-
-            # Weakness indicators
-            warnings = []
-            if total == 0:
-                warnings.append("⚠️ No tests run")
-            elif total == 1:
-                warnings.append("⚠️ Only 1 TC")
-            if sc_counts["Negative"] == 0 and total > 0:
-                warnings.append("🔴 No Negative")
-            if sc_counts["Security"] == 0 and total > 0:
-                warnings.append("🔴 No Security")
-            if sc_counts["Validation"] == 0 and total > 0:
-                warnings.append("🟡 No Validation")
-            if coverage_pct < 80 and total > 0:
-                warnings.append(f"🟡 Coverage {coverage_pct}%")
-
-            warn_html = " ".join(
-                f"<span class='warn-badge'>{w}</span>" for w in warnings
-            ) if warnings else ""
-
-            def sc_cell(count: int) -> str:
-                if count == 0:
-                    return f"<td style='text-align:center;color:#bdc3c7'>—</td>"
-                return f"<td style='text-align:center;font-weight:600;color:{_NAVY}'>{count}</td>"
-
             rows += f"""
             <tr>
-                <td>
-                    <span style="display:inline-block;padding:2px 8px;border-radius:4px;
-                        font-size:11px;font-weight:700;background:{mc}20;color:{mc};
-                        border:1px solid {mc};margin-right:6px">{method}</span>
-                    <code style="font-size:12px">{ep.replace(method + " ", "", 1)}</code>
-                    {('<br><div style="margin-top:4px">' + warn_html + '</div>') if warn_html else ''}
-                </td>
-                <td style="text-align:center;font-weight:700">{total}</td>
-                {sc_cell(sc_counts['Smoke'])}
-                {sc_cell(sc_counts['Regression'])}
-                {sc_cell(sc_counts['Positive'])}
-                {sc_cell(sc_counts['Negative'])}
-                {sc_cell(sc_counts['Validation'])}
-                {sc_cell(sc_counts['Security'])}
-                {sc_cell(sc_counts['Performance'])}
-                <td style="text-align:center;color:{_GREEN if passed else _GREY};font-weight:600">{passed}</td>
-                <td style="text-align:center;color:{_RED if failed else _GREY};font-weight:600">{failed}</td>
-                <td style="min-width:120px">
-                    {cls._progress_bar(coverage_pct, '8px')}
-                    <div style="text-align:right;margin-top:2px">{cls._pct_badge(coverage_pct)}</div>
-                </td>
-                <td style="min-width:120px">
-                    {cls._progress_bar(pass_pct, '8px')}
-                    <div style="text-align:right;margin-top:2px">{cls._pct_badge(pass_pct)}</div>
+                <td><strong>{service}</strong></td>
+                <td>{method}</td>
+                <td><code>{endpoint}</code></td>
+                <td style="text-align:center">{total}</td>
+                <td style="text-align:center;color:{_GREEN}">{passed}</td>
+                <td style="text-align:center;color:{_RED}">{failed}</td>
+                <td style="text-align:center">{skipped}</td>
+                <td>{cls._pct_badge(pass_pct)}</td>
+                <td style="font-size:11px">
+                    H/Positive={scenarios['Positive']} ·
+                    Negative={scenarios['Negative']} ·
+                    Validation={scenarios['Validation']} ·
+                    Security={scenarios['Security']} ·
+                    Performance={scenarios['Performance']}
                 </td>
             </tr>"""
+
+        if not rows:
+            rows = "<tr><td colspan='9' style='text-align:center;color:#95a5a6'>No test results.</td></tr>"
 
         return f"""
         <div class="section collapsible-section" id="sec4">
             <div class="section-header" onclick="toggleSection('sec4')">
-                <h2>🎯 Section 4 — Endpoint Coverage</h2>
+                <h2>🎯 Section 4 — Current Run Endpoint Results</h2>
                 <span class="toggle-icon" id="sec4-icon">▼</span>
             </div>
             <div class="section-body" id="sec4-body">
                 <p class="note" style="margin-bottom:16px">
-                    Per-endpoint test breakdown automatically derived from pytest markers and
-                    test-name keyword analysis. Add
-                    <code>@pytest.mark.endpoint("METHOD /path")</code> to test classes
-                    for precise endpoint attribution.
-                    <strong>Coverage %</strong> = Tests Run / Planned TCs.
-                    <strong>Pass %</strong> = Passed / Tests Run.
+                    This section shows only endpoints exercised in the current pytest
+                    run. It is execution evidence, not framework-wide API coverage.
                 </p>
-                <div style="overflow-x:auto">
                 <table>
                     <thead><tr>
-                        <th style="min-width:280px">Endpoint</th>
-                        <th style="text-align:center">Total TCs</th>
-                        <th style="text-align:center">Smoke</th>
-                        <th style="text-align:center">Regression</th>
-                        <th style="text-align:center">Positive</th>
-                        <th style="text-align:center">Negative</th>
-                        <th style="text-align:center">Validation</th>
-                        <th style="text-align:center">Security</th>
-                        <th style="text-align:center">Performance</th>
-                        <th style="text-align:center">Passed</th>
-                        <th style="text-align:center">Failed</th>
-                        <th style="min-width:150px">Coverage %</th>
-                        <th style="min-width:150px">Pass %</th>
+                        <th>Service</th><th>Method</th><th>Endpoint</th>
+                        <th>Total</th><th>Passed</th><th>Failed</th><th>Skipped</th>
+                        <th>Pass Rate</th><th>Scenario Evidence</th>
                     </tr></thead>
                     <tbody>{rows}</tbody>
                 </table>
-                </div>
             </div>
         </div>"""
 
@@ -3170,73 +3357,52 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section6(cls, results: list) -> str:
-        """Section 6 — HTTP Method Coverage."""
+        """Section 6 — HTTP method execution summary for the current run."""
         methods = [
-            ("GET",    _GREEN,  "📥"),
-            ("POST",   _BLUE,   "📤"),
-            ("PUT",    _ORANGE, "✏️"),
-            ("PATCH",  _PURPLE, "🩹"),
-            ("DELETE", _RED,    "🗑️"),
+            ("GET", _GREEN, "📥"),
+            ("POST", _BLUE, "📤"),
+            ("PUT", _ORANGE, "✏️"),
+            ("PATCH", _PURPLE, "🩹"),
+            ("DELETE", _RED, "🗑️"),
         ]
-
-        # Count APIs (unique endpoints) per method
-        ep_by_method: dict = defaultdict(set)
-        for r in results:
-            ep_by_method[r["http_method"]].add(r["endpoint"])
-
-        # Count registered endpoints per method
-        reg_by_method: dict = defaultdict(int)
-        for ep in ENDPOINT_REGISTRY:
-            m = ep.split(" ")[0]
-            reg_by_method[m] += 1
-
         rows = ""
         for method, color, icon in methods:
-            recs        = [r for r in results if r["http_method"] == method]
-            count       = len(recs)
-            passed      = sum(1 for r in recs if r["outcome"] == "passed")
-            failed      = sum(1 for r in recs if r["outcome"] == "failed")
-            pass_pct    = round((passed / count) * 100, 1) if count else 0.0
-            api_run     = len(ep_by_method.get(method, set()))
-            api_total   = reg_by_method.get(method, 0)
-            api_cov_pct = round((api_run / api_total) * 100, 1) if api_total else (100.0 if api_run else 0.0)
-
+            recs = [r for r in results if r.get("http_method") == method]
+            endpoints = {
+                (r.get("service"), r.get("endpoint"))
+                for r in recs
+            }
+            count = len(recs)
+            passed = sum(1 for r in recs if r["outcome"] == "passed")
+            failed = sum(1 for r in recs if r["outcome"] == "failed")
+            skipped = sum(1 for r in recs if r["outcome"] == "skipped")
+            pct = round(passed / count * 100, 1) if count else 0.0
             rows += f"""
             <tr>
-                <td>
-                    <span style="display:inline-block;padding:3px 12px;border-radius:4px;
-                        font-size:13px;font-weight:700;background:{color}20;
-                        color:{color};border:1px solid {color}">{icon} {method}</span>
-                </td>
-                <td style="text-align:center">{api_total}</td>
-                <td style="text-align:center;font-weight:600;color:{_GREEN}">{api_run}</td>
-                <td>
-                    {cls._progress_bar(api_cov_pct)}
-                    <small>{api_cov_pct}%</small>
-                </td>
-                <td style="text-align:center;font-weight:700">{count}</td>
+                <td><span style="font-weight:700;color:{color}">{icon} {method}</span></td>
+                <td style="text-align:center">{len(endpoints)}</td>
+                <td style="text-align:center">{count}</td>
                 <td style="text-align:center;color:{_GREEN}">{passed}</td>
                 <td style="text-align:center;color:{_RED}">{failed}</td>
-                <td>{cls._pct_badge(pass_pct)}</td>
+                <td style="text-align:center">{skipped}</td>
+                <td>{cls._pct_badge(pct)}</td>
             </tr>"""
 
         return f"""
         <div class="section collapsible-section" id="sec6">
             <div class="section-header" onclick="toggleSection('sec6')">
-                <h2>🔗 Section 6 — HTTP Method Coverage</h2>
+                <h2>🔗 Section 6 — Current Run HTTP Methods</h2>
                 <span class="toggle-icon" id="sec6-icon">▼</span>
             </div>
             <div class="section-body" id="sec6-body">
+                <p class="note" style="margin-bottom:16px">
+                    Current-run execution only. Registered/historical endpoint maps
+                    are intentionally excluded.
+                </p>
                 <table>
                     <thead><tr>
-                        <th>Method</th>
-                        <th style="text-align:center">Registered APIs</th>
-                        <th style="text-align:center">APIs Run</th>
-                        <th>API Coverage</th>
-                        <th style="text-align:center">Total TCs</th>
-                        <th style="text-align:center">Passed</th>
-                        <th style="text-align:center">Failed</th>
-                        <th>Pass Rate</th>
+                        <th>Method</th><th>Unique Endpoints Run</th><th>Total TCs</th>
+                        <th>Passed</th><th>Failed</th><th>Skipped</th><th>Pass Rate</th>
                     </tr></thead>
                     <tbody>{rows}</tbody>
                 </table>
@@ -3245,56 +3411,37 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section7(cls) -> str:
-        """Section 7 — Definition of Done checklist."""
-        status_styles = {
-            "Covered":      (_GREEN,  "✔ Covered"),
-            "Partial":      (_AMBER,  "⚡ Partial"),
-            "Planned":      (_BLUE,   "📋 Planned"),
-            "Out of Scope": (_GREY,   "➖ Out of Scope"),
-        }
-
-        rows = ""
-        for criterion, status, color, desc in DOD_CRITERIA:
-            badge_color, badge_text = status_styles.get(status, (_GREY, status))
-            rows += f"""
-            <tr>
-                <td>
-                    <strong style="color:{badge_color}">{criterion}</strong>
-                </td>
-                <td>
-                    <span style="display:inline-block;padding:3px 12px;border-radius:12px;
-                        font-size:12px;font-weight:600;background:{badge_color}20;
-                        color:{badge_color};border:1px solid {badge_color}">
-                        {badge_text}
-                    </span>
-                </td>
-                <td style="color:#555;font-size:13px">{desc}</td>
-            </tr>"""
-
-        covered_count = sum(1 for _, s, _, _ in DOD_CRITERIA if s == "Covered")
-        total_criteria = len(DOD_CRITERIA)
-        dod_pct = round((covered_count / total_criteria) * 100, 1) if total_criteria else 0.0
-
+        """Section 7 — quality-gate reference, not a hardcoded completion claim."""
+        criteria = [
+            ("Happy Path", "Required", "Successful behavior validated."),
+            ("Negative Tests", "As applicable", "Invalid/missing/error behavior validated."),
+            ("Validation Tests", "As applicable", "Required fields, types and constraints validated."),
+            ("Schema / Contract", "Required", "Meaningful response contract validated."),
+            ("Status Codes", "Required", "Expected HTTP status behavior asserted."),
+            ("Authentication", "As applicable", "Protected endpoints reject missing/invalid auth."),
+            ("Authorization", "As applicable", "Role/permission behavior validated where applicable."),
+            ("Dynamic Test Data", "Required", "No unsafe environment-specific positive placeholders."),
+            ("Persistence / Read-back", "Mutations", "POST/PUT/PATCH verified through read-back when possible."),
+            ("Cleanup / Restore", "Mutations", "Automation-owned data cleaned; shared data restored."),
+        ]
+        rows = "".join(
+            f"<tr><td><strong>{name}</strong></td><td>{applicability}</td><td>{desc}</td></tr>"
+            for name, applicability, desc in criteria
+        )
         return f"""
         <div class="section collapsible-section" id="sec7">
             <div class="section-header" onclick="toggleSection('sec7')">
-                <h2>✅ Section 7 — Definition of Done</h2>
+                <h2>✅ Section 7 — Automation Quality Gate Reference</h2>
                 <span class="toggle-icon" id="sec7-icon">▼</span>
             </div>
             <div class="section-body" id="sec7-body">
                 <p class="note" style="margin-bottom:16px">
-                    An API is considered <strong>Automation Complete</strong> only when
-                    all 10 DoD criteria are met and overall test case coverage is
-                    <strong>≥ 85%</strong>.
-                    &nbsp; DoD completion: {cls._pct_badge(dod_pct)}
-                    ({covered_count}/{total_criteria} criteria covered)
+                    These are quality requirements, not a global 100% completion score.
+                    Final API state is determined per Swagger operation by the accepted
+                    reconciliation process.
                 </p>
                 <table>
-                    <thead><tr>
-                        <th style="width:25%">Criterion</th>
-                        <th style="width:15%">Status</th>
-                        <th>Description</th>
-                    </tr></thead>
+                    <thead><tr><th>Criterion</th><th>Applicability</th><th>Description</th></tr></thead>
                     <tbody>{rows}</tbody>
                 </table>
             </div>
@@ -3734,26 +3881,30 @@ class CoverageMetricsReport:
             h["is_current"] = False
         cls._save_history(exec_record)
 
-        # ── Swagger-driven delivered API counts ───────────────────────
-        # Fetch the latest swagger.json from all 3 services and update
-        # API_COVERAGE_DATA["delivered"] dynamically.  Falls back to
-        # existing hardcoded values if Swagger is unreachable.
-        # Also prints the dynamic terminal summary to stdout.
+        # ── Canonical API coverage ────────────────────────────────────
+        # Despite the legacy method name, this performs NO live Swagger call.
+        # It loads the canonical registry, or the accepted backlog baseline
+        # during migration.
         cls._fetch_swagger_delivered_counts()
 
-        # ── Framework-wide inventory (AST scan — run-independent) ─────
-        # Always scan the complete tests/ directory so Section 2 and
-        # Section 3B show framework-level counts regardless of which
-        # subset was executed in this run.
-        cls.collect_framework_inventory()
+        # ── Test-case inventory scope ─────────────────────────────────
+        # Full repository AST scanning is opt-in because targeted batch runs
+        # must remain cost controlled.
+        full_scan = os.getenv("COVERAGE_FULL_SCAN", "0").strip().lower() in {
+            "1", "true", "yes", "on"
+        }
+        if full_scan:
+            cls.collect_framework_inventory()
+            cls._framework_inventory_scope = "full_repository_ast_scan"
+        else:
+            # Current-run records are truthful for execution/report sections.
+            # They must not be presented as complete framework test inventory.
+            cls._framework_inventory = list(results)
+            cls._framework_inventory_scope = "current_run_only"
 
-        # ── API Inventory Engine (markdown parser + comparator) ────────
-        # Parses all docs/API-Endpoint-Ticket-Mapping*.md files, compares
-        # against the automated endpoint inventory, and computes the 7
-        # required metrics for Section 3C. Must run after
-        # collect_framework_inventory() so _FILE_TO_ENDPOINT is available.
-        cls.collect_documented_inventory()
-        cls.compute_api_inventory_metrics()
+        # Markdown sprint/ticket mapping and _FILE_TO_ENDPOINT are historical/
+        # diagnostic helpers only. They are deliberately NOT used to calculate
+        # current API coverage here.
 
         # ── Build all sections ────────────────────────────────────────
         # Sections 8, 9, 10 are internal-only and excluded from the

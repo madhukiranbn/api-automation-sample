@@ -19,7 +19,9 @@ class BulkProTestData:
 
     ENDPOINT_BULKPRO_APP = "/api/settings/applications"
     ENDPOINT_BULKPRO_MENUS = "/api/settings/bulkpro/config/menus"
-    ENDPOINT_BULKPRO_PARAMS = "/api/settings/bulkpro/config/params"
+    # ROUTE_MIGRATION: legacy /api/settings/bulkpro/config/params (HTTP 404) migrated
+    # to the current Swagger route /api/settings/params.
+    ENDPOINT_BULKPRO_PARAMS = "/api/settings/params"
 
     BULKPRO_APP_QUERY_PARAMS = {
         "isBulkProApp": "true",
@@ -43,7 +45,9 @@ class BulkProTestData:
 
     @staticmethod
     def get_bulkpro_param_endpoint(param_name: str) -> str:
-        return f"/api/settings/bulkpro/config/params/{param_name}"
+        # ROUTE_MIGRATION: legacy /api/settings/bulkpro/config/params/{paramName}
+        # migrated to /api/settings/params/{paramName} (current Swagger route).
+        return f"/api/settings/params/{param_name}"
 
     # ------------------------------------------------------------------ #
     # HTTP status codes
@@ -127,9 +131,11 @@ class BulkProTestData:
         "modifiedBy",
     ]
 
+    # CONTRACT_CLARIFICATION: new /api/settings/params route returns
+    # paramDescription (not paramDescr) and includes id, moduleId, modifiedAt.
     EXPECTED_PARAM_ITEM_FIELDS = [
         "paramName",
-        "paramDescr",
+        "paramDescription",
         "paramValue",
         "appName",
     ]
@@ -253,9 +259,20 @@ class BulkProTestData:
     def get_valid_update_param_payload(
         existing_param: dict,
     ) -> dict:
+        """
+        Build a valid PUT payload from an existing GET response entry.
+
+        ROUTE_MIGRATION fix: new /api/settings/params route uses 'paramDescription'
+        (not 'paramDescr') in both the GET response and the PUT request body.
+        The legacy /api/settings/bulkpro/config/params route used 'paramDescr'.
+        """
         return {
             "paramName": existing_param.get("paramName", ""),
-            "paramDescr": existing_param.get("paramDescr", ""),
+            # Support both old (paramDescr) and new (paramDescription) field names
+            "paramDescription": (
+                existing_param.get("paramDescription")
+                or existing_param.get("paramDescr", "")
+            ),
             "paramValue": existing_param.get("paramValue", ""),
             "appName": existing_param.get("appName", ""),
         }
@@ -265,8 +282,9 @@ class BulkProTestData:
         existing_param: dict,
         new_descr: str,
     ) -> dict:
+        """Build a PUT payload with a changed paramDescription for persistence testing."""
         payload = BulkProTestData.get_valid_update_param_payload(
             existing_param
         )
-        payload["paramDescr"] = new_descr
+        payload["paramDescription"] = new_descr
         return payload

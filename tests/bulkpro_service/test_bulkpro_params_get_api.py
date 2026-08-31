@@ -46,8 +46,12 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def bulkpro_client() -> APIClient:
-    """Create authenticated BulkPro Settings API client."""
-    client = APIClient(base_url=config.base_url_bulkpro_qa)
+    """
+    Authenticated Settings Service API client.
+    ROUTE_MIGRATION: /api/settings/params is on base_url_settings_qa
+    (not base_url_bulkpro_qa which was the legacy proxy route).
+    """
+    client = APIClient(base_url=config.base_url_settings_qa)
 
     auth_service = AuthService(config.base_url_frontend_qa)
     token = auth_service.generate_token()
@@ -219,8 +223,9 @@ class TestGetBulkProParamsAPI:
             assert isinstance(item["paramName"], str), (
                 f"paramName should be a string, got {type(item['paramName'])}"
             )
-            assert isinstance(item["paramDescr"], str), (
-                f"paramDescr should be a string, got {type(item['paramDescr'])}"
+            # CONTRACT_CLARIFICATION: new route uses paramDescription (not paramDescr)
+            assert isinstance(item["paramDescription"], (str, type(None))), (
+                f"paramDescription should be str or None, got {type(item['paramDescription'])}"
             )
             assert isinstance(item["paramValue"], str), (
                 f"paramValue should be a string, got {type(item['paramValue'])}"

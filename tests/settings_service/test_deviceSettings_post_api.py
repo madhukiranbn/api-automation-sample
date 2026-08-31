@@ -432,7 +432,15 @@ class TestCreateDeviceConfigurationAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    @pytest.mark.backend_bug
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT: Creating a duplicate device (same zoneId + "
+            "deviceNumber) returns HTTP 500 instead of a controlled client "
+            "error (400/409/422). Backend must handle the unique constraint "
+            "violation gracefully."
+        ),
+    )
     def test_create_device_with_duplicate_device_number_returns_error(
         self,
         settings_client,

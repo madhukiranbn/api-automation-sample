@@ -214,7 +214,7 @@ class TestPostLookupEntryAPI:
                 LookupEntryTestData.STATUS_UNPROCESSABLE_ENTITY,
                 LookupEntryTestData.STATUS_INTERNAL_SERVER_ERROR,
                 LookupEntryTestData.STATUS_OK,
-                LookupEntryTestData.STATUS_Conflict,
+                LookupEntryTestData.STATUS_CONFLICT,
             ],
         )
 
@@ -287,7 +287,7 @@ class TestPostLookupEntryAPI:
                 LookupEntryTestData.STATUS_BAD_REQUEST,
                 LookupEntryTestData.STATUS_UNPROCESSABLE_ENTITY,
                 LookupEntryTestData.STATUS_INTERNAL_SERVER_ERROR,
-                LookupEntryTestData.STATUS_Conflict, 
+                LookupEntryTestData.STATUS_CONFLICT,
             ],
         )
 

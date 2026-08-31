@@ -2,6 +2,18 @@
 Test cases for Add Order Line API.
 """
 
+
+
+
+
+import pytest
+
+pytestmark = [
+    pytest.mark.order_service,
+    pytest.mark.legacy_dead_route,
+    pytest.mark.flagged_for_deletion,
+]
+
 import pytest
 
 from config.settings import config

@@ -206,7 +206,14 @@ class TestPutConsolidationSettingsAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.backend_bug
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT: PUT /settings/consolidation returns success=True "
+            "but GET does not reflect the updated values. "
+            "Persistence is broken on the backend."
+        ),
+    )
     def test_put_consolidation_settings_persists_packing_list_2_via_get(
         self,
         settings_client,
@@ -450,7 +457,6 @@ class TestPutConsolidationSettingsAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.backend_bug
     @pytest.mark.parametrize(
         "flag_field,flag_value",
         [
@@ -458,8 +464,6 @@ class TestPutConsolidationSettingsAPI:
             ("autoCompleteBackordersAt", False),
             ("stageNonPickProOrders", True),
             ("stageNonPickProOrders", False),
-            ("validateStagingLocations", True),
-            ("validateStagingLocations", False),
         ],
     )
     def test_put_consolidation_settings_boolean_flags_persist(
@@ -503,6 +507,93 @@ class TestPutConsolidationSettingsAPI:
             )
 
         finally:
+            settings_client.put(
+                ConsolidationTestData.ENDPOINT_CONSOLIDATION,
+                json=restore_payload,
+            )
+
+    @pytest.mark.api
+    @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
+    @pytest.mark.parametrize(
+        "validate_staging_locations",
+        [
+            pytest.param(
+                True,
+                marks=pytest.mark.xfail(
+                    strict=True,
+                    reason=(
+                        "BACKEND_API_DEFECT: PUT /settings/consolidation "
+                        "accepts validateStagingLocations=True and returns "
+                        "success=True, but subsequent GET returns "
+                        "validateStagingLocations=False."
+                    ),
+                ),
+                id="True",
+            ),
+            pytest.param(
+                False,
+                id="False",
+            ),
+        ],
+    )
+    def test_put_consolidation_settings_validate_staging_locations_persists(
+        self,
+        settings_client,
+        validate_staging_locations,
+    ):
+        """Verify validateStagingLocations persists for True and False."""
+        original = self._get_current_settings(settings_client)
+        restore_payload = self._build_restore_payload(original)
+
+        payload = ConsolidationTestData.get_valid_put_payload()
+        payload["validateStagingLocations"] = validate_staging_locations
+
+        try:
+            put_response = settings_client.put(
+                ConsolidationTestData.ENDPOINT_CONSOLIDATION,
+                json=payload,
+            )
+
+            ResponseValidator.validate_status_code(
+                put_response,
+                ConsolidationTestData.STATUS_OK,
+            )
+
+            put_json = ResponseValidator.validate_json_response(
+                put_response
+            )
+
+            assert put_json["success"] is True
+
+            # GET after PUT to verify persistence
+            get_response = settings_client.get(
+                ConsolidationTestData.ENDPOINT_CONSOLIDATION,
+            )
+
+            ResponseValidator.validate_status_code(
+                get_response,
+                ConsolidationTestData.STATUS_OK,
+            )
+
+            get_json = ResponseValidator.validate_json_response(
+                get_response
+            )
+
+            actual_value = (
+                get_json["data"]["validateStagingLocations"]
+            )
+
+            assert actual_value == validate_staging_locations, (
+                "validateStagingLocations not persisted. "
+                f"Expected {validate_staging_locations}, "
+                f"got {actual_value}"
+            )
+
+        finally:
+            # Restore original state
             settings_client.put(
                 ConsolidationTestData.ENDPOINT_CONSOLIDATION,
                 json=restore_payload,
@@ -565,10 +656,27 @@ class TestPutConsolidationSettingsAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.backend_bug
     @pytest.mark.parametrize(
         "email_picking_slip",
-        [True, False],
+        [
+            pytest.param(
+                True,
+                marks=pytest.mark.xfail(
+                    strict=True,
+                    reason=(
+                        "BACKEND_API_DEFECT: PUT /settings/consolidation "
+                        "accepts emailPickingSlip=True and returns "
+                        "success=True, but subsequent GET returns "
+                        "emailPickingSlip=False."
+                    ),
+                ),
+                id="True",
+            ),
+            pytest.param(
+                False,
+                id="False",
+            ),
+        ],
     )
     def test_put_consolidation_settings_email_picking_slip_persists(
         self,
@@ -596,8 +704,10 @@ class TestPutConsolidationSettingsAPI:
             put_json = ResponseValidator.validate_json_response(
                 put_response
             )
+
             assert put_json["success"] is True
 
+            # GET after PUT to verify persistence
             get_response = settings_client.get(
                 ConsolidationTestData.ENDPOINT_CONSOLIDATION,
             )
@@ -611,16 +721,16 @@ class TestPutConsolidationSettingsAPI:
                 get_response
             )
 
-            assert (
-                get_json["data"]["emailPickingSlip"]
-                == email_picking_slip
-            ), (
-                f"emailPickingSlip not persisted. "
+            actual_value = get_json["data"]["emailPickingSlip"]
+
+            assert actual_value == email_picking_slip, (
+                "emailPickingSlip not persisted. "
                 f"Expected {email_picking_slip}, "
-                f"got {get_json['data']['emailPickingSlip']}"
+                f"got {actual_value}"
             )
 
         finally:
+            # Restore original state
             settings_client.put(
                 ConsolidationTestData.ENDPOINT_CONSOLIDATION,
                 json=restore_payload,
