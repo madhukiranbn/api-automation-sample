@@ -16,7 +16,22 @@ Covered scenarios:
 - Released order should be found under Completed
 """
 
+
+
+
+
 import pytest
+
+# NOTE_PP: GET /api/orders/by-number/{orderNumber} IS present in current Swagger catalog
+# (order|GET|/api/orders/by-number/{ordernumber}). This file tests that active route.
+# The legacy_dead_route / flagged_for_deletion markers were applied in error during
+# the bulk legacy-classification pass (2026-08-19). Corrected 2026-08-19.
+# NOTE_PP: GET /api/orders/by-number/{orderNumber} is present in current Swagger.
+# Fixture creates an automation-owned order through the current ottemp endpoint.
+# No legacy GET /api/orders/{id} dependency remains.
+pytestmark = [
+    pytest.mark.order_service,
+]
 
 from config.settings import config
 from services.api_client import APIClient
@@ -42,7 +57,12 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order_details(order_service_client) -> dict:
-    """Create order and return order details required for by-number API."""
+    """
+    Create an automation-owned Pending order and yield the details
+    required by GET /api/orders/by-number/{orderNumber}.
+
+    Cleanup: best-effort bulk-delete of automation-owned order only.
+    """
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     payload["sourceId"] = 3
@@ -55,32 +75,39 @@ def created_order_details(order_service_client) -> dict:
 
     ResponseValidator.validate_status_code(
         create_response,
-        [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
-        ],
+        CreateOrderTestData.STATUS_CREATED,
     )
 
     create_json = ResponseValidator.validate_json_response(create_response)
-    order_id = create_json["data"]
 
-    get_response = order_service_client.get(
-        f"/api/orders/{order_id}",
-    )
+    order_data = create_json["data"]
+    assert isinstance(order_data, dict)
+    assert order_data.get("id")
 
-    ResponseValidator.validate_status_code(
-        get_response,
-        CreateOrderTestData.STATUS_OK,
-    )
+    order_id = order_data["id"]
 
-    get_json = ResponseValidator.validate_json_response(get_response)
-
-    return {
+    yield {
         "order_id": order_id,
         "order_number": payload["orderNumber"],
-        "order_type": get_json["data"]["subStateDescription"],
+        "order_type": "Pending",
         "source_id": payload["sourceId"],
     }
+
+    # Best-effort cleanup of automation-owned data only.
+    try:
+        order_service_client.delete(
+            "/api/orders/bulk-delete",
+            json={
+                "items": [
+                    {
+                        "orderId": order_id,
+                        "orderLineIds": [],
+                    }
+                ]
+            },
+        )
+    except Exception:
+        pass
 
 
 class TestGetOrderByNumberAPI:
@@ -89,6 +116,8 @@ class TestGetOrderByNumberAPI:
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_with_pending_order_returns_200(
         self,
         order_service_client,
@@ -126,6 +155,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_response_structure(
         self,
         order_service_client,
@@ -158,7 +190,10 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
-    def test_get_order_by_number_with_invalid_order_number_returns_404_or_400(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_get_order_by_number_with_invalid_order_number_returns_404(
         self,
         order_service_client,
     ):
@@ -172,17 +207,23 @@ class TestGetOrderByNumberAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_OK,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["message"] == "Order 'INVALID_ORDER_NUMBER' not found."
+        assert json_data["errorCode"] == "ORDER_NOT_FOUND"
 
     
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_without_order_type_returns_200(
         self,
         order_service_client,
@@ -210,6 +251,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_without_source_id_returns_200(
         self,
         order_service_client,
@@ -237,6 +281,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_order_by_number_without_order_type_and_source_id_returns_200(
         self,
         order_service_client,
@@ -261,7 +308,10 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
-    def test_get_order_by_number_with_invalid_order_type_returns_404_or_400(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_get_order_by_number_with_invalid_order_type_returns_404(
         self,
         order_service_client,
         created_order_details,
@@ -276,16 +326,23 @@ class TestGetOrderByNumberAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_OK,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["errorCode"] == "ORDER_NOT_FOUND"
+        assert (
+            json_data["message"]
+            == f"Order '{created_order_details['order_number']}' not found."
         )
 
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.security
+    @pytest.mark.negative
     def test_get_order_by_number_without_auth_returns_401(
         self,
         created_order_details,
@@ -305,17 +362,17 @@ class TestGetOrderByNumberAPI:
             )
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            CreateOrderTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_get_released_order_by_number_with_pending_status_returns_404(
         self,
         order_service_client,
@@ -361,6 +418,9 @@ class TestGetOrderByNumberAPI:
 
     @pytest.mark.api
     @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_released_order_by_number_with_completed_status_returns_200(
         self,
         order_service_client,

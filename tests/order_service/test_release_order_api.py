@@ -55,6 +55,8 @@ class TestReleaseOrderAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_release_order_with_allow_partial_true_returns_success(
         self,
         order_service_client,
@@ -90,6 +92,9 @@ class TestReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_release_order_with_allow_partial_false_returns_success(
         self,
         order_service_client,
@@ -119,6 +124,9 @@ class TestReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_release_order_response_structure(
         self,
         order_service_client,
@@ -148,7 +156,10 @@ class TestReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
-    def test_release_order_with_invalid_order_number_returns_400_or_404(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_release_order_with_invalid_order_number_returns_404(
         self,
         order_service_client,
     ):
@@ -164,14 +175,21 @@ class TestReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_NOT_FOUND,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is False
+        assert json_data["message"] == "Order 'INVALID_ORDER_123' not found."
+        assert json_data["errorCode"] == "ORDER_NOT_FOUND"
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_release_order_with_blank_order_number_returns_400_or_404(
         self,
         order_service_client,
@@ -188,15 +206,22 @@ class TestReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_NOT_FOUND,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert "OrderNumber" in json_data["errors"]
+        assert "The OrderNumber field is required." in json_data["errors"]["OrderNumber"]
+        assert "OrderNumber must not be empty." in json_data["errors"]["OrderNumber"]
 
     @pytest.mark.api
     @pytest.mark.post
-    def test_release_order_without_order_number_returns_400_or_422(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_release_order_without_order_number_returns_400(
         self,
         order_service_client,
     ):
@@ -211,15 +236,21 @@ class TestReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                422,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert "OrderNumber" in json_data["errors"]
+        assert "The OrderNumber field is required." in json_data["errors"]["OrderNumber"]
 
     @pytest.mark.api
     @pytest.mark.post
-    def test_release_order_with_null_order_number_returns_400_or_422(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_release_order_with_null_order_number_returns_400(
         self,
         order_service_client,
     ):
@@ -235,14 +266,20 @@ class TestReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                422,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert "OrderNumber" in json_data["errors"]
+        assert "The OrderNumber field is required." in json_data["errors"]["OrderNumber"]
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_release_order_with_no_body_returns_400(
         self,
         order_service_client,
@@ -259,6 +296,9 @@ class TestReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_release_same_order_again_returns_400(
         self,
         order_service_client,
@@ -310,6 +350,7 @@ class TestReleaseOrderAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.security
+    @pytest.mark.negative
     def test_release_order_without_auth_returns_401(
         self,
         created_order_number,
@@ -331,11 +372,8 @@ class TestReleaseOrderAPI:
             )
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            CreateOrderTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()

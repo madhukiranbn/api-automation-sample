@@ -1,0 +1,964 @@
+{
+  "service": "bulkpro",
+  "generated": "2026-08-10",
+  "operation_count": 6,
+  "keys": [
+    "bulkpro|DELETE|/api/settings/bulkpro/app/{id}",
+    "bulkpro|DELETE|/api/settings/bulkpro/config/menus/{id}",
+    "bulkpro|GET|/api/settings/bulkpro/app",
+    "bulkpro|GET|/api/settings/bulkpro/config/menus",
+    "bulkpro|PUT|/api/settings/bulkpro/app/{id}",
+    "bulkpro|PUT|/api/settings/bulkpro/config/menus/{id}"
+  ],
+  "entries": {
+    "bulkpro|GET|/api/settings/bulkpro/app": {
+      "key": "bulkpro|GET|/api/settings/bulkpro/app",
+      "service": "bulkpro",
+      "method": "GET",
+      "path": "/api/settings/bulkpro/App",
+      "normalized_path": "/api/settings/bulkpro/app",
+      "operationId": "",
+      "tag": "BulkProApp",
+      "tags": [
+        "BulkProApp"
+      ],
+      "summary": "",
+      "deprecated": false,
+      "auth": "Bearer",
+      "path_params": [],
+      "query_params": [],
+      "body_ref": null,
+      "body_fields": [],
+      "body_example": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Entries found and returned.",
+          "ref": "BulkProAppResponseIReadOnlyListApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "array",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data",
+              "type": "array",
+              "nullable": true
+            },
+            {
+              "field": "data[].id",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].appName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data[].licenseKey",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data[].appUrl",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data[].appDisplayName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data[].appOrder",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].appVersion",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data[].status",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data[].isActive",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].userSecurityEnabled",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].wsSecurityEnabled",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].sessionTimeoutMinutes",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].createdDate",
+              "type": "string (date-time)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data[].modifiedDate",
+              "type": "string (date-time)",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "404",
+          "description": "No entries exist for this tenant.",
+          "ref": "StringApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "401",
+          "description": "Unauthorized \u2014 missing or invalid JWT.",
+          "ref": null,
+          "fields": []
+        },
+        {
+          "status": "500",
+          "description": "Unexpected server error.",
+          "ref": null,
+          "fields": []
+        }
+      ],
+      "inverse": "N/A (read-only)"
+    },
+    "bulkpro|PUT|/api/settings/bulkpro/app/{id}": {
+      "key": "bulkpro|PUT|/api/settings/bulkpro/app/{id}",
+      "service": "bulkpro",
+      "method": "PUT",
+      "path": "/api/settings/bulkpro/App/{id}",
+      "normalized_path": "/api/settings/bulkpro/app/{id}",
+      "operationId": "",
+      "tag": "BulkProApp",
+      "tags": [
+        "BulkProApp"
+      ],
+      "summary": "",
+      "deprecated": false,
+      "auth": "Bearer",
+      "path_params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "description": "Primary key of the entry to update.",
+          "default": null
+        }
+      ],
+      "query_params": [],
+      "body_ref": "UpdateBulkProAppRequest",
+      "body_fields": [
+        {
+          "field": "licenseKey",
+          "type": "string",
+          "required": false,
+          "nullable": true
+        },
+        {
+          "field": "appUrl",
+          "type": "string",
+          "required": false,
+          "nullable": true
+        },
+        {
+          "field": "appDisplayName",
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "constraints": "minLength: 1"
+        },
+        {
+          "field": "appOrder",
+          "type": "integer (int32)",
+          "required": false,
+          "nullable": false
+        },
+        {
+          "field": "appVersion",
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "constraints": "maxLength: 20; minLength: 1"
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "constraints": "maxLength: 50; minLength: 1"
+        },
+        {
+          "field": "isActive",
+          "type": "boolean",
+          "required": false,
+          "nullable": false
+        },
+        {
+          "field": "userSecurityEnabled",
+          "type": "boolean",
+          "required": false,
+          "nullable": false
+        },
+        {
+          "field": "wsSecurityEnabled",
+          "type": "boolean",
+          "required": false,
+          "nullable": false
+        },
+        {
+          "field": "sessionTimeoutMinutes",
+          "type": "integer (int32)",
+          "required": false,
+          "nullable": false
+        }
+      ],
+      "body_example": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Entry updated successfully.",
+          "ref": "BulkProAppResponseApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "object (BulkProAppResponse)",
+              "required": false,
+              "ref": "BulkProAppResponse"
+            },
+            {
+              "field": "data.id",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.appName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.licenseKey",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.appUrl",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.appDisplayName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.appOrder",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.appVersion",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.status",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.isActive",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.userSecurityEnabled",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.wsSecurityEnabled",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.sessionTimeoutMinutes",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.createdDate",
+              "type": "string (date-time)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.modifiedDate",
+              "type": "string (date-time)",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "400",
+          "description": "Validation error in request body.",
+          "ref": "StringApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "404",
+          "description": "No entry found for the supplied id.",
+          "ref": "StringApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "401",
+          "description": "Unauthorized \u2014 missing or invalid JWT.",
+          "ref": null,
+          "fields": []
+        },
+        {
+          "status": "500",
+          "description": "Unexpected server error.",
+          "ref": null,
+          "fields": []
+        }
+      ],
+      "inverse": "N/A (update is self-reverting; capture original then restore)"
+    },
+    "bulkpro|DELETE|/api/settings/bulkpro/app/{id}": {
+      "key": "bulkpro|DELETE|/api/settings/bulkpro/app/{id}",
+      "service": "bulkpro",
+      "method": "DELETE",
+      "path": "/api/settings/bulkpro/App/{id}",
+      "normalized_path": "/api/settings/bulkpro/app/{id}",
+      "operationId": "",
+      "tag": "BulkProApp",
+      "tags": [
+        "BulkProApp"
+      ],
+      "summary": "",
+      "deprecated": false,
+      "auth": "Bearer",
+      "path_params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "description": "Primary key of the entry to delete.",
+          "default": null
+        }
+      ],
+      "query_params": [],
+      "body_ref": null,
+      "body_fields": [],
+      "body_example": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Entry deleted successfully.",
+          "ref": "BooleanApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "404",
+          "description": "No entry found for the supplied id.",
+          "ref": "BooleanApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "401",
+          "description": "Unauthorized \u2014 missing or invalid JWT.",
+          "ref": null,
+          "fields": []
+        },
+        {
+          "status": "500",
+          "description": "Unexpected server error.",
+          "ref": null,
+          "fields": []
+        }
+      ],
+      "inverse": "N/A (delete is the inverse operation)"
+    },
+    "bulkpro|GET|/api/settings/bulkpro/config/menus": {
+      "key": "bulkpro|GET|/api/settings/bulkpro/config/menus",
+      "service": "bulkpro",
+      "method": "GET",
+      "path": "/api/settings/bulkpro/config/menus",
+      "normalized_path": "/api/settings/bulkpro/config/menus",
+      "operationId": "",
+      "tag": "BulkProMenuSettings",
+      "tags": [
+        "BulkProMenuSettings"
+      ],
+      "summary": "Returns all BulkPro menu entries for the authenticated tenant, ordered by DisplayOrder.\nReplaces legacy MENULIST operation.",
+      "deprecated": false,
+      "auth": "Bearer",
+      "path_params": [],
+      "query_params": [],
+      "body_ref": null,
+      "body_fields": [],
+      "body_example": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "OK",
+          "ref": "BulkProMenusResponseApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "object (BulkProMenusResponse)",
+              "required": false,
+              "ref": "BulkProMenusResponse"
+            },
+            {
+              "field": "data.menus",
+              "type": "array",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus",
+              "type": "array",
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].id",
+              "type": "string (uuid)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.menus[].appID",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.menus[].appName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].menuName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].menuDisplayName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].menuUrl",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].parentMenuName",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].status",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "data.menus[].displayOrder",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data.menus[].userSecurity",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "inverse": "N/A (read-only)"
+    },
+    "bulkpro|PUT|/api/settings/bulkpro/config/menus/{id}": {
+      "key": "bulkpro|PUT|/api/settings/bulkpro/config/menus/{id}",
+      "service": "bulkpro",
+      "method": "PUT",
+      "path": "/api/settings/bulkpro/config/menus/{menuName}",
+      "normalized_path": "/api/settings/bulkpro/config/menus/{id}",
+      "operationId": "",
+      "tag": "BulkProMenuSettings",
+      "tags": [
+        "BulkProMenuSettings"
+      ],
+      "summary": "Updates an existing BulkPro menu entry by its menu name.\nReplaces legacy MENUUPD operation.",
+      "deprecated": false,
+      "auth": "Bearer",
+      "path_params": [
+        {
+          "name": "menuName",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "default": null
+        }
+      ],
+      "query_params": [],
+      "body_ref": "UpdateBulkProMenuRequest",
+      "body_fields": [
+        {
+          "field": "appID",
+          "type": "integer (int32)",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "field": "menuDisplayName",
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "constraints": "maxLength: 255; minLength: 1"
+        },
+        {
+          "field": "menuUrl",
+          "type": "string",
+          "required": false,
+          "nullable": true,
+          "constraints": "maxLength: 255"
+        },
+        {
+          "field": "parentMenuName",
+          "type": "string",
+          "required": false,
+          "nullable": true,
+          "constraints": "maxLength: 255"
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "required": false,
+          "nullable": true,
+          "constraints": "maxLength: 255"
+        },
+        {
+          "field": "displayOrder",
+          "type": "integer (int32)",
+          "required": false,
+          "nullable": false
+        },
+        {
+          "field": "userSecurity",
+          "type": "boolean",
+          "required": false,
+          "nullable": false
+        }
+      ],
+      "body_example": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "OK",
+          "ref": "BooleanApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "404",
+          "description": "Not Found",
+          "ref": "ProblemDetails",
+          "fields": [
+            {
+              "field": "type",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "title",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "status",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "detail",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "instance",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "inverse": "N/A (update is self-reverting; capture original then restore)"
+    },
+    "bulkpro|DELETE|/api/settings/bulkpro/config/menus/{id}": {
+      "key": "bulkpro|DELETE|/api/settings/bulkpro/config/menus/{id}",
+      "service": "bulkpro",
+      "method": "DELETE",
+      "path": "/api/settings/bulkpro/config/menus/{menuName}",
+      "normalized_path": "/api/settings/bulkpro/config/menus/{id}",
+      "operationId": "",
+      "tag": "BulkProMenuSettings",
+      "tags": [
+        "BulkProMenuSettings"
+      ],
+      "summary": "Deletes a BulkPro menu entry by its menu name.\nReplaces legacy MENUDEL operation.",
+      "deprecated": false,
+      "auth": "Bearer",
+      "path_params": [
+        {
+          "name": "menuName",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "default": null
+        }
+      ],
+      "query_params": [],
+      "body_ref": null,
+      "body_fields": [],
+      "body_example": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "OK",
+          "ref": "BooleanApiResponse",
+          "fields": [
+            {
+              "field": "success",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "data",
+              "type": "boolean",
+              "required": false,
+              "nullable": false
+            },
+            {
+              "field": "message",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "errorCode",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        },
+        {
+          "status": "404",
+          "description": "Not Found",
+          "ref": "ProblemDetails",
+          "fields": [
+            {
+              "field": "type",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "title",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "status",
+              "type": "integer (int32)",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "detail",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            },
+            {
+              "field": "instance",
+              "type": "string",
+              "required": false,
+              "nullable": true
+            }
+          ]
+        }
+      ],
+      "inverse": "N/A (delete is the inverse operation)"
+    }
+  }
+}

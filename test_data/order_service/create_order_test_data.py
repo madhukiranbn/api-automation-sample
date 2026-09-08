@@ -10,7 +10,7 @@ from uuid import uuid4
 class CreateOrderTestData:
     """Create Order API test data."""
 
-    ENDPOINT_CREATE_ORDER = "/api/orders"
+    ENDPOINT_CREATE_ORDER = "/api/orders/OrderManager/ottemp"
 
     STATUS_CREATED = 201
     STATUS_OK = 200
