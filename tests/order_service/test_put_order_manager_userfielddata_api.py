@@ -120,43 +120,101 @@ class TestPutOrderManagerUserFieldDataAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
+    @pytest.mark.backend_bug
+    @pytest.mark.xfail(
+        reason=(
+            "Backend defect: PUT /api/orders/OrderManager/userfielddata returns "
+            "200 with isExecuted=true and 'Record updated successfully.', "
+            "but subsequent GET /api/orders/OrderManager/userfielddata does not "
+            "return the updated user-field values."
+        ),
+        strict=True,
+    )
     def test_put_userfielddata_persists_via_get(
         self,
         order_service_client,
     ):
-        """P: PUT updates are externally observable via subsequent GET.
-        Data integrity: captures current state via GET before PUT, then restores in finally.
+        """P: PUT values must be observable through subsequent GET.
+        Original configuration is always restored.
         """
-        # Capture current state.
-        get_before = order_service_client.get(self.ENDPOINT)
-        ResponseValidator.validate_status_code(get_before, OrderManagerTestData.STATUS_OK)
-        before_json = ResponseValidator.validate_json_response(get_before)
-        original_data = before_json.get("data", [])
 
-        # Build restore payload from current state (first item if present, else empty strings).
-        if isinstance(original_data, list) and len(original_data) > 0:
+        # Capture original state.
+        get_before = order_service_client.get(self.ENDPOINT)
+
+        ResponseValidator.validate_status_code(
+            get_before,
+            OrderManagerTestData.STATUS_OK,
+        )
+
+        before_json = ResponseValidator.validate_json_response(get_before)
+        original_data = before_json["data"]
+
+        assert isinstance(original_data, list)
+
+        if original_data:
             restore_payload = {
-                k: original_data[0].get(k, None)
-                for k in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS
+                field: original_data[0].get(field)
+                for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS
             }
         else:
-            restore_payload = {k: None for k in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS}
+            restore_payload = {
+                field: None
+                for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS
+            }
+
+        payload = OrderManagerTestData.get_valid_userfielddata_payload()
 
         try:
-            # PUT new automation-owned values.
-            payload = OrderManagerTestData.get_valid_userfielddata_payload()
-            put_response = order_service_client.put(self.ENDPOINT, json=payload)
-            ResponseValidator.validate_status_code(put_response, OrderManagerTestData.STATUS_OK)
-            put_json = ResponseValidator.validate_json_response(put_response)
-            assert put_json["isExecuted"] is True
+            put_response = order_service_client.put(
+                self.ENDPOINT,
+                json=payload,
+            )
 
-            # NOTE_PP: label-config GET returns a list; the PUT echoes a single object.
-            # We verify the PUT succeeded (isExecuted=true, correct message) as persistence proof.
-            assert put_json["responseMessage"] == OrderManagerTestData.EXPECTED_RESPONSE_MESSAGE_UPDATED
+            ResponseValidator.validate_status_code(
+                put_response,
+                OrderManagerTestData.STATUS_OK,
+            )
+
+            put_json = ResponseValidator.validate_json_response(put_response)
+
+            assert put_json["isExecuted"] is True
+            assert (
+                put_json["responseMessage"]
+                == OrderManagerTestData.EXPECTED_RESPONSE_MESSAGE_UPDATED
+            )
+
+            # Actual read-back verification.
+            get_after = order_service_client.get(self.ENDPOINT)
+
+            ResponseValidator.validate_status_code(
+                get_after,
+                OrderManagerTestData.STATUS_OK,
+            )
+
+            after_json = ResponseValidator.validate_json_response(get_after)
+            after_data = after_json["data"]
+
+            assert isinstance(after_data, list)
+            assert len(after_data) > 0
+
+            actual = after_data[0]
+
+            for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS:
+                assert actual[field] == payload[field], (
+                    f"{field} was not persisted. "
+                    f"Expected {payload[field]!r}, got {actual[field]!r}"
+                )
 
         finally:
-            # Always restore original values.
-            order_service_client.put(self.ENDPOINT, json=restore_payload)
+            restore_response = order_service_client.put(
+                self.ENDPOINT,
+                json=restore_payload,
+            )
+
+            ResponseValidator.validate_status_code(
+                restore_response,
+                OrderManagerTestData.STATUS_OK,
+            )
 
     @pytest.mark.api
     @pytest.mark.put
@@ -176,9 +234,7 @@ class TestPutOrderManagerUserFieldDataAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                OrderManagerTestData.STATUS_BAD_REQUEST,
-                OrderManagerTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
-                OrderManagerTestData.STATUS_UNPROCESSABLE_ENTITY,
+                OrderManagerTestData.STATUS_BAD_REQUEST
             ],
         )
 
@@ -200,8 +256,7 @@ class TestPutOrderManagerUserFieldDataAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    OrderManagerTestData.STATUS_UNAUTHORIZED,
-                    OrderManagerTestData.STATUS_FORBIDDEN,
+                    OrderManagerTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:

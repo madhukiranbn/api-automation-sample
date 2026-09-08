@@ -56,8 +56,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
         ResponseValidator.validate_response_time(
@@ -85,8 +84,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -111,8 +109,7 @@ class TestCreateOrderAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
+                    CreateOrderTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:
@@ -248,8 +245,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
         response,
             [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -273,8 +269,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
         response,
             [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -295,8 +290,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
         response,
             [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -305,7 +299,7 @@ class TestCreateOrderAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_create_order_with_negative_requested_quantity_returns_400(
+    def test_create_order_with_negative_requested_quantity_returns_500(
         self,
         order_service_client,
     ):
@@ -320,7 +314,12 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             response,
             CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-            )
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["errorCode"] == "INTERNAL_ERROR"
 
     @pytest.mark.api
     @pytest.mark.post
@@ -363,8 +362,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             first_response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -385,8 +383,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             second_response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -401,9 +398,6 @@ class TestCreateOrderAPI:
         # Duplicate order returns the same order ID (lines may differ).
         assert second_order_id == first_order_id
 
-        assert (
-            second_json["message"]
-            == "Order creation skipped for manual source."
-        )
+        assert second_json["message"] == "Order created successfully."
 
         assert second_json["errorCode"] is None

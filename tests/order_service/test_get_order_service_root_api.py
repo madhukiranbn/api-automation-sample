@@ -18,23 +18,17 @@ import pytest
 
 from config.settings import config
 from services.api_client import APIClient
-from services.auth_service import AuthService
 from utils.validators import ResponseValidator
 
 
 @pytest.fixture(scope="function")
 def order_service_client() -> APIClient:
-    """Create Order Service API client with a dynamic bearer token."""
+    """Create Order Service API client."""
     client = APIClient(base_url=config.base_url)
-
-    auth_service = AuthService(config.base_url_frontend_qa)
-    token = auth_service.generate_token()
-    client.set_auth_token(token)
 
     yield client
 
     client.close()
-    auth_service.close()
 
 
 class TestGetOrderServiceRootAPI:
@@ -86,9 +80,10 @@ class TestGetOrderServiceRootAPI:
         )
 
         # Body may be a JSON string ("Order Service Running") or plain text.
-        body = response.text
-        assert "Order Service" in body or "order service" in body.lower(), (
-            f"Expected 'Order Service' in root response body, got: {body!r}"
+        body = response.text.strip().strip('"')
+
+        assert body == "Order Service Running", (
+            f"Expected exact root response 'Order Service Running', got: {response.text!r}"
         )
 
     @pytest.mark.api

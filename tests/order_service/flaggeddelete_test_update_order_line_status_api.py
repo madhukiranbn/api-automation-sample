@@ -60,7 +60,10 @@ def created_order_with_line(order_service_client) -> dict:
     )
 
     create_json = ResponseValidator.validate_json_response(create_response)
-    order_id = create_json["data"]
+    # POST /api/orders/OrderManager/ottemp returns data={"id":"...", "lines":[...]}
+    # Extract only the UUID string -- never interpolate a dict into a URL path param.
+    _order_data = create_json["data"]
+    order_id = _order_data["id"] if isinstance(_order_data, dict) else _order_data
 
     get_response = order_service_client.get(
         f"/api/orders/{order_id}",

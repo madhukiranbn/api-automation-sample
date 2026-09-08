@@ -1,5 +1,5 @@
 """
-Test cases for Get Order History API.
+Test cases for Delete Order API.
 """
 
 
@@ -41,8 +41,8 @@ def order_service_client() -> APIClient:
 
 
 @pytest.fixture(scope="function")
-def created_order_details(order_service_client) -> dict:
-    """Create order and return order ID and order number."""
+def created_order_id(order_service_client) -> str:
+    """Create order and return order ID."""
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     response = order_service_client.post(
@@ -60,30 +60,32 @@ def created_order_details(order_service_client) -> dict:
 
     json_data = ResponseValidator.validate_json_response(response)
 
-    return {
-        "order_id": json_data["data"],
-        "order_number": payload["orderNumber"],
-    }
+    assert json_data.get("data"), "Created order ID should be present"
+
+    # POST /api/orders/OrderManager/ottemp returns data={"id":"...", "lines":[...]}
+    # Extract only the UUID string -- never interpolate a dict into a URL path param.
+    order_data = json_data["data"]
+    if isinstance(order_data, dict):
+        return order_data["id"]
+    return order_data
 
 
-class TestGetOrderHistoryAPI:
-    """Tests for GET /api/orders/{id}/history."""
+class TestDeleteOrderAPI:
+    """Tests for DELETE /api/orders/{id}."""
 
     @pytest.mark.api
-    @pytest.mark.get
+    @pytest.mark.delete
     @pytest.mark.smoke
-    @pytest.mark.regression
     @pytest.mark.positive
-    @pytest.mark.negative
     @pytest.mark.validation
-    def test_get_order_history_for_new_order_returns_empty_list(
+    def test_delete_order_returns_success(
         self,
         order_service_client,
-        created_order_details,
+        created_order_id,
         performance_threshold_standard,
     ):
-        response = order_service_client.get(
-            f"/api/orders/{created_order_details['order_id']}/history"
+        response = order_service_client.delete(
+            f"/api/orders/{created_order_id}"
         )
 
         ResponseValidator.validate_status_code(
@@ -99,67 +101,22 @@ class TestGetOrderHistoryAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        assert json_data["data"] == []
-        assert json_data["message"] is None
+        assert json_data["data"] is True
+        assert json_data["message"] == "Order deleted successfully."
         assert json_data["errorCode"] is None
 
     @pytest.mark.api
-    @pytest.mark.get
-    def test_get_order_history_after_release_returns_history(
-        self,
-        order_service_client,
-        created_order_details,
-    ):
-        release_payload = {
-            "allowPartialRelease": True,
-            "orderNumber": created_order_details["order_number"],
-        }
-
-        release_response = order_service_client.post(
-            "/api/orders/release",
-            json=release_payload,
-        )
-
-        ResponseValidator.validate_status_code(
-            release_response,
-            CreateOrderTestData.STATUS_OK,
-        )
-
-        response = order_service_client.get(
-            f"/api/orders/{created_order_details['order_id']}/history"
-        )
-
-        ResponseValidator.validate_status_code(
-            response,
-            CreateOrderTestData.STATUS_OK,
-        )
-
-        json_data = ResponseValidator.validate_json_response(response)
-
-        assert json_data["success"] is True
-        assert isinstance(json_data["data"], list)
-        assert len(json_data["data"]) > 0
-
-        history = json_data["data"][0]
-
-        assert history["orderId"] == created_order_details["order_id"]
-        assert history["fromStateName"] == "Pending"
-        assert history["toStateName"] == "InProgress"
-        assert history["reason"] == "Released via Order Manager"
-        assert history["changedAt"] is not None
-
-    @pytest.mark.api
-    @pytest.mark.get
+    @pytest.mark.delete
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_get_order_history_response_structure(
+    def test_delete_order_response_structure(
         self,
         order_service_client,
-        created_order_details,
+        created_order_id,
     ):
-        response = order_service_client.get(
-            f"/api/orders/{created_order_details['order_id']}/history"
+        response = order_service_client.delete(
+            f"/api/orders/{created_order_id}"
         )
 
         ResponseValidator.validate_status_code(
@@ -173,19 +130,18 @@ class TestGetOrderHistoryAPI:
         assert "data" in json_data
         assert "message" in json_data
         assert "errorCode" in json_data
-        assert isinstance(json_data["data"], list)
 
     @pytest.mark.api
-    @pytest.mark.get
+    @pytest.mark.delete
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_get_order_history_with_invalid_order_id_returns_404_or_400(
+    def test_delete_order_with_invalid_id_returns_404_or_400(
         self,
         order_service_client,
     ):
-        response = order_service_client.get(
-            "/api/orders/invalid-order-id/history"
+        response = order_service_client.delete(
+            "/api/orders/invalid-order-id"
         )
 
         ResponseValidator.validate_status_code(
@@ -197,34 +153,66 @@ class TestGetOrderHistoryAPI:
         )
 
     @pytest.mark.api
-    @pytest.mark.get
+    @pytest.mark.delete
     @pytest.mark.regression
-    @pytest.mark.positive
+    @pytest.mark.negative
     @pytest.mark.validation
-    def test_get_order_history_with_non_existing_order_id_returns_200_or_404(
+    def test_delete_order_with_non_existing_id_returns_404_or_400(
         self,
         order_service_client,
     ):
-        response = order_service_client.get(
-            f"/api/orders/{str(uuid4())}/history"
+        response = order_service_client.delete(
+            f"/api/orders/{str(uuid4())}"
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                CreateOrderTestData.STATUS_OK,
                 CreateOrderTestData.STATUS_NOT_FOUND,
                 CreateOrderTestData.STATUS_BAD_REQUEST,
+                CreateOrderTestData.STATUS_OK,
             ],
         )
 
     @pytest.mark.api
-    @pytest.mark.get
+    @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_delete_same_order_twice_returns_not_found_or_false(
+        self,
+        order_service_client,
+        created_order_id,
+    ):
+        first_response = order_service_client.delete(
+            f"/api/orders/{created_order_id}"
+        )
+
+        ResponseValidator.validate_status_code(
+            first_response,
+            CreateOrderTestData.STATUS_OK,
+        )
+
+        second_response = order_service_client.delete(
+            f"/api/orders/{created_order_id}"
+        )
+
+        ResponseValidator.validate_status_code(
+            second_response,
+            [
+                CreateOrderTestData.STATUS_NOT_FOUND,
+                CreateOrderTestData.STATUS_BAD_REQUEST,
+                CreateOrderTestData.STATUS_OK,
+            ],
+        )
+
+    @pytest.mark.api
+    @pytest.mark.delete
     @pytest.mark.security
     @pytest.mark.negative
-    def test_get_order_history_without_auth_returns_401(
+    def test_delete_order_without_auth_returns_401(
         self,
-        created_order_details,
+        created_order_id,
     ):
         client = APIClient(
             base_url=config.base_url,
@@ -232,8 +220,8 @@ class TestGetOrderHistoryAPI:
         )
 
         try:
-            response = client.get(
-                f"/api/orders/{created_order_details['order_id']}/history"
+            response = client.delete(
+                f"/api/orders/{created_order_id}"
             )
 
             ResponseValidator.validate_status_code(

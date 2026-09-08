@@ -317,8 +317,7 @@ class TestBulkDeleteOrderLinesAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                BulkOrderLinesTestData.STATUS_NOT_FOUND,
-                BulkOrderLinesTestData.STATUS_BAD_REQUEST,
+                BulkOrderLinesTestData.STATUS_NOT_FOUND
             ],
         )
 
@@ -345,8 +344,7 @@ class TestBulkDeleteOrderLinesAPI:
             response,
             [
                 BulkOrderLinesTestData.STATUS_BAD_REQUEST,
-                422,
-                BulkOrderLinesTestData.STATUS_INTERNAL_SERVER_ERROR,
+                422
             ],
         )
 

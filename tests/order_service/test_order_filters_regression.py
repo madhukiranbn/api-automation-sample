@@ -42,13 +42,22 @@ def order_service_client() -> APIClient:
 @pytest.fixture(scope="function")
 def created_order(order_service_client) -> dict:
     """
-    Create a new order with all trackable values and return them.
-    Used as setup for filter validation tests.
+    Create an automation-owned order for regression filter testing.
+
+    The order is deleted automatically after the test completes.
+
+    Yields:
+        dict:
+            - order_id
+            - order_number
+            - notes
+            - required_date
+            - priority
     """
-    order_number  = OrdersFilterTestData.generate_order_number()
-    notes         = OrdersFilterTestData.generate_notes()
+    order_number = OrdersFilterTestData.generate_order_number()
+    notes = OrdersFilterTestData.generate_notes()
     required_date = OrdersFilterTestData.get_future_required_date(days=10)
-    priority      = 3
+    priority = 3
 
     payload = OrdersFilterTestData.get_create_order_payload(
         order_number=order_number,
@@ -62,25 +71,50 @@ def created_order(order_service_client) -> dict:
         json=payload,
     )
 
+    # POST /api/orders/OrderManager/ottemp -> exact 201
     ResponseValidator.validate_status_code(
         response,
-        [
-            OrdersFilterTestData.STATUS_OK,
-            OrdersFilterTestData.STATUS_CREATED,
-        ],
+        OrdersFilterTestData.STATUS_CREATED,
     )
 
     json_data = ResponseValidator.validate_json_response(response)
 
-    assert json_data.get("data"), "Created order ID should be present"
+    assert json_data["success"] is True
+    assert isinstance(json_data["data"], dict)
+    assert isinstance(json_data["data"]["id"], str)
+    assert json_data["data"]["id"], "Created order ID must not be empty"
 
-    return {
-        "order_id":     (json_data["data"]["id"] if isinstance(json_data["data"], dict) else json_data["data"]),
+    order_id = json_data["data"]["id"]
+
+    created = {
+        "order_id": order_id,
         "order_number": order_number,
-        "notes":        notes,
+        "notes": notes,
         "required_date": required_date,
-        "priority":     priority,
+        "priority": priority,
     }
+
+    try:
+        yield created
+
+    finally:
+        # Delete only the automation-owned order created by this fixture.
+        cleanup_response = order_service_client.delete(
+            OrdersFilterTestData.ENDPOINT_BULK_DELETE_ORDERS,
+            json={
+                "items": [
+                    {
+                        "orderId": order_id,
+                        "orderLineIds": [],
+                    }
+                ]
+            },
+        )
+
+        ResponseValidator.validate_status_code(
+            cleanup_response,
+            OrdersFilterTestData.STATUS_OK,
+        )
 
 
 # ======================================================================

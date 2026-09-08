@@ -1,14 +1,14 @@
 """
-PickPro 2.0 — API Automation Enterprise Dashboard Report Generator (Registry-Based V2).
+PickPro 2.0  -  API Automation Enterprise Dashboard Report Generator (Registry-Based V2).
 
 Purpose
--------
+---
 Generate the client-facing HTML execution/coverage dashboard without allowing
 test-file names, historical diffs, sprint metadata, or hardcoded counters to
 silently become the API-coverage source of truth.
 
 Coverage source-of-truth hierarchy
-----------------------------------
+---
 1. api-coverage/current/operation-registry.json
 2. api-coverage/current/*-operation-registry.json
 3. TEMPORARY migration fallback: latest "Accepted <Service> Baseline" in
@@ -32,7 +32,7 @@ PENDING_WORK:
     PARTIAL + BLOCKED + NOT_AUTOMATED
 
 Important rules
----------------
+---
 - A Python test file is NOT an API.
 - A test-data endpoint constant is NOT automation evidence.
 - A passing test alone is NOT AUTOMATED_VERIFIED.
@@ -80,10 +80,10 @@ from pathlib import Path
 #
 # Therefore:
 #   parents[1] -> AutomationRepo
-#   parents[2] -> repository root
+#   parents[1] -> automation repository root
 REPORT_FILE = Path(__file__).resolve()
 AUTOMATION_REPO_ROOT = REPORT_FILE.parents[1]
-REPO_ROOT = REPORT_FILE.parents[2]
+REPO_ROOT = REPORT_FILE.parents[1]
 
 COVERAGE_ROOT = REPO_ROOT / "api-coverage"
 CURRENT_COVERAGE_ROOT = COVERAGE_ROOT / "current"
@@ -107,6 +107,8 @@ REPORTING_SERVICES = (
     "Settings Service",
     "BulkPro Service",
     "Inventory Service",
+    "Event Service",
+    "Employee Service",
 )
 
 SERVICE_SLUG_TO_NAME = {
@@ -114,6 +116,8 @@ SERVICE_SLUG_TO_NAME = {
     "settings": "Settings Service",
     "bulkpro": "BulkPro Service",
     "inventory": "Inventory Service",
+    "event": "Event Service",
+    "employee": "Employee Service",
 }
 
 SERVICE_NAME_TO_SLUG = {
@@ -148,10 +152,23 @@ TEST_CASE_COVERAGE_DATA: dict = {
 
 
 # ======================================================================
-# ① Sprint Metrics — centralised sprint-by-sprint delivery data.
+# ^ Sprint Metrics  -  centralised sprint-by-sprint delivery data.
 #    Update SPRINT_DATA as each sprint completes.
-#    All dashboard totals and percentages are calculated automatically
-#    from this single data structure — no other changes needed.
+# ======================================================================
+# Historical sprint delivery metadata
+#
+# IMPORTANT:
+# This structure is retained only for historical/internal reporting.
+#
+# It MUST NOT determine:
+#   - current Swagger operation counts
+#   - AUTOMATED_VERIFIED counts
+#   - pending API counts
+#   - current API coverage percentages
+#
+# Current API coverage comes exclusively from the canonical
+# operation registry when available.
+# ======================================================================
 #
 #    Each sprint entry:
 #      "sprint":     Sprint label (string)
@@ -163,7 +180,7 @@ TEST_CASE_COVERAGE_DATA: dict = {
 
 SPRINT_DATA: list = [
     {
-        "sprint": "Sprint 1–11",
+        "sprint": "Sprint 111",
         "apis": [
             # Order Service (19 APIs)
             {"method": "POST",   "endpoint": "/api/orders",                                  "service": "Order Service",    "tcs": 14},
@@ -287,7 +304,7 @@ SPRINT_DATA: list = [
 ]
 
 # ======================================================================
-# ② Endpoint registry — populated automatically from pytest markers.
+# * Endpoint registry  -  populated automatically from pytest markers.
 #    You can also pre-register endpoints here as a fallback.
 #    Format:
 #      "METHOD /path": {
@@ -300,13 +317,13 @@ SPRINT_DATA: list = [
 # ======================================================================
 
 ENDPOINT_REGISTRY: dict = {
-    # ── Order Service ──────────────────────────────────────────────────
+    # -- Order Service ---
     "POST /api/orders":                                     {"service": "Order Service",    "planned_tcs": 12},
     "GET /api/v2/orders":                                   {"service": "Order Service",    "planned_tcs": 34},
     "GET /api/orders/{id}":                                 {"service": "Order Service",    "planned_tcs": 8},
     "PUT /api/orders/{id}":                                 {"service": "Order Service",    "planned_tcs": 8},
     "DELETE /api/orders/{id}":                              {"service": "Order Service",    "planned_tcs": 6},
-    # ── Settings Service ───────────────────────────────────────────────
+    # -- Settings Service ---
     "GET /api/settings/order-manager":                      {"service": "Settings Service", "planned_tcs": 5},
     "PUT /api/settings/order-manager":                      {"service": "Settings Service", "planned_tcs": 5},
     "GET /api/settings/system/pod-setup":                   {"service": "Settings Service", "planned_tcs": 6},
@@ -334,7 +351,7 @@ ENDPOINT_REGISTRY: dict = {
     "PUT /api/settings/induction/reel-tracking":            {"service": "Settings Service", "planned_tcs": 6},
     "PUT /api/settings/induction/pick-tote-induction":      {"service": "Settings Service", "planned_tcs": 6},
     "PUT /api/settings/induction/auto-print-putaway":       {"service": "Settings Service", "planned_tcs": 6},
-    # ── BulkPro Service ────────────────────────────────────────────────
+    # -- BulkPro Service ---
     "GET /api/settings/bulkpro/App":                        {"service": "BulkPro Service",  "planned_tcs": 6},
     "PUT /api/settings/bulkpro/App/{id}":                   {"service": "BulkPro Service",  "planned_tcs": 7},
     "DELETE /api/settings/bulkpro/App/{id}":                {"service": "BulkPro Service",  "planned_tcs": 13},
@@ -343,29 +360,9 @@ ENDPOINT_REGISTRY: dict = {
     "DELETE /api/settings/bulkpro/config/menus/{menuName}": {"service": "BulkPro Service",  "planned_tcs": 11},
     "GET /api/settings/bulkpro/config/params":              {"service": "BulkPro Service",  "planned_tcs": 8},
     "PUT /api/settings/bulkpro/config/params/{paramName}":  {"service": "BulkPro Service",  "planned_tcs": 8},
-    # ── Auth Service ───────────────────────────────────────────────────
+    # -- Auth Service ---
     "POST /api/auth/login":                                 {"service": "Auth Service",     "planned_tcs": 2},
 }
-
-# ======================================================================
-# ③ Definition of Done criteria
-#    Each tuple: (criterion_label, status, color, description)
-#    status: "Covered" | "Partial" | "Planned" | "Out of Scope"
-# ======================================================================
-
-DOD_CRITERIA: list = [
-    ("Happy Path",              "Covered",      "#27ae60", "Success scenarios validated for all automated APIs."),
-    ("Negative Tests",          "Covered",      "#27ae60", "Invalid inputs, missing fields, null values, and error conditions validated."),
-    ("Validation Tests",        "Covered",      "#27ae60", "Payload structure, required fields, and data types validated."),
-    ("Schema Validation",       "Covered",      "#27ae60", "All expected fields, types, and nested objects validated per API."),
-    ("Status Code Validation",  "Covered",      "#27ae60", "HTTP status codes (200/201/400/401/404/409/422/500) asserted per scenario."),
-    ("Authentication",          "Covered",      "#27ae60", "Dynamic token generation via AuthService. No hardcoded tokens."),
-    ("Authorization",           "Covered",      "#27ae60", "Unauthorized access (401/403) validated for all protected endpoints."),
-    ("Dynamic Token",           "Covered",      "#27ae60", "Tokens refreshed per test function — no session token reuse."),
-    ("Response Validation",     "Covered",      "#27ae60", "Full response body, envelope, and business fields validated."),
-    ("Error Validation",        "Covered",      "#27ae60", "Error codes, error messages, and error envelopes validated."),
-]
-
 
 # ======================================================================
 # Internal colour palette constants
@@ -382,14 +379,14 @@ _GREY   = "#95a5a6"
 
 
 # ======================================================================
-# Helper: map test-file name → endpoint (best-effort fallback).
+# Helper: map test-file name  endpoint (best-effort fallback).
 #
 # Each value may be a single string OR a list of strings when a test file
 # exercises more than one distinct HTTP Method + Endpoint combination.
 #
 # Priority used by collect_framework_inventory() and _derive_endpoint():
 #   1. @pytest.mark.endpoint("METHOD /path") on class or method
-#   2. This _FILE_TO_ENDPOINT dict  — first entry used for display
+#   2. This _FILE_TO_ENDPOINT dict   -  first entry used for display
 #   3. "Not mapped" (shown in diagnostics)
 #
 # compute_api_inventory_metrics() expands every entry in the list so that
@@ -399,7 +396,7 @@ _GREY   = "#95a5a6"
 # carry an explicit @pytest.mark.endpoint marker.
 # ======================================================================
 _FILE_TO_ENDPOINT: dict = {
-    # ── Settings Service ───────────────────────────────────────────────
+    # -- Settings Service ---
     "test_get_order_manager_settings_api.py":       "GET /api/settings/order-manager",
     "test_put_order_manager_settings_api.py":       ["PUT /api/settings/order-manager",
                                                      "GET /api/settings/order-manager"],
@@ -490,7 +487,7 @@ _FILE_TO_ENDPOINT: dict = {
                                                      "GET /api/settings/printers/{id}"],
     # Global Config Menu (Sprint 12)
     "test_get_global_config_menu_api.py":           "GET /api/global-config/menu",
-    # ── Order Service ──────────────────────────────────────────────────
+    # -- Order Service ---
     "test_create_order_api.py":                     "POST /api/orders",
     "test_get_order_by_id_api.py":                  "GET /api/orders/{id}",
     "test_get_order_by_number_api.py":              "GET /api/orders/by-number/{orderNumber}",
@@ -519,7 +516,7 @@ _FILE_TO_ENDPOINT: dict = {
     "test_order_filters_smoke.py":                  "GET /api/v2/orders",
     "test_order_filters_regression.py":             "GET /api/v2/orders",
 
-        # ── BulkPro Service ────────────────────────────────────────────────
+        # -- BulkPro Service ---
     "test_bulkpro_app_get_api.py": (
         "GET /api/settings/applications"
     ),
@@ -545,7 +542,7 @@ _FILE_TO_ENDPOINT: dict = {
         "DELETE /api/settings/bulkpro/config/menus/{menuName}"
     ),
 
-    # ── BulkPro Params Configuration ───────────────────────────────────
+    # -- BulkPro Params Configuration ---
     "test_bulkpro_params_get_api.py": (
         "GET /api/settings/bulkpro/config/params"
     ),
@@ -554,7 +551,7 @@ _FILE_TO_ENDPOINT: dict = {
         "GET /api/settings/bulkpro/config/params",
     ],
 
-    # ── Settings Params ────────────────────────────────────────────────
+    # -- Settings Params ---
     "test_params_get_api.py": (
         "GET /api/settings/params"
     ),
@@ -583,7 +580,7 @@ _FILE_TO_ENDPOINT: dict = {
         "DELETE /api/settings/params"
     ),
 
-    # ── BulkPro Workstations ──────────────────────────────────────────
+    # -- BulkPro Workstations ---
     "test_bulkpro_workstations_list_get_api.py": (
         "GET /api/workstations"
     ),
@@ -630,7 +627,7 @@ _FILE_TO_ENDPOINT: dict = {
         "GET /api/v1/employee/menus/by-username/{username}"
     ),
 
-    # ── Auth Service ───────────────────────────────────────────────────
+    # -- Auth Service ---
     "test_login_api.py": (
         "POST /api/auth/login"
     ),
@@ -641,11 +638,11 @@ _FILE_TO_ENDPOINT: dict = {
         "POST /connect/token"
     ),
 
-    # ══════════════════════════════════════════════════════════════════════
+    # ->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->
     # Auto-generated entries from framework scan (Phase 6)
-    # ══════════════════════════════════════════════════════════════════════
+    # ->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->->
 
-    # ── Inventory Service ──────────────────────────────────────────────
+    # -- Inventory Service ---
     "test_admin_inventory_get_api.py":              "GET /api/Admin/inventory",
     "test_admin_inventorymasterdata_get_api.py":    "GET /api/Admin/inventorymasterdata",
     "test_admin_inventorymasterlocation_get_api.py":"GET /api/Admin/inventorymasterlocation",
@@ -659,7 +656,7 @@ _FILE_TO_ENDPOINT: dict = {
     "test_admin_scancodes_api.py":                  "POST /api/Admin/scancodes",
     "test_get_inventory_zones_api.py":              "GET /api/inventory/zones",
 
-    # ── Settings Service (new files) ──────────────────────────────────
+    # -- Settings Service (new files) ---
     "test_consolidation_markout_get_api.py":        "GET /api/settings/consolidation/markout",
     "test_consolidation_markout_put_api.py":        "PUT /settings/consolidation/markout",
     "test_consolidation_settings_get_api.py":       "GET /settings/consolidation",
@@ -714,7 +711,7 @@ _FILE_TO_ENDPOINT: dict = {
     "test_workstations_get_api.py":                 "GET /api/workstations",
     "test_workstations_post_api.py":                "POST /api/workstations",
 
-    # ── BulkPro Service (new files) ───────────────────────────────────
+    # -- BulkPro Service (new files) ---
     "test_bulkpro_application_master_get_api.py":   "GET /api/settings/applications",
     "test_bulkpro_application_master_by_id_get_api.py": "GET /api/settings/applications/{id}",
     "test_bulkpro_application_master_put_api.py":   "PUT /api/settings/applications/{id}",
@@ -747,8 +744,15 @@ class CoverageMetricsReport:
     """
 
     _results: list = []
-    # Framework-wide inventory collected via AST scanning of all test files.
-    # Populated once per generate() call — independent of which tests were executed.
+    # Test-case inventory used by reporting.
+    #
+    # Default:
+    #     current pytest execution
+    #
+    # COVERAGE_FULL_SCAN=1:
+    #     complete repository AST scan
+    #
+    # API coverage itself remains independent of this inventory.
     _framework_inventory: list = []
     # Execution timing: set by conftest when session starts/ends
     _session_start_time: float = 0.0
@@ -763,14 +767,15 @@ class CoverageMetricsReport:
     _coverage_errors: list = []
     _framework_inventory_scope: str = "current_run"
 
-    # ------------------------------------------------------------------ #
+    # --- #
     # Classification helpers
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @staticmethod
     def _classify_service(nodeid: str) -> str:
         """Derive service name from the test node-ID path."""
         nid = nodeid.lower().replace("\\", "/")
+
         if "inventory_service" in nid:
             return "Inventory Service"
         if "bulkpro_service" in nid:
@@ -779,8 +784,13 @@ class CoverageMetricsReport:
             return "Order Service"
         if "settings_service" in nid:
             return "Settings Service"
+        if "event_service" in nid:
+            return "Event Service"
+        if "employee_service" in nid:
+            return "Employee Service"
         if "/auth/" in nid or "auth_service" in nid:
             return "Auth Support"
+
         return "Other"
 
     @staticmethod
@@ -864,7 +874,7 @@ class CoverageMetricsReport:
 
         Priority:
           1. ``endpoint`` marker value  (e.g. @pytest.mark.endpoint("POST /api/orders"))
-          2. FILE_TO_ENDPOINT fallback map — first entry used when value is a list
+          2. FILE_TO_ENDPOINT fallback map  -  first entry used when value is a list
           3. "Unknown"
 
         When _FILE_TO_ENDPOINT[file_name] is a list[str], the first element is
@@ -885,9 +895,9 @@ class CoverageMetricsReport:
             return raw[0] if raw else "Unknown"
         return raw
 
-    # ------------------------------------------------------------------ #
+    # --- #
     # Data collection
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @classmethod
     def set_session_start(cls) -> None:
@@ -907,21 +917,104 @@ class CoverageMetricsReport:
         markers: list,
         endpoint: str = "",
     ) -> None:
-        """Record one current-run pytest result."""
-        test_name = nodeid.split("::")[-1] if "::" in nodeid else nodeid
-        file_name = cls._extract_file_name(nodeid)
-        service = cls._classify_service(nodeid)
-        method = cls._classify_http_method(markers)
-        scenarios = cls._classify_scenarios(test_name, markers)
+        """
+        Record one current-run pytest result.
+
+        HTTP method priority:
+        1. Explicit pytest method marker
+            (@pytest.mark.get / post / put / patch / delete)
+
+        2. Endpoint attribution
+            (@pytest.mark.endpoint("POST /api/..."))
+
+        3. "Unknown" when neither source is available
+        """
+
+        test_name = (
+            nodeid.split("::")[-1]
+            if "::" in nodeid
+            else nodeid
+        )
+
+        file_name = cls._extract_file_name(
+            nodeid
+        )
+
+        service = cls._classify_service(
+            nodeid
+        )
+
+        method = cls._classify_http_method(
+            markers
+        )
+
+        scenarios = cls._classify_scenarios(
+            test_name,
+            markers,
+        )
 
         if not endpoint:
-            endpoint = cls._derive_endpoint(file_name, markers)
+            endpoint = cls._derive_endpoint(
+                file_name,
+                markers,
+            )
+
+        # If HTTP-method marker is absent, derive the method
+        # from endpoint attribution when possible.
+        if (
+            method == "Unknown"
+            and endpoint
+            and endpoint not in {
+                "Unknown",
+                "Not mapped",
+            }
+        ):
+            endpoint_parts = (
+                str(endpoint)
+                .strip()
+                .split(" ", 1)
+            )
+
+            if (
+                len(endpoint_parts) == 2
+                and endpoint_parts[0].upper()
+                in {
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "PATCH",
+                    "DELETE",
+                }
+            ):
+                method = (
+                    endpoint_parts[0]
+                    .upper()
+                )
+
+        # ---
+        # Normalize marker names
+        # ---
 
         marker_names = {
-            (m[0] if isinstance(m, tuple) and m else m)
-            for m in markers
-            if isinstance(m, (str, tuple))
+            (
+                marker[0]
+                if isinstance(marker, tuple)
+                and marker
+                else marker
+            )
+            for marker in markers
+            if isinstance(
+                marker,
+                (
+                    str,
+                    tuple,
+                ),
+            )
         }
+
+        # ---
+        # Store current-run result
+        # ---
 
         cls._results.append({
             "nodeid": nodeid,
@@ -931,31 +1024,107 @@ class CoverageMetricsReport:
             "endpoint": endpoint,
             "http_method": method,
             "scenarios": scenarios,
-            "outcome": outcome,
-            "is_api": "api" in marker_names,
-            "is_smoke": "Smoke" in scenarios,
-            "is_regression": "Regression" in scenarios,
-            "is_security": "Security" in scenarios,
-            "is_performance": "Performance" in scenarios,
-            "is_positive": "Positive" in scenarios,
-            "is_negative": "Negative" in scenarios,
-            "is_validation": "Validation" in scenarios,
+            "outcome": str(
+                outcome
+            ).lower(),
+
+            "is_api": (
+                "api"
+                in marker_names
+            ),
+
+            "is_smoke": (
+                "Smoke"
+                in scenarios
+            ),
+
+            "is_regression": (
+                "Regression"
+                in scenarios
+            ),
+
+            "is_security": (
+                "Security"
+                in scenarios
+            ),
+
+            "is_performance": (
+                "Performance"
+                in scenarios
+            ),
+
+            "is_positive": (
+                "Positive"
+                in scenarios
+            ),
+
+            "is_negative": (
+                "Negative"
+                in scenarios
+            ),
+
+            "is_validation": (
+                "Validation"
+                in scenarios
+            ),
         })
 
     @classmethod
     def reset(cls) -> None:
-        """Clear all report state, primarily for unit tests."""
+        """
+        Clear all execution, inventory and coverage state.
+        """
+
         cls._results = []
         cls._framework_inventory = []
+
         cls._documented_inventory = {}
         cls._api_inventory_metrics = {}
         cls._undocumented_automated = []
+
         cls._session_start_time = 0.0
         cls._session_end_time = 0.0
 
-    # ------------------------------------------------------------------ #
+        cls._coverage_registry = []
+        cls._coverage_registry_by_key = {}
+
+        cls._coverage_source = "unavailable"
+        cls._coverage_valid = False
+        cls._coverage_proof_level = "NONE"
+        cls._coverage_errors = []
+
+        cls._framework_inventory_scope = (
+            "current_run"
+        )
+
+        for service in REPORTING_SERVICES:
+            API_COVERAGE_DATA[
+                service
+            ].update({
+                "delivered": 0,
+                "automated": 0,
+                "partial": 0,
+                "blocked": 0,
+                "not_automated": 0,
+                "pending": 0,
+                "pending_work": 0,
+                "coverage_pct": 0.0,
+                "source": "unavailable",
+                "reconciled": False,
+                "unreconciled": 0,
+            })
+
+            TEST_CASE_COVERAGE_DATA[
+                service
+            ].update({
+                "total": 0,
+                "automated": 0,
+                "pending": 0,
+            })
+
+    # --- #
     # Framework-wide inventory (AST-based, run-independent)
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @staticmethod
     def _extract_ast_markers(decorator_list: list) -> list:
@@ -963,12 +1132,12 @@ class CoverageMetricsReport:
         Extract pytest marker names from a list of AST decorator nodes.
 
         Handles two forms:
-          @pytest.mark.smoke                      → 'smoke'
-          @pytest.mark.endpoint("POST /api/x")   → 'endpoint'  (name only)
+          @pytest.mark.smoke                       'smoke'
+          @pytest.mark.endpoint("POST /api/x")    'endpoint'  (name only)
         """
         markers: list = []
         for dec in decorator_list:
-            # @pytest.mark.xxx  — bare Attribute node
+            # @pytest.mark.xxx   -  bare Attribute node
             if (
                 isinstance(dec, ast.Attribute)
                 and isinstance(dec.value, ast.Attribute)
@@ -978,7 +1147,7 @@ class CoverageMetricsReport:
             ):
                 markers.append(dec.attr)
 
-            # @pytest.mark.xxx(...)  — Call node wrapping Attribute
+            # @pytest.mark.xxx(...)   -  Call node wrapping Attribute
             elif (
                 isinstance(dec, ast.Call)
                 and isinstance(dec.func, ast.Attribute)
@@ -1016,137 +1185,338 @@ class CoverageMetricsReport:
     @classmethod
     def collect_framework_inventory(cls) -> None:
         """
-        Scan ALL test_*.py files in the tests/ directory using AST parsing.
+        Scan all test_*.py files using AST parsing.
 
-        Populates cls._framework_inventory with one record per test function,
-        independent of which tests were selected for the current execution.
-        This is used by Section 2 (Automation Coverage Summary) and
-        Section 3B (Test Case Coverage by Endpoint) to show complete
-        framework-level counts that never change based on the run scope.
+        Supports:
+          - Test* class methods
+          - module-level test_* functions
 
-        Design notes:
-          - Pure filesystem + AST scan — no subprocess, no double execution.
-          - Skips files that cannot be parsed (SyntaxError / encoding issues).
-          - Combines class-level and method-level markers (union).
-          - Endpoint: marker > _FILE_TO_ENDPOINT fallback > "Not mapped".
-          - Called once from generate() at the start of report generation.
+        No tests are executed during this scan.
+
+        Endpoint priority:
+          1. method/function @pytest.mark.endpoint
+          2. class @pytest.mark.endpoint
+          3. _FILE_TO_ENDPOINT fallback
+          4. "Not mapped"
         """
-        inventory: list = []
-        tests_dir = AUTOMATION_REPO_ROOT / "tests"
+
+        inventory = []
+
+        tests_dir = (
+            AUTOMATION_REPO_ROOT
+            / "tests"
+        )
+
         if not tests_dir.exists():
-            cls._framework_inventory = inventory
+            cls._framework_inventory = []
             return
 
-        for test_file in sorted(tests_dir.rglob("test_*.py")):
+        def build_record(
+            *,
+            test_file,
+            rel_path,
+            file_name,
+            test_name,
+            nodeid,
+            function_node,
+            inherited_markers=None,
+            inherited_endpoint="",
+        ):
+            inherited_markers = (
+                inherited_markers
+                or []
+            )
+
+            function_markers = (
+                cls._extract_ast_markers(
+                    function_node.decorator_list
+                )
+            )
+
+            function_endpoint = (
+                cls._extract_endpoint_from_ast_decorators(
+                    function_node.decorator_list
+                )
+            )
+
+            all_markers = []
+            seen_markers = set()
+
+            for marker in (
+                function_markers
+                + inherited_markers
+            ):
+                if marker not in seen_markers:
+                    seen_markers.add(marker)
+                    all_markers.append(marker)
+
+            fallback = _FILE_TO_ENDPOINT.get(
+                file_name,
+                "Not mapped",
+            )
+
+            if isinstance(
+                fallback,
+                list,
+            ):
+                fallback = (
+                    fallback[0]
+                    if fallback
+                    else "Not mapped"
+                )
+
+            endpoint = (
+                function_endpoint
+                or inherited_endpoint
+                or fallback
+            )
+
+            service = (
+                cls._classify_service(
+                    nodeid
+                )
+            )
+
+            method = (
+                cls._classify_http_method(
+                    all_markers
+                )
+            )
+
+            # If HTTP-method marker is absent, derive the method
+            # from endpoint attribution when possible.
+            if (
+                method == "Unknown"
+                and endpoint
+                and endpoint != "Not mapped"
+            ):
+                endpoint_parts = (
+                    str(endpoint)
+                    .strip()
+                    .split(" ", 1)
+                )
+
+                if (
+                    len(endpoint_parts) == 2
+                    and endpoint_parts[0].upper()
+                    in {
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                    }
+                ):
+                    method = (
+                        endpoint_parts[0]
+                        .upper()
+                    )
+
+            scenarios = (
+                cls._classify_scenarios(
+                    test_name,
+                    all_markers,
+                )
+            )
+
+            inventory.append({
+                "nodeid": nodeid,
+                "test_name": test_name,
+                "file_name": file_name,
+                "service": service,
+                "endpoint": endpoint,
+                "http_method": method,
+                "scenarios": scenarios,
+
+                "is_api": (
+                    "api"
+                    in all_markers
+                ),
+
+                "is_smoke": (
+                    "smoke"
+                    in all_markers
+                ),
+
+                "is_regression": (
+                    "regression"
+                    in all_markers
+                ),
+
+                "is_security": (
+                    "Security"
+                    in scenarios
+                ),
+
+                "is_positive": (
+                    "Positive"
+                    in scenarios
+                ),
+
+                "is_negative": (
+                    "Negative"
+                    in scenarios
+                ),
+
+                "is_validation": (
+                    "Validation"
+                    in scenarios
+                ),
+
+                "is_performance": (
+                    "Performance"
+                    in scenarios
+                ),
+            })
+
+        for test_file in sorted(
+            tests_dir.rglob(
+                "test_*.py"
+            )
+        ):
             try:
-                source = test_file.read_text(encoding="utf-8", errors="replace")
-                tree   = ast.parse(source, filename=str(test_file))
-            except (SyntaxError, OSError, ValueError):
+                source = test_file.read_text(
+                    encoding="utf-8",
+                    errors="replace",
+                )
+
+                tree = ast.parse(
+                    source,
+                    filename=str(
+                        test_file
+                    ),
+                )
+
+            except (
+                SyntaxError,
+                OSError,
+                ValueError,
+            ):
                 continue
 
-            # Build a POSIX-style relative path for nodeid construction
             try:
-                rel_path = test_file.relative_to(Path(".")).as_posix()
+                rel_path = (
+                    test_file
+                    .relative_to(
+                        AUTOMATION_REPO_ROOT
+                    )
+                    .as_posix()
+                )
+
             except ValueError:
-                rel_path = test_file.as_posix()
+                rel_path = (
+                    test_file.as_posix()
+                )
 
-            file_name = test_file.name
+            file_name = (
+                test_file.name
+            )
 
-            for node in ast.walk(tree):
-                if not (isinstance(node, ast.ClassDef) and node.name.startswith("Test")):
+            # ---
+            # Module-level test functions
+            # ---
+
+            for node in tree.body:
+
+                if (
+                    isinstance(
+                        node,
+                        (
+                            ast.FunctionDef,
+                            ast.AsyncFunctionDef,
+                        ),
+                    )
+                    and node.name.startswith(
+                        "test_"
+                    )
+                ):
+                    nodeid = (
+                        f"{rel_path}"
+                        f"::{node.name}"
+                    )
+
+                    build_record(
+                        test_file=test_file,
+                        rel_path=rel_path,
+                        file_name=file_name,
+                        test_name=node.name,
+                        nodeid=nodeid,
+                        function_node=node,
+                    )
+
+            # ---
+            # Test classes
+            # ---
+
+            for node in tree.body:
+
+                if not (
+                    isinstance(
+                        node,
+                        ast.ClassDef,
+                    )
+                    and node.name.startswith(
+                        "Test"
+                    )
+                ):
                     continue
 
-                # Class-level markers and endpoint
-                class_markers  = cls._extract_ast_markers(node.decorator_list)
-                class_endpoint = cls._extract_endpoint_from_ast_decorators(
-                    node.decorator_list
+                class_markers = (
+                    cls._extract_ast_markers(
+                        node.decorator_list
+                    )
+                )
+
+                class_endpoint = (
+                    cls._extract_endpoint_from_ast_decorators(
+                        node.decorator_list
+                    )
                 )
 
                 for item in node.body:
+
                     if not (
-                        isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-                        and item.name.startswith("test_")
+                        isinstance(
+                            item,
+                            (
+                                ast.FunctionDef,
+                                ast.AsyncFunctionDef,
+                            ),
+                        )
+                        and item.name.startswith(
+                            "test_"
+                        )
                     ):
                         continue
 
-                    # Method-level markers and endpoint
-                    method_markers = cls._extract_ast_markers(
-                        item.decorator_list
+                    nodeid = (
+                        f"{rel_path}"
+                        f"::{node.name}"
+                        f"::{item.name}"
                     )
 
-                    method_endpoint = cls._extract_endpoint_from_ast_decorators(
-                        item.decorator_list
-                    )
-
-                    # Union of class + method markers
-                    all_markers: list = []
-                    seen_markers: set = set()
-
-                    for marker in method_markers + class_markers:
-                        if marker not in seen_markers:
-                            seen_markers.add(marker)
-                            all_markers.append(marker)
-
-                    # Endpoint priority:
-                    # method marker > class marker > file fallback
-                    # When _FILE_TO_ENDPOINT value is a list, use the first
-                    # entry as the display endpoint (primary endpoint).
-                    _fallback = _FILE_TO_ENDPOINT.get(file_name, "Not mapped")
-                    if isinstance(_fallback, list):
-                        _fallback = _fallback[0] if _fallback else "Not mapped"
-                    endpoint = method_endpoint or class_endpoint or _fallback
-
-                    # Build synthetic nodeid matching pytest format
-                    nodeid = f"{rel_path}::{node.name}::{item.name}"
-
-                    service = cls._classify_service(nodeid)
-                    method = cls._classify_http_method(all_markers)
-                    scenarios = cls._classify_scenarios(
-                        item.name,
-                        all_markers,
-                    )
-
-                    inventory.append({
-                        "nodeid": nodeid,
-                        "test_name": item.name,
-                        "file_name": file_name,
-                        "service": service,
-                        "endpoint": endpoint,
-                        "http_method": method,
-                        "scenarios": scenarios,
-
-                        # Explicit pytest markers
-                        "is_api": "api" in all_markers,
-                        "is_smoke": "smoke" in all_markers,
-                        "is_regression": "regression" in all_markers,
-
-                        "is_security": (
-                            "security" in all_markers
-                            or any(
-                                keyword in item.name.lower()
-                                for keyword in [
-                                    "without_auth",
-                                    "unauthorized",
-                                    "forbidden",
-                                    "sql_injection",
-                                    "invalid_token",
-                                    "missing_token",
-                                ]
-                            )
+                    build_record(
+                        test_file=test_file,
+                        rel_path=rel_path,
+                        file_name=file_name,
+                        test_name=item.name,
+                        nodeid=nodeid,
+                        function_node=item,
+                        inherited_markers=(
+                            class_markers
                         ),
+                        inherited_endpoint=(
+                            class_endpoint
+                        ),
+                    )
 
-                        # Scenario classifications
-                        "is_positive": "Positive" in scenarios,
-                        "is_negative": "Negative" in scenarios,
-                        "is_validation": "Validation" in scenarios,
-                        "is_performance": "Performance" in scenarios,
-                    })
+        cls._framework_inventory = (
+            inventory
+        )
 
-        cls._framework_inventory = inventory
-
-    # ------------------------------------------------------------------ #
+    # --- #
     # Aggregation helpers
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @staticmethod
     def _aggregate(records: list) -> dict:
@@ -1202,9 +1572,9 @@ class CoverageMetricsReport:
             return f"{h}h {m:02d}m {s:02d}s"
         return f"{m}m {s:02d}s"
 
-    # ------------------------------------------------------------------ #
-    # API Inventory Engine — Markdown parser + comparator
-    # ------------------------------------------------------------------ #
+    # --- #
+    # API Inventory Engine  -  Markdown parser + comparator
+    # --- #
 
     # Markdown files that serve as the source of truth for documented APIs.
     # Paths are relative to the project root (where pytest is run from).
@@ -1214,18 +1584,18 @@ class CoverageMetricsReport:
         "docs/API-Endpoint-Ticket-Mapping-Sprint10.md",
     )
 
-    # Populated by collect_documented_inventory() — keyed by
+    # Populated by collect_documented_inventory()  -  keyed by
     # "METHOD /normalized/path" (lowercase, typed constraints stripped).
     _documented_inventory: dict = {}
 
-    # Populated by compute_api_inventory_metrics() — the 7 required metrics.
+    # Populated by compute_api_inventory_metrics()  -  the 7 required metrics.
     _api_inventory_metrics: dict = {}
 
-    # Populated by compute_api_inventory_metrics() — list of undocumented
+    # Populated by compute_api_inventory_metrics()  -  list of undocumented
     # automated endpoint dicts for rendering in Section 3C.
     _undocumented_automated: list = []
 
-    # ── Path normalisation ─────────────────────────────────────────────
+    # -- Path normalisation ---
 
     @staticmethod
     def _normalize_endpoint_path(raw_path: str) -> str:
@@ -1235,10 +1605,10 @@ class CoverageMetricsReport:
         Rules applied:
           1. Strip leading/trailing whitespace and backtick/quote wrappers.
           2. Ensure a leading slash.
-          3. Strip typed route constraints: {id:guid} → {id}, {id:int} → {id}.
+          3. Strip typed route constraints: {id:guid}  {id}, {id:int}  {id}.
           4. Normalise all path-parameter names to a common placeholder so
              that /by-code/{workstationCode} and /by-code/{code} compare equal.
-             All {anything} → {param}.
+             All {anything}  {param}.
           5. Lowercase the whole path.
           6. Strip annotation suffixes in parentheses: " (old)", " (BulkPro)",
              " (GETDSNAMESLIST)", etc.
@@ -1249,7 +1619,7 @@ class CoverageMetricsReport:
         # Add leading slash if missing
         if path and not path.startswith('/'):
             path = '/' + path
-        # Strip typed constraints: {name:type} → {name}
+        # Strip typed constraints: {name:type}  {name}
         path = re.sub(r'\{(\w+):[^}]+\}', r'{\1}', path)
         # Normalise ALL path params to {param} for comparison
         path = re.sub(r'\{[^}]+\}', '{param}', path)
@@ -1287,7 +1657,7 @@ class CoverageMetricsReport:
             return "Settings Service"
         return "Other"
 
-    # ── Markdown parser ────────────────────────────────────────────────
+    # -- Markdown parser ---
 
     @classmethod
     def collect_documented_inventory(cls) -> None:
@@ -1375,7 +1745,7 @@ class CoverageMetricsReport:
 
         cls._documented_inventory = inventory
 
-    # ── Comparator + metrics calculator ───────────────────────────────
+    # -- Comparator + metrics calculator ---
 
     @classmethod
     def compute_api_inventory_metrics(cls) -> dict:
@@ -1386,14 +1756,14 @@ class CoverageMetricsReport:
         and compute the 7 required metrics.
 
         Returns a dict with keys:
-          documented_count          — unique documented endpoints (markdown)
-          automated_count           — unique automated endpoints (framework)
-          automated_matching_docs   — automated endpoints that match markdown
-          undocumented_automated    — automated endpoints NOT in any markdown
-          overall_inventory         — union of documented + automated
-          pending_documented        — documented but not yet automated
-          overall_coverage_pct      — automated / overall_inventory * 100
-          documented_coverage_pct   — matching_docs / documented_count * 100
+          documented_count           -  unique documented endpoints (markdown)
+          automated_count            -  unique automated endpoints (framework)
+          automated_matching_docs    -  automated endpoints that match markdown
+          undocumented_automated     -  automated endpoints NOT in any markdown
+          overall_inventory          -  union of documented + automated
+          pending_documented         -  documented but not yet automated
+          overall_coverage_pct       -  automated / overall_inventory * 100
+          documented_coverage_pct    -  matching_docs / documented_count * 100
 
         Also populates cls._undocumented_automated (list of dicts for Section 3C).
         Also stores the result in cls._api_inventory_metrics.
@@ -1401,17 +1771,17 @@ class CoverageMetricsReport:
         doc_inv  = cls._documented_inventory      # keyed by "METHOD /norm/path"
         doc_keys = set(doc_inv.keys())             # comparison-normalised keys
 
-        # ── Build automated endpoint set ──────────────────────────────
+        # -- Build automated endpoint set ---
         # Automated API source of truth: _FILE_TO_ENDPOINT values.
         # SPRINT_DATA is reporting metadata only and must not add automated APIs.
         # Each entry: (method, norm_path, display_key, source_files)
-        automated_raw: dict = {}  # comp_key → {method, norm_path, display_key, sources}
+        automated_raw: dict = {}  # comp_key  {method, norm_path, display_key, sources}
 
-        # Build reverse map: primary endpoint string → [file names]
+        # Build reverse map: primary endpoint string  [file names]
         #
         # Convention (already applied in _derive_endpoint()):
-        #   - str  value → that string is the primary endpoint
-        #   - list value → FIRST element is the primary endpoint;
+        #   - str  value  that string is the primary endpoint
+        #   - list value  FIRST element is the primary endpoint;
         #                  subsequent elements are helper endpoints used
         #                  for setup, verification, restore, or cleanup
         #                  and must NOT be counted as Automated APIs.
@@ -1451,21 +1821,21 @@ class CoverageMetricsReport:
                     if f not in existing:
                         existing.append(f)
 
-        # Process _FILE_TO_ENDPOINT — each individual ep_str is already expanded
+        # Process _FILE_TO_ENDPOINT  -  each individual ep_str is already expanded
         for ep_str, files in ep_to_files.items():
             parts = ep_str.split(' ', 1)
             if len(parts) == 2 and parts[0].upper() in {'GET', 'POST', 'PUT', 'PATCH', 'DELETE'}:
                 _add_automated(parts[0].upper(), parts[1], files)
 
-        # ------------------------------------------------------------------
+        # ---
         # Automated inventory is derived ONLY from the automation framework.
         #
         # SPRINT_DATA is reporting metadata only.
         # It must NOT contribute endpoints to the automated inventory,
         # otherwise sprint planning data inflates automation coverage.
-        # ------------------------------------------------------------------       
+        # ---
 
-        # ── Compare automated vs documented ───────────────────────────
+        # -- Compare automated vs documented ---
         matching:      list = []
         undocumented:  list = []
 
@@ -1484,7 +1854,7 @@ class CoverageMetricsReport:
                     ),
                 })
 
-        # ── Pending documented (documented but not automated) ─────────
+        # -- Pending documented (documented but not automated) ---
         pending: list = []
         for dk, doc_info in sorted(doc_inv.items()):
             if dk not in automated_raw:
@@ -1496,7 +1866,7 @@ class CoverageMetricsReport:
                     'service':     doc_info['service'],
                 })
 
-        # ── Metrics ───────────────────────────────────────────────────
+        # -- Metrics ---
         doc_count       = len(doc_keys)
         auto_count      = len(automated_raw)
         matching_count  = len(matching)
@@ -1522,40 +1892,58 @@ class CoverageMetricsReport:
         cls._undocumented_automated = undocumented
         cls._api_inventory_metrics = metrics
 
+
         if undoc_count > 0:
             import warnings
+
             warnings.warn(
-                f"[CoverageMetricsReport] {undoc_count} automated endpoint(s) are not "
-                f"present in any developer mapping file. See Section 3C of the dashboard "
-                f"report for the full list.",
+                (
+                    "[CoverageMetricsReport] "
+                    f"{undoc_count} automated endpoint(s) "
+                    "are not present in any developer "
+                    "mapping file."
+                ),
                 UserWarning,
                 stacklevel=2,
             )
 
-            print("\n" + "=" * 100)
-            print("API INVENTORY DEBUG")
-            print("=" * 100)
-            print(f"Mapped test files          : {len(_FILE_TO_ENDPOINT)}")
-            print(f"Unique automated endpoints : {len(automated_raw)}")
-            print(f"Matching Markdown          : {matching_count}")
-            print(f"Not in Markdown            : {undoc_count}")
-            print("-" * 100)
+        return metrics
 
-            for endpoint_key, endpoint_info in sorted(automated_raw.items()):
-                source_files = endpoint_info["sources"]
 
-                if len(source_files) > 1:
-                    print(f"\nDUPLICATE ENDPOINT: {endpoint_key}")
-                    for source_file in source_files:
-                        print(f"  - {source_file}")
+        # if undoc_count > 0:
+        #     import warnings
+        #     warnings.warn(
+        #         f"[CoverageMetricsReport] {undoc_count} automated endpoint(s) are not "
+        #         f"present in any developer mapping file. See Section 3C of the dashboard "
+        #         f"report for the full list.",
+        #         UserWarning,
+        #         stacklevel=2,
+        #     )
 
-            print("=" * 100 + "\n")
+        #     print("\n" + "=" * 100)
+        #     print("API INVENTORY DEBUG")
+        #     print("=" * 100)
+        #     print(f"Mapped test files          : {len(_FILE_TO_ENDPOINT)}")
+        #     print(f"Unique automated endpoints : {len(automated_raw)}")
+        #     print(f"Matching Markdown          : {matching_count}")
+        #     print(f"Not in Markdown            : {undoc_count}")
+        #     print("-" * 100)
 
-            return metrics
+        #     for endpoint_key, endpoint_info in sorted(automated_raw.items()):
+        #         source_files = endpoint_info["sources"]
 
-    # ------------------------------------------------------------------ #
+        #         if len(source_files) > 1:
+        #             print(f"\nDUPLICATE ENDPOINT: {endpoint_key}")
+        #             for source_file in source_files:
+        #                 print(f"  - {source_file}")
+
+        #     print("=" * 100 + "\n")
+
+        #     return metrics
+
+    # --- #
     # Canonical operation-registry coverage integration
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @staticmethod
     def _canonical_service_name(raw_service: str) -> str:
@@ -1659,36 +2047,74 @@ class CoverageMetricsReport:
                 )
                 continue
 
-            service = cls._canonical_service_name(str(raw.get("service", "")))
-            method = str(raw.get("method", "")).upper().strip()
-            path = str(raw.get("path", "")).strip()
-            state = str(raw.get("state", "")).upper().strip()
-            swagger_present = raw.get("swagger_present", True)
+            service = cls._canonical_service_name(
+                str(raw.get("service", ""))
+            )
+
+            method = str(
+                raw.get("method", "")
+            ).upper().strip()
+
+            path = str(
+                raw.get("path", "")
+            ).strip()
+
+            state = str(
+                raw.get("state", "")
+            ).upper().strip()
+
+            swagger_present = raw.get(
+                "swagger_present"
+            )
 
             if service not in REPORTING_SERVICES:
-                # Auth/IAM/non-application records may exist for audit, but they
-                # do not participate in application service coverage.
                 continue
 
-            if method not in {"GET", "POST", "PUT", "PATCH", "DELETE"}:
+            if method not in {
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+            }:
                 cls._coverage_errors.append(
-                    f"registry row {index}: invalid method {method!r}"
+                    (
+                        f"registry row {index}: "
+                        f"invalid method {method!r}"
+                    )
                 )
                 continue
 
             if not path:
-                cls._coverage_errors.append(f"registry row {index}: missing path")
+                cls._coverage_errors.append(
+                    f"registry row {index}: missing path"
+                )
                 continue
 
             if state not in FINAL_COVERAGE_STATES:
                 cls._coverage_errors.append(
-                    f"registry row {index}: invalid state {state!r} for {method} {path}"
+                    (
+                        f"registry row {index}: "
+                        f"invalid state {state!r} "
+                        f"for {method} {path}"
+                    )
+                )
+                continue
+
+            if not isinstance(
+                swagger_present,
+                bool,
+            ):
+                cls._coverage_errors.append(
+                    (
+                        f"registry row {index}: "
+                        "swagger_present must be "
+                        f"true/false for {method} {path}"
+                    )
                 )
                 continue
 
             if swagger_present is False:
-                # Historical/non-current operation: keep it out of current
-                # denominator. It may remain elsewhere for audit history.
                 continue
 
             key = cls._canonical_operation_key(service, method, path)
@@ -1740,24 +2166,25 @@ class CoverageMetricsReport:
         return True
 
     @classmethod
-    def _load_accepted_service_baselines(cls) -> bool:
+    def _load_accepted_service_baselines(
+        cls,
+    ) -> bool:
         """
-        Temporary migration fallback for all supported application services.
+        Temporary legacy migration fallback.
 
-        Reads the latest accepted baseline for each service from
-        api-coverage/automation-backlog.md.
-
-        This is BASELINE_ONLY evidence and must not be treated as equivalent
-        to the canonical operation-level registry.
-
-        Supported services:
+        Supported legacy baseline services:
             Order Service
             Settings Service
             BulkPro Service
             Inventory Service
 
-        Auth is framework support only.
-        IAM is excluded.
+        Event Service and Employee Service should use
+        the canonical operation registry. If no canonical
+        registry exists, catalog-only denominators may be
+        shown as UNRECONCILED.
+
+        This fallback must never override an existing
+        canonical operation registry.
         """
         if not AUTOMATION_BACKLOG_PATH.exists():
             return False
@@ -2185,6 +2612,7 @@ class CoverageMetricsReport:
         print(f"  Coverage source : {cls._coverage_source}")
         print(f"  Proof level     : {cls._coverage_proof_level}")
         print(f"  Data valid      : {'YES' if cls._coverage_valid else 'NO'}")
+
         print(
             f"\n  {'Service':<22} {'Swagger':>8} {'Verified':>9} "
             f"{'Partial':>8} {'Blocked':>8} {'NotAuto':>8} "
@@ -2195,30 +2623,75 @@ class CoverageMetricsReport:
         for service, data in API_COVERAGE_DATA.items():
             if data.get("reconciled"):
                 coverage = f"{data.get('coverage_pct', 0.0):.1f}%"
-                verified = str(data["automated"])
+                verified = str(data.get("automated", 0))
                 partial = str(data.get("partial", 0))
                 blocked = str(data.get("blocked", 0))
                 not_auto = str(data.get("not_automated", 0))
                 pending = str(data.get("pending_work", 0))
             else:
                 coverage = "N/A"
-                verified = partial = blocked = not_auto = pending = "—"
+                verified = partial = blocked = not_auto = pending = "-"
 
             print(
-                f"  {service:<22} {data['delivered']:>8} {verified:>9} "
+                f"  {service:<22} {data.get('delivered', 0):>8} {verified:>9} "
                 f"{partial:>8} {blocked:>8} {not_auto:>8} "
                 f"{pending:>8} {data.get('unreconciled', 0):>8} {coverage:>10}"
             )
 
+        # Overall API coverage totals.
+        total_delivered = sum(
+            data.get("delivered", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+        total_automated = sum(
+            data.get("automated", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+        total_partial = sum(
+            data.get("partial", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+        total_blocked = sum(
+            data.get("blocked", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+        total_not_auto = sum(
+            data.get("not_automated", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+        total_pending = sum(
+            data.get("pending_work", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+        total_unreconciled = sum(
+            data.get("unreconciled", 0)
+            for data in API_COVERAGE_DATA.values()
+        )
+
+        # Only show an overall percentage when all delivered operations
+        # are reconciled. This prevents misleading coverage for
+        # catalog-only/unreconciled API inventories.
+        if total_delivered > 0 and total_unreconciled == 0:
+            total_coverage = f"{(total_automated / total_delivered) * 100:.1f}%"
+        else:
+            total_coverage = "N/A"
+
+        print("  " + "-" * 103)
+        print(
+            f"  {'TOTAL':<22} {total_delivered:>8} {total_automated:>9} "
+            f"{total_partial:>8} {total_blocked:>8} {total_not_auto:>8} "
+            f"{total_pending:>8} {total_unreconciled:>8} {total_coverage:>10}"
+        )
+
         print("=" * 112 + "\n")
 
-    # ------------------------------------------------------------------ #
-    # Section 3C — API Inventory Analysis
-    # ------------------------------------------------------------------ #
+    # --- #
+    # Section 3C - API Inventory Analysis
+    # --- #
 
     @classmethod
     def _build_section3c(cls) -> str:
-        """Section 3C — coverage-source and reconciliation integrity view."""
+        """Section 3C - coverage-source and reconciliation integrity view."""
         rows = ""
         for service, data in API_COVERAGE_DATA.items():
             status = "RECONCILED" if data.get("reconciled") else "UNRECONCILED"
@@ -2263,13 +2736,13 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec3c">
             <div class="section-header" onclick="toggleSection('sec3c')">
-                <h2>🗂️ Section 3C — Coverage Data Integrity</h2>
-                <span class="toggle-icon" id="sec3c-icon">▼</span>
+                <h2>Section 3C - Coverage Data Integrity</h2>
+                <span class="toggle-icon" id="sec3c-icon">v</span>
             </div>
             <div class="section-body" id="sec3c-body">
                 <p class="note" style="margin-bottom:16px">
-                    Coverage source hierarchy: canonical operation registry →
-                    accepted service baseline → catalog-only denominator.
+                    Coverage source hierarchy: canonical operation registry ->
+                    accepted service baseline -> catalog-only denominator.
                     Historical diff/report files, SPRINT_DATA and filename mappings
                     are not current coverage authority.
                 </p>
@@ -2284,9 +2757,9 @@ class CoverageMetricsReport:
             </div>
         </div>"""
 
-    # ------------------------------------------------------------------ #
+    # --- #
     # Execution History helpers
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @staticmethod
     def _history_file() -> Path:
@@ -2303,24 +2776,48 @@ class CoverageMetricsReport:
         return []
 
     @classmethod
-    def _save_history(cls, record: dict) -> None:
+    def _save_history(
+        cls,
+        record: dict,
+    ) -> None:
         history = cls._load_history()
-        history.append(record)
-        # Keep last 20 runs
-        history = history[-20:]
-        cls._history_file().parent.mkdir(parents=True, exist_ok=True)
-        cls._history_file().write_text(
-            json.dumps(history, indent=2), encoding="utf-8"
+
+        for item in history:
+            item["is_current"] = False
+
+        history.append(
+            record
         )
 
-    # ------------------------------------------------------------------ #
+        history = (
+            history[-20:]
+        )
+
+        history_file = (
+            cls._history_file()
+        )
+
+        history_file.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        history_file.write_text(
+            json.dumps(
+                history,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    # --- #
     # Section builders
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @classmethod
     def _build_section1(cls, overall: dict, exec_type: str,
                         duration: str, ts_label: str) -> str:
-        """Section 1 — Execution Summary (current run ONLY)."""
+        """Section 1  -  Execution Summary (current run ONLY)."""
         pct_color = cls._pct_color(overall["pass_pct"])
         env       = os.getenv("ENVIRONMENT", "QA").upper()
         branch    = os.getenv("GITHUB_REF_NAME", os.getenv("BRANCH_NAME", "N/A"))
@@ -2330,10 +2827,10 @@ class CoverageMetricsReport:
         )
 
         cards = [
-            ("Executed Tests",   overall["total"],   _NAVY,         "🧪"),
-            ("Passed",           overall["passed"],  _GREEN,        "✅"),
-            ("Failed",           overall["failed"],  _RED,          "❌"),
-            ("Skipped",          overall["skipped"], _GREY,         "⏭️"),
+            ("Executed Tests",   overall["total"],   _NAVY,         ""),
+            ("Passed",           overall["passed"],  _GREEN,        "[OK]"),
+            ("Failed",           overall["failed"],  _RED,          ""),
+            ("Skipped",          overall["skipped"], _GREY,         ""),
         ]
 
         cards_html = ""
@@ -2348,18 +2845,18 @@ class CoverageMetricsReport:
         # Pass rate card with progress bar
         cards_html += f"""
         <div class="kpi-card" style="border-top-color:{pct_color}">
-            <div class="kpi-icon">📊</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{pct_color}">{overall['pass_pct']}%</div>
             <div class="kpi-label">Pass Rate</div>
             <div style="margin-top:8px">{cls._progress_bar(overall['pass_pct'])}</div>
         </div>"""
 
         meta_cards = [
-            ("⏱️ Execution Time",  duration,                                  _TEAL),
-            ("🌍 Environment",     env,                                        _BLUE),
-            ("🌿 Branch",          branch,                                     _NAVY),
-            ("🏃 Run Type",        exec_type.upper(),                          run_type_badge_color),
-            ("📅 Date",            ts_label.replace("_", " ").replace("-", ":"), _GREY),
+            (" Execution Time",  duration,                                  _TEAL),
+            (" Environment",     env,                                        _BLUE),
+            (" Branch",          branch,                                     _NAVY),
+            (" Run Type",        exec_type.upper(),                          run_type_badge_color),
+            (" Date",            ts_label.replace("_", " ").replace("-", ":"), _GREY),
         ]
         for label, value, color in meta_cards:
             cards_html += f"""
@@ -2371,8 +2868,8 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec1">
             <div class="section-header" onclick="toggleSection('sec1')">
-                <h2>📊 Section 1 — Execution Summary</h2>
-                <span class="toggle-icon" id="sec1-icon">▼</span>
+                <h2> Section 1  -  Execution Summary</h2>
+                <span class="toggle-icon" id="sec1-icon">v</span>
             </div>
             <div class="section-body" id="sec1-body">
                 <p class="note" style="margin-bottom:16px">
@@ -2386,7 +2883,7 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section2(cls, results: list) -> str:
         """
-        Section 2 — Framework-wide Automation Coverage Summary.
+        Section 2  -  Framework-wide Automation Coverage Summary.
 
         API coverage is RUN-INDEPENDENT:
           - Swagger/OpenAPI catalog defines which current API operations exist.
@@ -2394,18 +2891,25 @@ class CoverageMetricsReport:
             PARTIAL / BLOCKED / NOT_AUTOMATED.
           - The latest pytest execution is NOT used to calculate API coverage.
 
-        Test-case metrics are also RUN-INDEPENDENT:
-          - They are derived from a complete AST scan of tests/.
+        Test-case inventory depends on the configured inventory scope:
+
+            COVERAGE_FULL_SCAN=1
+                Complete repository AST inventory.
+
+            Default
+                Current pytest execution only.
+
+        API coverage remains run-independent and registry-based.
           - They are not calculated from only the tests selected in the latest run.
 
         Missing/unreconciled API state is shown explicitly and is never silently
         converted to 0% automated coverage.
         """
 
-        # --------------------------------------------------------------
-        # API coverage — use canonical reconciled coverage data only.
+        # ---
+        # API coverage  -  use canonical reconciled coverage data only.
         # _fetch_swagger_delivered_counts() is called before Section 2.
-        # --------------------------------------------------------------
+        # ---
         service_data = [
             API_COVERAGE_DATA[service]
             for service in REPORTING_SERVICES
@@ -2499,14 +3003,27 @@ class CoverageMetricsReport:
                 else _GREY
             )
 
-        # --------------------------------------------------------------
-        # Test-case inventory — always scan the COMPLETE framework for
+        # ---
+        # Test-case inventory  -  always scan the COMPLETE framework for
         # Section 2. Do not use only the current pytest run.
-        # --------------------------------------------------------------
-        if cls._framework_inventory_scope != "full_repository_ast_scan":
-            cls.collect_framework_inventory()
-            cls._framework_inventory_scope = "full_repository_ast_scan"
+        # ---
+        # if cls._framework_inventory_scope != "full_repository_ast_scan":
+        #     cls.collect_framework_inventory()
+        #     cls._framework_inventory_scope = "full_repository_ast_scan"
 
+        # inv = cls._framework_inventory
+
+
+
+        # Respect the inventory scope selected in generate().
+        #
+        # COVERAGE_FULL_SCAN=1:
+        #     Complete repository AST inventory.
+        #
+        # Otherwise:
+        #     Current pytest execution only.
+        #
+        # API coverage itself remains registry-based and run-independent.
         inv = cls._framework_inventory
         inventory_available = bool(inv)
 
@@ -2533,116 +3050,116 @@ class CoverageMetricsReport:
         def _tc_value(value):
             return value if value is not None else "N/A"
 
-        # --------------------------------------------------------------
+        # ---
         # API KPI cards
-        # --------------------------------------------------------------
+        # ---
         coverage_cards = f"""
         <div class="kpi-card" style="border-top-color:{_TEAL}">
-            <div class="kpi-icon">🚀</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_TEAL}">{known_swagger_ops}</div>
             <div class="kpi-label">Known Swagger APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_GREEN}">
-            <div class="kpi-icon">✅</div>
+            <div class="kpi-icon">[OK]</div>
             <div class="kpi-value" style="color:{_GREEN}">{automated_verified}</div>
             <div class="kpi-label">Automated &amp; Verified APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_BLUE}">
-            <div class="kpi-icon">◐</div>
+            <div class="kpi-icon">-></div>
             <div class="kpi-value" style="color:{_BLUE}">{partial}</div>
             <div class="kpi-label">Partial APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_RED}">
-            <div class="kpi-icon">⛔</div>
+            <div class="kpi-icon">-></div>
             <div class="kpi-value" style="color:{_RED}">{blocked}</div>
             <div class="kpi-label">Blocked APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_AMBER}">
-            <div class="kpi-icon">⏳</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_AMBER}">{not_automated}</div>
             <div class="kpi-label">Not Automated APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_ORANGE}">
-            <div class="kpi-icon">📋</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_ORANGE}">{pending_work}</div>
             <div class="kpi-label">Pending Work</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{api_pct_color}">
-            <div class="kpi-icon">📈</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{api_pct_color}">{coverage_display}</div>
             <div class="kpi-label">{coverage_label}</div>
             <div style="margin-top:8px">{coverage_bar}</div>
         </div>
         """
 
-        # --------------------------------------------------------------
-        # TC KPI cards — complete framework AST inventory.
-        # --------------------------------------------------------------
+        # ---
+        # TC KPI cards  -  complete framework AST inventory.
+        # ---
         tc_cards = f"""
         <div class="kpi-card" style="border-top-color:{_ORANGE}">
-            <div class="kpi-icon">🧪</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_ORANGE}">{_tc_value(total_inv)}</div>
             <div class="kpi-label">Total Automated TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_BLUE}">
-            <div class="kpi-icon">💨</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_BLUE}">{_tc_value(smoke_count)}</div>
             <div class="kpi-label">Smoke TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_NAVY}">
-            <div class="kpi-icon">🔄</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_NAVY}">{_tc_value(regression_count)}</div>
             <div class="kpi-label">Regression TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_PURPLE}">
-            <div class="kpi-icon">🔒</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_PURPLE}">{_tc_value(security_count)}</div>
             <div class="kpi-label">Security TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_TEAL}">
-            <div class="kpi-icon">⚡</div>
+            <div class="kpi-icon">[x]</div>
             <div class="kpi-value" style="color:{_TEAL}">{_tc_value(perf_count)}</div>
             <div class="kpi-label">Performance TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_GREEN}">
-            <div class="kpi-icon">✅</div>
+            <div class="kpi-icon">[OK]</div>
             <div class="kpi-value" style="color:{_GREEN}">{_tc_value(positive_count)}</div>
             <div class="kpi-label">Positive TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_RED}">
-            <div class="kpi-icon">❌</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_RED}">{_tc_value(negative_count)}</div>
             <div class="kpi-label">Negative TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_BLUE}">
-            <div class="kpi-icon">🔍</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_BLUE}">{_tc_value(validation_count)}</div>
             <div class="kpi-label">Validation TCs</div>
         </div>
         """
 
-        # --------------------------------------------------------------
+        # ---
         # Reconciliation/inventory note.
-        # --------------------------------------------------------------
+        # ---
         if coverage_complete:
             coverage_note = (
                 f"Arithmetic gate: <strong>{automated_verified} Automated + "
                 f"{partial} Partial + {blocked} Blocked + "
                 f"{not_automated} Not Automated = "
-                f"{known_swagger_ops} Swagger operations ✅</strong>"
+                f"{known_swagger_ops} Swagger operations [OK]</strong>"
             )
         else:
             coverage_note = (
@@ -2669,13 +3186,13 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec2">
             <div class="section-header" onclick="toggleSection('sec2')">
-                <h2>🎯 Section 2 — Automation Coverage Summary</h2>
-                <span class="toggle-icon" id="sec2-icon">▼</span>
+                <h2> Section 2  -  Automation Coverage Summary</h2>
+                <span class="toggle-icon" id="sec2-icon">v</span>
             </div>
 
             <div class="section-body" id="sec2-body">
                 <p class="note" style="margin-bottom:16px">
-                    <strong>Framework-wide API automation coverage — independent of
+                    <strong>Framework-wide API automation coverage  -  independent of
                     the current pytest execution.</strong>
                     Swagger/OpenAPI is the primary source of truth for current API
                     operations. Automation coverage comes from accepted
@@ -2700,12 +3217,12 @@ class CoverageMetricsReport:
                      style="margin-top:16px;padding:12px 16px;
                             background:#f0f4ff;border-left:4px solid {_NAVY};
                             border-radius:4px">
-                    <strong>📦 Framework Coverage Inventory</strong><br>
+                    <strong> Framework Coverage Inventory</strong><br>
                     {coverage_note}<br><br>
                     {inventory_note}
                     <br><br>
                     <strong>Scenario breakdown</strong>
-                    (multi-label — one test may appear in multiple categories):
+                    (multi-label  -  one test may appear in multiple categories):
                     <br>
                     Smoke <strong>{_tc_value(smoke_count)}</strong> &nbsp;|&nbsp;
                     Regression <strong>{_tc_value(regression_count)}</strong> &nbsp;|&nbsp;
@@ -2720,7 +3237,7 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section3(cls) -> str:
-        """Section 3 — service-wise current Swagger scope and reconciliation state."""
+        """Section 3  -  service-wise current Swagger scope and reconciliation state."""
         rows = ""
         total_swagger = total_verified = total_partial = 0
         total_blocked = total_not_auto = total_pending = total_unreconciled = 0
@@ -2761,7 +3278,7 @@ class CoverageMetricsReport:
                 status = "<span style='color:#27ae60;font-weight:700'>RECONCILED</span>"
             else:
                 state_cells = "".join(
-                    "<td style='text-align:center;color:#95a5a6'>—</td>"
+                    "<td style='text-align:center;color:#95a5a6'> - </td>"
                     for _ in range(5)
                 )
                 coverage_html = "<span style='color:#95a5a6;font-weight:600'>N/A</span>"
@@ -2804,8 +3321,8 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec3">
             <div class="section-header" onclick="toggleSection('sec3')">
-                <h2>🏗️ Section 3 — Service-wise API Coverage</h2>
-                <span class="toggle-icon" id="sec3-icon">▼</span>
+                <h2> Section 3  -  Service-wise API Coverage</h2>
+                <span class="toggle-icon" id="sec3-icon">v</span>
             </div>
             <div class="section-body" id="sec3-body">
                 <p class="note" style="margin-bottom:16px">
@@ -2834,12 +3351,12 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section3b(cls) -> str:
         """
-        Section 3B — Test Case Coverage by Endpoint for the configured test-inventory scope.
+        Section 3B  -  Test Case Coverage by Endpoint for the configured test-inventory scope.
 
         Reads from cls._framework_inventory (current run by default; full AST scan only when explicitly enabled).
         Shows two separate tables:
-          Table 1: Smoke Coverage Summary    — tests with @pytest.mark.smoke
-          Table 2: Regression Coverage Summary — tests with @pytest.mark.regression
+          Table 1: Smoke Coverage Summary     -  tests with @pytest.mark.smoke
+          Table 2: Regression Coverage Summary  -  tests with @pytest.mark.regression
 
         Columns: Service | Method | Endpoint | Total | Positive | Negative |
                  Validation | Security | Performance
@@ -2847,7 +3364,7 @@ class CoverageMetricsReport:
         Category counts are multi-label (one test may appear in multiple columns).
         Total Smoke / Total Regression counts unique test nodeids per endpoint.
         Tests without endpoint mapping are shown in a separate "Not mapped" section.
-        Sorted by: service → endpoint → method.
+        Sorted by: service  endpoint  method.
         """
         inv = cls._framework_inventory
 
@@ -2859,13 +3376,13 @@ class CoverageMetricsReport:
             return f"""
             <div class="section collapsible-section" id="sec3b">
                 <div class="section-header" onclick="toggleSection('sec3b')">
-                    <h2>📋 Section 3B — Test Case Coverage by Endpoint</h2>
-                    <span class="toggle-icon" id="sec3b-icon">▼</span>
+                    <h2> Section 3B  -  Test Case Coverage by Endpoint</h2>
+                    <span class="toggle-icon" id="sec3b-icon">v</span>
                 </div>
                 <div class="section-body" id="sec3b-body">{empty}</div>
             </div>"""
 
-        # ── Helper: build one coverage table ─────────────────────────
+        # -- Helper: build one coverage table ---
         method_colors = {
             "GET": _GREEN, "POST": _BLUE, "PUT": _ORANGE,
             "PATCH": _PURPLE, "DELETE": _RED,
@@ -2890,7 +3407,7 @@ class CoverageMetricsReport:
             mapped_keys   = [(s, e, m) for (s, e, m) in groups if e != "Not mapped"]
             unmapped_keys = [(s, e, m) for (s, e, m) in groups if e == "Not mapped"]
 
-            # Sort mapped: service → endpoint → method
+            # Sort mapped: service  endpoint  method
             sorted_keys = sorted(mapped_keys, key=lambda x: (x[0], x[1], x[2]))
             if unmapped_keys:
                 sorted_keys += sorted(unmapped_keys, key=lambda x: (x[0], x[2]))
@@ -2910,7 +3427,7 @@ class CoverageMetricsReport:
                         <td colspan="9" style="background:{_NAVY};color:white;
                             font-weight:700;font-size:12px;padding:8px 14px;
                             letter-spacing:0.5px">
-                            🏢 {svc}
+                             {svc}
                         </td>
                     </tr>"""
 
@@ -2940,7 +3457,7 @@ class CoverageMetricsReport:
 
                 def _cell(n: int) -> str:
                     if n == 0:
-                        return f"<td style='text-align:center;color:#bdc3c7'>—</td>"
+                        return f"<td style='text-align:center;color:#bdc3c7'> - </td>"
                     return f"<td style='text-align:center;font-weight:600;color:{_NAVY}'>{n}</td>"
 
                 rows += f"""
@@ -2978,7 +3495,7 @@ class CoverageMetricsReport:
             unmapped_note = (
                 f"<div class='note' style='margin-top:10px;padding:8px 12px;"
                 f"background:#fff8e1;border-left:3px solid {_AMBER};border-radius:4px'>"
-                f"⚠️ <strong>{unmapped_count}</strong> {suite_label} test(s) have no endpoint mapping. "
+                f"[!] <strong>{unmapped_count}</strong> {suite_label} test(s) have no endpoint mapping. "
                 f"Add <code>@pytest.mark.endpoint(\"METHOD /path\")</code> to their test class "
                 f"or update <code>_FILE_TO_ENDPOINT</code> in "
                 f"<code>utils/coverage_metrics_report.py</code>."
@@ -3005,7 +3522,7 @@ class CoverageMetricsReport:
             </div>
             {unmapped_note}"""
 
-        # ── Split inventory into Smoke and Regression subsets ─────────
+        # -- Split inventory into Smoke and Regression subsets ---
         smoke_tests      = [t for t in inv if t["is_smoke"]]
         regression_tests = [t for t in inv if t["is_regression"]]
 
@@ -3016,7 +3533,7 @@ class CoverageMetricsReport:
             regression_tests, "Regression", "Total Regression", _NAVY
         )
 
-        # ── Summary stats ─────────────────────────────────────────────
+        # -- Summary stats ---
         total_inv        = len(set(t["nodeid"] for t in inv))
         smoke_total      = len(set(t["nodeid"] for t in smoke_tests))
         regression_total = len(set(t["nodeid"] for t in regression_tests))
@@ -3026,7 +3543,7 @@ class CoverageMetricsReport:
         genuine_unmapped = unmapped_total - non_api_count
         api_mapped_total = total_inv - non_api_count  # API tests only
 
-        # ── Unmapped reason breakdown panel ───────────────────────────
+        # -- Unmapped reason breakdown panel ---
         if unmapped_total > 0:
             unmapped_rows = ""
             from collections import Counter
@@ -3044,7 +3561,7 @@ class CoverageMetricsReport:
                         <span style="display:inline-block;padding:2px 8px;border-radius:4px;
                             font-size:11px;font-weight:700;background:{_GREEN}20;
                             color:{_GREEN};border:1px solid {_GREEN}">
-                            ✅ Non-API
+                            [OK] Non-API
                         </span>
                     </td>
                     <td style="font-size:12px;color:#555">
@@ -3052,7 +3569,7 @@ class CoverageMetricsReport:
                     </td>
                     <td style="text-align:center;font-weight:700;color:{_GREEN}">{non_api_count}</td>
                     <td style="font-size:12px;color:#555">
-                        Unit / config tests — no HTTP endpoint applicable.
+                        Unit / config tests  -  no HTTP endpoint applicable.
                         These are correctly excluded from endpoint coverage.
                     </td>
                 </tr>"""
@@ -3066,7 +3583,7 @@ class CoverageMetricsReport:
                         <span style="display:inline-block;padding:2px 8px;border-radius:4px;
                             font-size:11px;font-weight:700;background:{_AMBER}20;
                             color:{_AMBER};border:1px solid {_AMBER}">
-                            ⚠️ Unmapped
+                            [!] Unmapped
                         </span>
                     </td>
                     <td><code style="font-size:12px">{fname}</code></td>
@@ -3081,7 +3598,7 @@ class CoverageMetricsReport:
             <div style="margin-top:16px">
                 <h3 style="font-size:14px;color:{_GREY};margin-bottom:10px;
                     padding-bottom:6px;border-bottom:2px solid #e8eaf6">
-                    🗂️ Unmapped Test Cases Breakdown
+                     Unmapped Test Cases Breakdown
                     ({unmapped_total} total: {non_api_count} non-API + {genuine_unmapped} genuinely unmapped)
                 </h3>
                 <div style="overflow-x:auto">
@@ -3098,7 +3615,7 @@ class CoverageMetricsReport:
                 {"" if genuine_unmapped == 0 else
                     f"<div class='note' style='margin-top:8px;padding:8px 12px;"
                     f"background:#fff8e1;border-left:3px solid {_AMBER};border-radius:4px'>"
-                    f"⚠️ <strong>{genuine_unmapped}</strong> API test(s) still need endpoint mapping. "
+                    f"[!] <strong>{genuine_unmapped}</strong> API test(s) still need endpoint mapping. "
                     f"See <code>reports/unmapped_test_cases.json</code> for details. "
                     f"Run <code>python scripts/verify_inventory.py</code> to regenerate diagnostics."
                     f"</div>"
@@ -3106,8 +3623,8 @@ class CoverageMetricsReport:
                 {"" if non_api_count == 0 else
                     f"<div class='note' style='margin-top:6px;padding:8px 12px;"
                     f"background:#f0fdf4;border-left:3px solid {_GREEN};border-radius:4px'>"
-                    f"✅ <strong>{non_api_count}</strong> non-API unit test(s) correctly excluded "
-                    f"from endpoint coverage — this is expected behaviour."
+                    f"[OK] <strong>{non_api_count}</strong> non-API unit test(s) correctly excluded "
+                    f"from endpoint coverage  -  this is expected behaviour."
                     f"</div>"
                 }
             </div>"""
@@ -3115,7 +3632,7 @@ class CoverageMetricsReport:
             unmapped_breakdown = f"""
             <div style="margin-top:16px;padding:12px 16px;background:#f0fdf4;
                 border-left:4px solid {_GREEN};border-radius:4px">
-                ✅ <strong>All API tests are mapped to endpoints.</strong>
+                [OK] <strong>All API tests are mapped to endpoints.</strong>
                 No endpoint mapping gaps detected.
             </div>"""
 
@@ -3123,33 +3640,33 @@ class CoverageMetricsReport:
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
             <div style="padding:10px 18px;border-radius:8px;background:#e3f2fd;
                 border:1px solid {_BLUE};color:{_BLUE};font-weight:700;font-size:13px">
-                💨 Smoke TCs: {smoke_total}
+                 Smoke TCs: {smoke_total}
             </div>
             <div style="padding:10px 18px;border-radius:8px;background:#e8eaf6;
                 border:1px solid {_NAVY};color:{_NAVY};font-weight:700;font-size:13px">
-                🔄 Regression TCs: {regression_total}
+                 Regression TCs: {regression_total}
             </div>
             <div style="padding:10px 18px;border-radius:8px;background:#fff8f0;
                 border:1px solid {_ORANGE};color:{_ORANGE};font-weight:700;font-size:13px">
-                🧪 Tests in Scope: {total_inv}
+                 Tests in Scope: {total_inv}
             </div>
             <div style="padding:10px 18px;border-radius:8px;background:#f0fdf4;
                 border:1px solid {_GREEN};color:{_GREEN};font-weight:700;font-size:13px">
-                ✅ API-mapped TCs: {api_mapped_total}
+                [OK] API-mapped TCs: {api_mapped_total}
             </div>
             {
                 f"<div style='padding:10px 18px;border-radius:8px;background:#fff8e1;"
                 f"border:1px solid {_AMBER};color:{_AMBER};font-weight:700;font-size:13px'>"
-                f"⚠️ Genuinely unmapped: {genuine_unmapped}</div>"
+                f"[!] Genuinely unmapped: {genuine_unmapped}</div>"
                 if genuine_unmapped > 0 else
                 f"<div style='padding:10px 18px;border-radius:8px;background:#f0fdf4;"
                 f"border:1px solid {_GREEN};color:{_GREEN};font-weight:700;font-size:13px'>"
-                f"✅ 0 unmapped API tests</div>"
+                f"[OK] 0 unmapped API tests</div>"
             }
             {
                 f"<div style='padding:10px 18px;border-radius:8px;background:#f5f5f5;"
                 f"border:1px solid {_GREY};color:{_GREY};font-weight:700;font-size:13px'>"
-                f"ℹ️ Non-API excluded: {non_api_count}</div>"
+                f"[i] Non-API excluded: {non_api_count}</div>"
                 if non_api_count > 0 else ""
             }
         </div>"""
@@ -3157,13 +3674,13 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec3b">
             <div class="section-header" onclick="toggleSection('sec3b')">
-                <h2>📋 Section 3B — Test Case Coverage by Endpoint</h2>
-                <span class="toggle-icon" id="sec3b-icon">▼</span>
+                <h2> Section 3B  -  Test Case Coverage by Endpoint</h2>
+                <span class="toggle-icon" id="sec3b-icon">v</span>
             </div>
             <div class="section-body" id="sec3b-body">
                 <p class="note" style="margin-bottom:16px">
                     Endpoint-level test case inventory from <strong>{cls._framework_inventory_scope}</strong>. These counts are
-                    <strong>run-independent</strong> — they remain the same whether you run
+                    <strong>run-independent</strong>  -  they remain the same whether you run
                     smoke, regression, a single folder, or the full suite.
                     Category counts are multi-label (one test may appear in multiple columns).
                     <br>
@@ -3176,13 +3693,13 @@ class CoverageMetricsReport:
 
                 <h3 style="font-size:14px;color:{_BLUE};margin:16px 0 10px;
                     padding-bottom:6px;border-bottom:2px solid {_BLUE}20">
-                    💨 Table 1 — Smoke Coverage Summary
+                     Table 1  -  Smoke Coverage Summary
                 </h3>
                 {smoke_table}
 
                 <h3 style="font-size:14px;color:{_NAVY};margin:24px 0 10px;
                     padding-bottom:6px;border-bottom:2px solid {_NAVY}20">
-                    🔄 Table 2 — Regression Coverage Summary
+                     Table 2  -  Regression Coverage Summary
                 </h3>
                 {regression_table}
 
@@ -3192,7 +3709,7 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section4(cls, results: list) -> str:
-        """Section 4 — endpoint results for the current pytest execution only."""
+        """Section 4  -  endpoint results for the current pytest execution only."""
         groups = defaultdict(list)
         for r in results:
             key = (r.get("service", "Other"), r.get("http_method", ""),
@@ -3222,10 +3739,10 @@ class CoverageMetricsReport:
                 <td style="text-align:center">{skipped}</td>
                 <td>{cls._pct_badge(pass_pct)}</td>
                 <td style="font-size:11px">
-                    H/Positive={scenarios['Positive']} ·
-                    Negative={scenarios['Negative']} ·
-                    Validation={scenarios['Validation']} ·
-                    Security={scenarios['Security']} ·
+                    H/Positive={scenarios['Positive']} &middot;
+                    Negative={scenarios['Negative']} &middot;
+                    Validation={scenarios['Validation']} &middot;
+                    Security={scenarios['Security']} &middot;
                     Performance={scenarios['Performance']}
                 </td>
             </tr>"""
@@ -3236,8 +3753,8 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec4">
             <div class="section-header" onclick="toggleSection('sec4')">
-                <h2>🎯 Section 4 — Current Run Endpoint Results</h2>
-                <span class="toggle-icon" id="sec4-icon">▼</span>
+                <h2> Section 4  -  Current Run Endpoint Results</h2>
+                <span class="toggle-icon" id="sec4-icon">v</span>
             </div>
             <div class="section-body" id="sec4-body">
                 <p class="note" style="margin-bottom:16px">
@@ -3257,15 +3774,15 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section5(cls, results: list) -> str:
-        """Section 5 — Scenario Coverage (overall counts with pie-chart)."""
+        """Section 5  -  Scenario Coverage (overall counts with pie-chart)."""
         scenario_types = [
-            ("Positive",    _GREEN,  "✅"),
-            ("Negative",    _RED,    "❌"),
-            ("Validation",  _BLUE,   "🔍"),
-            ("Security",    _PURPLE, "🔒"),
-            ("Performance", _TEAL,   "⚡"),
-            ("Smoke",       _ORANGE, "💨"),
-            ("Regression",  _NAVY,   "🔄"),
+            ("Positive",    _GREEN,  "[OK]"),
+            ("Negative",    _RED,    ""),
+            ("Validation",  _BLUE,   ""),
+            ("Security",    _PURPLE, ""),
+            ("Performance", _TEAL,   "[x]"),
+            ("Smoke",       _ORANGE, ""),
+            ("Regression",  _NAVY,   ""),
         ]
 
         total_tests = len(results)
@@ -3332,12 +3849,12 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec5">
             <div class="section-header" onclick="toggleSection('sec5')">
-                <h2>🎭 Section 5 — Scenario Coverage</h2>
-                <span class="toggle-icon" id="sec5-icon">▼</span>
+                <h2> Section 5  -  Scenario Coverage</h2>
+                <span class="toggle-icon" id="sec5-icon">v</span>
             </div>
             <div class="section-body" id="sec5-body">
                 <p class="note" style="margin-bottom:16px">
-                    Multi-label classification — a single test can belong to multiple
+                    Multi-label classification  -  a single test can belong to multiple
                     scenario types. Percentages are of total tests executed.
                 </p>
                 {chart_html}
@@ -3357,13 +3874,13 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section6(cls, results: list) -> str:
-        """Section 6 — HTTP method execution summary for the current run."""
+        """Section 6  -  HTTP method execution summary for the current run."""
         methods = [
-            ("GET", _GREEN, "📥"),
-            ("POST", _BLUE, "📤"),
-            ("PUT", _ORANGE, "✏️"),
-            ("PATCH", _PURPLE, "🩹"),
-            ("DELETE", _RED, "🗑️"),
+            ("GET", _GREEN, ""),
+            ("POST", _BLUE, ""),
+            ("PUT", _ORANGE, ""),
+            ("PATCH", _PURPLE, ""),
+            ("DELETE", _RED, ""),
         ]
         rows = ""
         for method, color, icon in methods:
@@ -3391,8 +3908,8 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec6">
             <div class="section-header" onclick="toggleSection('sec6')">
-                <h2>🔗 Section 6 — Current Run HTTP Methods</h2>
-                <span class="toggle-icon" id="sec6-icon">▼</span>
+                <h2> Section 6  -  Current Run HTTP Methods</h2>
+                <span class="toggle-icon" id="sec6-icon">v</span>
             </div>
             <div class="section-body" id="sec6-body">
                 <p class="note" style="margin-bottom:16px">
@@ -3411,7 +3928,7 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section7(cls) -> str:
-        """Section 7 — quality-gate reference, not a hardcoded completion claim."""
+        """Section 7  -  quality-gate reference, not a hardcoded completion claim."""
         criteria = [
             ("Happy Path", "Required", "Successful behavior validated."),
             ("Negative Tests", "As applicable", "Invalid/missing/error behavior validated."),
@@ -3431,8 +3948,8 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec7">
             <div class="section-header" onclick="toggleSection('sec7')">
-                <h2>✅ Section 7 — Automation Quality Gate Reference</h2>
-                <span class="toggle-icon" id="sec7-icon">▼</span>
+                <h2>[OK] Section 7  -  Automation Quality Gate Reference</h2>
+                <span class="toggle-icon" id="sec7-icon">v</span>
             </div>
             <div class="section-body" id="sec7-body">
                 <p class="note" style="margin-bottom:16px">
@@ -3450,7 +3967,7 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section8(cls, exec_record: dict) -> str:
         """
-        Section 8 — Execution History.
+        Section 8  -  Execution History.
 
         Reads reports/execution_history.json and renders the last 20 runs.
         The current run record is appended before this method is called.
@@ -3469,8 +3986,8 @@ class CoverageMetricsReport:
             return f"""
             <div class="section collapsible-section" id="sec8">
                 <div class="section-header" onclick="toggleSection('sec8')">
-                    <h2>📜 Section 8 — Execution History</h2>
-                    <span class="toggle-icon" id="sec8-icon">▼</span>
+                    <h2> Section 8  -  Execution History</h2>
+                    <span class="toggle-icon" id="sec8-icon">v</span>
                 </div>
                 <div class="section-body" id="sec8-body">{placeholder}</div>
             </div>"""
@@ -3482,21 +3999,21 @@ class CoverageMetricsReport:
             artifact = rec.get("artifact_url", "")
             artifact_html = (
                 f"<a href='{artifact}' target='_blank' "
-                f"style='color:{_BLUE};text-decoration:none'>🔗 View</a>"
-                if artifact else "<span style='color:#bdc3c7'>—</span>"
+                f"style='color:{_BLUE};text-decoration:none'> View</a>"
+                if artifact else "<span style='color:#bdc3c7'> - </span>"
             )
             is_current = rec.get("is_current", False)
             row_style = "background:#f0f9ff;font-weight:600" if is_current else ""
 
             rows += f"""
             <tr style="{row_style}">
-                <td>{rec.get('date', '—')} {'<span class="badge-current">CURRENT</span>' if is_current else ''}</td>
-                <td><code>{rec.get('branch', '—')}</code></td>
-                <td>{rec.get('environment', '—')}</td>
-                <td>{rec.get('exec_type', '—').upper()}</td>
-                <td style="text-align:center">{rec.get('total', '—')}</td>
-                <td style="text-align:center;color:{_GREEN}">{rec.get('passed', '—')}</td>
-                <td style="text-align:center;color:{_RED}">{rec.get('failed', '—')}</td>
+                <td>{rec.get('date', ' - ')} {'<span class="badge-current">CURRENT</span>' if is_current else ''}</td>
+                <td><code>{rec.get('branch', ' - ')}</code></td>
+                <td>{rec.get('environment', ' - ')}</td>
+                <td>{rec.get('exec_type', ' - ').upper()}</td>
+                <td style="text-align:center">{rec.get('total', ' - ')}</td>
+                <td style="text-align:center;color:{_GREEN}">{rec.get('passed', ' - ')}</td>
+                <td style="text-align:center;color:{_RED}">{rec.get('failed', ' - ')}</td>
                 <td>{cls._pct_badge(pass_pct)}</td>
                 <td>{artifact_html}</td>
             </tr>"""
@@ -3504,8 +4021,8 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec8">
             <div class="section-header" onclick="toggleSection('sec8')">
-                <h2>📜 Section 8 — Execution History</h2>
-                <span class="toggle-icon" id="sec8-icon">▼</span>
+                <h2> Section 8  -  Execution History</h2>
+                <span class="toggle-icon" id="sec8-icon">v</span>
             </div>
             <div class="section-body" id="sec8-body">
                 <p class="note" style="margin-bottom:16px">
@@ -3530,7 +4047,7 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section9(cls, results: list) -> str:
         """
-        Section 9 — Coverage Gap Analysis.
+        Section 9  -  Coverage Gap Analysis.
 
         Automatically highlights endpoints with:
           - No tests run
@@ -3568,24 +4085,24 @@ class CoverageMetricsReport:
             severity = "low"
 
             if total == 0:
-                issues.append(("🔴", "No tests run", "high"))
+                issues.append(("[!]", "No tests run", "high"))
                 severity = "high"
             if total == 1:
-                issues.append(("🟡", "Only 1 test case", "medium"))
+                issues.append(("[~]", "Only 1 test case", "medium"))
                 if severity != "high":
                     severity = "medium"
             if not has_negative and total > 0:
-                issues.append(("🔴", "Missing Negative tests", "high"))
+                issues.append(("[!]", "Missing Negative tests", "high"))
                 severity = "high"
             if not has_security and total > 0:
-                issues.append(("🔴", "Missing Security tests", "high"))
+                issues.append(("[!]", "Missing Security tests", "high"))
                 severity = "high"
             if not has_validation and total > 0:
-                issues.append(("🟡", "Missing Validation tests", "medium"))
+                issues.append(("[~]", "Missing Validation tests", "medium"))
                 if severity != "high":
                     severity = "medium"
             if coverage_pct < 80 and total > 0:
-                issues.append(("🟡", f"Coverage only {coverage_pct}%", "medium"))
+                issues.append(("[~]", f"Coverage only {coverage_pct}%", "medium"))
                 if severity != "high":
                     severity = "medium"
 
@@ -3605,7 +4122,7 @@ class CoverageMetricsReport:
         if not gaps:
             body = """
             <div style="text-align:center;padding:30px;color:#27ae60">
-                <div style="font-size:48px">✅</div>
+                <div style="font-size:48px">[OK]</div>
                 <div style="font-size:16px;font-weight:600;margin-top:8px">
                     No coverage gaps detected!
                 </div>
@@ -3619,11 +4136,11 @@ class CoverageMetricsReport:
             <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap">
                 <div style="padding:10px 20px;border-radius:8px;background:#fdf2f2;
                     border:1px solid {_RED};color:{_RED};font-weight:700">
-                    🔴 High Priority: {high_count}
+                    [!] High Priority: {high_count}
                 </div>
                 <div style="padding:10px 20px;border-radius:8px;background:#fefce8;
                     border:1px solid {_AMBER};color:{_AMBER};font-weight:700">
-                    🟡 Medium Priority: {med_count}
+                    [~] Medium Priority: {med_count}
                 </div>
             </div>"""
 
@@ -3669,13 +4186,13 @@ class CoverageMetricsReport:
         return f"""
         <div class="section collapsible-section" id="sec9">
             <div class="section-header" onclick="toggleSection('sec9')">
-                <h2>⚠️ Section 9 — Coverage Gap Analysis</h2>
-                <span class="toggle-icon" id="sec9-icon">▼</span>
+                <h2>[!] Section 9  -  Coverage Gap Analysis</h2>
+                <span class="toggle-icon" id="sec9-icon">v</span>
             </div>
             <div class="section-body" id="sec9-body">
                 <p class="note" style="margin-bottom:16px">
                     Automatically identifies endpoints with insufficient coverage.
-                    Resolve <span style="color:{_RED}">🔴 High</span> priority gaps first.
+                    Resolve <span style="color:{_RED}">[!] High</span> priority gaps first.
                 </p>
                 {body}
             </div>
@@ -3684,12 +4201,12 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section10(cls, results: list) -> str:
         """
-        Section 10 — Recommendations.
+        Section 10  -  Recommendations.
 
         Auto-generates top-5 APIs needing more tests, services with
         lowest/highest coverage, and missing scenario types.
         """
-        # ── Top 5 endpoints needing more tests ────────────────────────
+        # -- Top 5 endpoints needing more tests ---
         ep_data: dict = defaultdict(list)
         for r in results:
             ep_data[r["endpoint"]].append(r)
@@ -3718,7 +4235,7 @@ class CoverageMetricsReport:
 
         top5_html = ""
         for i, (ep, score, total) in enumerate(top5, 1):
-            svc = ENDPOINT_REGISTRY.get(ep, {}).get("service", "—")
+            svc = ENDPOINT_REGISTRY.get(ep, {}).get("service", " - ")
             top5_html += f"""
             <div style="display:flex;align-items:center;gap:12px;
                 padding:10px 14px;border-radius:6px;margin-bottom:8px;
@@ -3729,11 +4246,11 @@ class CoverageMetricsReport:
                     <div style="font-weight:700;font-size:13px;color:#2c3e50">
                         <code>{ep}</code>
                     </div>
-                    <div class="note">{svc} &nbsp;·&nbsp; {total} test(s) run</div>
+                    <div class="note">{svc} &nbsp;&middot;&nbsp; {total} test(s) run</div>
                 </div>
             </div>"""
 
-        # ── Service coverage summary ───────────────────────────────────
+        # -- Service coverage summary ---
         svc_pct: dict = {}
         for svc, data in API_COVERAGE_DATA.items():
             pct = round((data["automated"] / data["delivered"]) * 100, 1) if data["delivered"] else 0.0
@@ -3746,17 +4263,17 @@ class CoverageMetricsReport:
         low_html = "".join(
             f"<div style='padding:8px 14px;border-radius:6px;margin-bottom:6px;"
             f"background:#fdf2f2;border-left:4px solid {_RED}'>"
-            f"<strong>{svc}</strong> — {cls._pct_badge(pct)}</div>"
+            f"<strong>{svc}</strong>  -  {cls._pct_badge(pct)}</div>"
             for svc, pct in lowest
         )
         high_html = "".join(
             f"<div style='padding:8px 14px;border-radius:6px;margin-bottom:6px;"
             f"background:#f0fdf4;border-left:4px solid {_GREEN}'>"
-            f"<strong>{svc}</strong> — {cls._pct_badge(pct)}</div>"
+            f"<strong>{svc}</strong>  -  {cls._pct_badge(pct)}</div>"
             for svc, pct in highest
         )
 
-        # ── Missing scenario types (overall) ──────────────────────────
+        # -- Missing scenario types (overall) ---
         scenario_types = ["Positive", "Negative", "Validation", "Security", "Performance"]
         missing_scenarios: list = []
         for sc in scenario_types:
@@ -3769,36 +4286,36 @@ class CoverageMetricsReport:
                 f"<span style='display:inline-block;padding:4px 12px;"
                 f"border-radius:12px;margin:3px;font-size:12px;font-weight:600;"
                 f"background:{_RED}20;color:{_RED};border:1px solid {_RED}'>"
-                f"⚠️ {sc}</span>"
+                f"[!] {sc}</span>"
                 for sc in missing_scenarios
             )
             if missing_scenarios
-            else f"<span style='color:{_GREEN};font-weight:600'>✅ All scenario types present</span>"
+            else f"<span style='color:{_GREEN};font-weight:600'>[OK] All scenario types present</span>"
         )
 
         return f"""
         <div class="section collapsible-section" id="sec10">
             <div class="section-header" onclick="toggleSection('sec10')">
-                <h2>💡 Section 10 — Recommendations</h2>
-                <span class="toggle-icon" id="sec10-icon">▼</span>
+                <h2> Section 10  -  Recommendations</h2>
+                <span class="toggle-icon" id="sec10-icon">v</span>
             </div>
             <div class="section-body" id="sec10-body">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex-wrap:wrap">
 
                     <div>
                         <h3 style="font-size:14px;color:{_NAVY};margin-bottom:12px">
-                            🔥 Top 5 APIs Needing More Tests
+                             Top 5 APIs Needing More Tests
                         </h3>
                         {top5_html}
                     </div>
 
                     <div>
                         <h3 style="font-size:14px;color:{_RED};margin-bottom:12px">
-                            📉 Services with Lowest Coverage
+                             Services with Lowest Coverage
                         </h3>
                         {low_html}
                         <h3 style="font-size:14px;color:{_GREEN};margin-bottom:12px;margin-top:20px">
-                            📈 Services with Highest Coverage
+                             Services with Highest Coverage
                         </h3>
                         {high_html}
                     </div>
@@ -3807,18 +4324,18 @@ class CoverageMetricsReport:
 
                 <div style="margin-top:20px">
                     <h3 style="font-size:14px;color:{_NAVY};margin-bottom:10px">
-                        🧩 Missing Scenario Types (this run)
+                         Missing Scenario Types (this run)
                     </h3>
                     {missing_html}
                 </div>
 
                 <div style="margin-top:20px;padding:14px 16px;background:#f0f4ff;
                     border-left:4px solid {_NAVY};border-radius:4px">
-                    <strong style="font-size:13px">📌 Next Steps to improve coverage:</strong>
+                    <strong style="font-size:13px"> Next Steps to improve coverage:</strong>
                     <ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.8;color:#555">
                         <li>Add <code>@pytest.mark.endpoint("METHOD /path")</code> to all test classes
                             for precise endpoint attribution in Section 4.</li>
-                        <li>Resolve all 🔴 High-priority gaps in Section 9 first.</li>
+                        <li>Resolve all [!] High-priority gaps in Section 9 first.</li>
                         <li>Ensure every endpoint has at least 1 Negative and 1 Security test.</li>
                         <li>Update <code>API_COVERAGE_DATA</code> and
                             <code>TEST_CASE_COVERAGE_DATA</code> in
@@ -3830,9 +4347,9 @@ class CoverageMetricsReport:
             </div>
         </div>"""
 
-    # ------------------------------------------------------------------ #
+    # --- #
     # Main entry point
-    # ------------------------------------------------------------------ #
+    # --- #
 
     @classmethod
     def generate(cls, output_path: str, exec_type: str = "custom") -> None:
@@ -3845,7 +4362,7 @@ class CoverageMetricsReport:
         """
         results = cls._results
 
-        # ── Execution timing ──────────────────────────────────────────
+        # -- Execution timing ---
         duration_secs = (
             cls._session_end_time - cls._session_start_time
             if cls._session_end_time > cls._session_start_time
@@ -3853,14 +4370,14 @@ class CoverageMetricsReport:
         )
         duration_str = cls._format_duration(duration_secs)
 
-        # ── Overall aggregation ───────────────────────────────────────
+        # -- Overall aggregation ---
         overall = cls._aggregate(results)
 
-        # ── Timestamp label ───────────────────────────────────────────
+        # -- Timestamp label ---
         stem     = Path(output_path).stem
         ts_label = stem.replace(f"pickpro_{exec_type}_automation_metrics_", "")
 
-        # ── Build execution history record ────────────────────────────
+        # -- Build execution history record ---
         exec_record = {
             "date":         datetime.now().strftime("%Y-%m-%d %H:%M"),
             "branch":       os.getenv("GITHUB_REF_NAME", os.getenv("BRANCH_NAME", "N/A")),
@@ -3876,18 +4393,15 @@ class CoverageMetricsReport:
             "is_current":   True,
         }
         # Mark previous entries as not current
-        history = cls._load_history()
-        for h in history:
-            h["is_current"] = False
         cls._save_history(exec_record)
 
-        # ── Canonical API coverage ────────────────────────────────────
+        # -- Canonical API coverage ---
         # Despite the legacy method name, this performs NO live Swagger call.
         # It loads the canonical registry, or the accepted backlog baseline
         # during migration.
         cls._fetch_swagger_delivered_counts()
 
-        # ── Test-case inventory scope ─────────────────────────────────
+        # -- Test-case inventory scope ---
         # Full repository AST scanning is opt-in because targeted batch runs
         # must remain cost controlled.
         full_scan = os.getenv("COVERAGE_FULL_SCAN", "0").strip().lower() in {
@@ -3906,31 +4420,32 @@ class CoverageMetricsReport:
         # diagnostic helpers only. They are deliberately NOT used to calculate
         # current API coverage here.
 
-        # ── Build all sections ────────────────────────────────────────
+        # -- Build all sections ---
         # Sections 8, 9, 10 are internal-only and excluded from the
         # client-facing report. Their builder methods are retained for
         # potential internal use but are not rendered in the HTML output.
         sec1  = cls._build_section1(overall, exec_type, duration_str, ts_label)
         sec2  = cls._build_section2(results)
         sec3  = cls._build_section3()
-        sec3b = cls._build_section3b()
+        # Test-case coverage section intentionally not rendered.
+        # API coverage is operation-based and comes from the canonical registry.
+        sec3b = ""
         sec3c = cls._build_section3c()
         sec4  = cls._build_section4(results)
         sec5  = cls._build_section5(results)
         sec6  = cls._build_section6(results)
         sec7  = cls._build_section7()
 
-        # ── Navigation TOC ────────────────────────────────────────────
+        # -- Navigation TOC ---
         nav_items = [
-            ("sec1",  "📊 Execution Summary"),
-            ("sec2",  "🎯 Automation Coverage"),
-            ("sec3",  "🏗️ Service Coverage"),
-            ("sec3b", "📋 TC Coverage"),
-            ("sec3c", "🗂️ API Inventory"),
-            ("sec4",  "🎯 Endpoint Coverage"),
-            ("sec5",  "🎭 Scenario Coverage"),
-            ("sec6",  "🔗 HTTP Methods"),
-            ("sec7",  "✅ Definition of Done"),
+            ("sec1",  " Execution Summary"),
+            ("sec2",  " Automation Coverage"),
+            ("sec3",  " Service Coverage"),
+            ("sec3c", " API Inventory"),
+            ("sec4",  " Endpoint Coverage"),
+            ("sec5",  " Scenario Coverage"),
+            ("sec6",  " HTTP Methods"),
+            ("sec7",  "[OK] Definition of Done"),
         ]
         nav_html = "".join(
             f'<a href="#{sid}" onclick="scrollToSection(\'{sid}\')" '
@@ -3938,19 +4453,19 @@ class CoverageMetricsReport:
             for sid, label in nav_items
         )
 
-        # ── Pass rate pill for header ─────────────────────────────────
+        # -- Pass rate pill for header ---
         pass_color = cls._pct_color(overall["pass_pct"])
         env        = os.getenv("ENVIRONMENT", "QA").upper()
 
-        # ── Full HTML ─────────────────────────────────────────────────
+        # -- Full HTML ---
         html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PickPro 2.0 — API Automation Dashboard</title>
+    <title>PickPro 2.0  -  API Automation Dashboard</title>
     <style>
-        /* ── Reset & Base ─────────────────────────────────────── */
+        /* -- Reset & Base --- */
         *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
         html {{ scroll-behavior: smooth; }}
         body {{
@@ -3961,7 +4476,7 @@ class CoverageMetricsReport:
             min-height: 100vh;
         }}
 
-        /* ── Top navigation bar ───────────────────────────────── */
+        /* -- Top navigation bar --- */
         .top-nav {{
             position: sticky;
             top: 0;
@@ -3992,10 +4507,10 @@ class CoverageMetricsReport:
             background: rgba(255,255,255,0.08);
         }}
 
-        /* ── Page wrapper ─────────────────────────────────────── */
+        /* -- Page wrapper --- */
         .page-wrapper {{ max-width: 1400px; margin: 0 auto; padding: 24px; }}
 
-        /* ── Header ───────────────────────────────────────────── */
+        /* -- Header --- */
         .header {{
             background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #1565c0 100%);
             color: white;
@@ -4031,7 +4546,7 @@ class CoverageMetricsReport:
             border: 2px solid rgba(255,255,255,0.3);
         }}
 
-        /* ── Collapsible sections ─────────────────────────────── */
+        /* -- Collapsible sections --- */
         .section {{
             background: white;
             border-radius: 12px;
@@ -4069,7 +4584,7 @@ class CoverageMetricsReport:
             display: none;
         }}
 
-        /* ── KPI grid ─────────────────────────────────────────── */
+        /* -- KPI grid --- */
         .kpi-grid {{
             display: flex;
             flex-wrap: wrap;
@@ -4096,7 +4611,7 @@ class CoverageMetricsReport:
         .kpi-value {{ font-size: 30px; font-weight: 800; color: #2c3e50; }}
         .kpi-label {{ font-size: 11px; color: #7f8c8d; margin-top: 4px; font-weight: 500; }}
 
-        /* ── Tables ───────────────────────────────────────────── */
+        /* -- Tables --- */
         table {{
             width: 100%;
             border-collapse: collapse;
@@ -4120,7 +4635,7 @@ class CoverageMetricsReport:
         tbody tr:hover td {{ background: #f8f9ff; }}
         tbody tr:last-child td {{ border-bottom: none; }}
 
-        /* ── Badges ───────────────────────────────────────────── */
+        /* -- Badges --- */
         .badge-current {{
             display: inline-block;
             padding: 1px 8px;
@@ -4144,7 +4659,7 @@ class CoverageMetricsReport:
             margin: 1px 2px;
         }}
 
-        /* ── Notes ────────────────────────────────────────────── */
+        /* -- Notes --- */
         .note {{
             font-size: 12px;
             color: #7f8c8d;
@@ -4158,7 +4673,7 @@ class CoverageMetricsReport:
             font-family: 'Consolas', 'Courier New', monospace;
         }}
 
-        /* ── Footer ───────────────────────────────────────────── */
+        /* -- Footer --- */
         .footer {{
             text-align: center;
             font-size: 12px;
@@ -4167,7 +4682,7 @@ class CoverageMetricsReport:
             padding: 16px;
         }}
 
-        /* ── Responsive ───────────────────────────────────────── */
+        /* -- Responsive --- */
         @media (max-width: 768px) {{
             .page-wrapper {{ padding: 12px; }}
             .kpi-card {{ min-width: 100px; max-width: 100%; }}
@@ -4188,12 +4703,12 @@ class CoverageMetricsReport:
 <!-- Header -->
 <div class="header" id="top">
     <div class="header-left">
-        <h1>📊 PickPro 2.0 — API Automation Dashboard</h1>
+        <h1> PickPro 2.0  -  API Automation Dashboard</h1>
         <p>
-            Project: <strong>PeakLogix</strong> &nbsp;·&nbsp;
-            Framework: <strong>Python + Pytest + Requests</strong> &nbsp;·&nbsp;
-            Environment: <strong>{env}</strong> &nbsp;·&nbsp;
-            Run Type: <strong>{exec_type.upper()}</strong> &nbsp;·&nbsp;
+            Project: <strong>PeakLogix</strong> &nbsp;&middot;&nbsp;
+            Framework: <strong>Python + Pytest + Requests</strong> &nbsp;&middot;&nbsp;
+            Environment: <strong>{env}</strong> &nbsp;&middot;&nbsp;
+            Run Type: <strong>{exec_type.upper()}</strong> &nbsp;&middot;&nbsp;
             Generated: <strong>{ts_label.replace("_", " ")}</strong>
         </p>
     </div>
@@ -4212,7 +4727,6 @@ class CoverageMetricsReport:
 {sec1}
 {sec2}
 {sec3}
-{sec3b}
 {sec3c}
 {sec4}
 {sec5}
@@ -4220,9 +4734,9 @@ class CoverageMetricsReport:
 {sec7}
 
 <div class="footer">
-    Generated by PickPro 2.0 API Automation Framework &nbsp;·&nbsp;
-    {Path(output_path).name} &nbsp;·&nbsp;
-    <a href="#top" style="color:#1a237e;text-decoration:none">↑ Back to top</a>
+    Generated by PickPro 2.0 API Automation Framework &nbsp;&middot;&nbsp;
+    {Path(output_path).name} &nbsp;&middot;&nbsp;
+    <a href="#top" style="color:#1a237e;text-decoration:none">* Back to top</a>
 </div>
 
 </div><!-- /page-wrapper -->

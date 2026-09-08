@@ -204,12 +204,13 @@ class TestDeleteOrderLineAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                AddOrderLineTestData.STATUS_NOT_FOUND,
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
-            ],
+            AddOrderLineTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["errorCode"] == "ORDER_LINE_MISMATCH"
 
     @pytest.mark.api
     @pytest.mark.delete
@@ -230,12 +231,13 @@ class TestDeleteOrderLineAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                AddOrderLineTestData.STATUS_NOT_FOUND,
-                AddOrderLineTestData.STATUS_BAD_REQUEST,
-                AddOrderLineTestData.STATUS_INTERNAL_SERVER_ERROR,
-            ],
+            AddOrderLineTestData.STATUS_NOT_FOUND,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["errorCode"] == "ORDER_LINE_NOT_FOUND"
 
     @pytest.mark.api
     @pytest.mark.delete
@@ -257,11 +259,8 @@ class TestDeleteOrderLineAPI:
             response = client.delete(endpoint)
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    AddOrderLineTestData.STATUS_UNAUTHORIZED,
-                    AddOrderLineTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            AddOrderLineTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()

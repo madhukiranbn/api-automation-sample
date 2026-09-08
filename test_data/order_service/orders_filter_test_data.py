@@ -33,6 +33,8 @@ class OrdersFilterTestData:
     # Human confirmation required before removal. See ORDER ROUTE MIGRATION SUMMARY.
     ENDPOINT_DELETE_ORDER = "/api/orders"  # DELETE /api/orders/{id} — LEGACY/NO_CURRENT_SWAGGER_MATCH
 
+    ENDPOINT_BULK_DELETE_ORDERS = "/api/orders/bulk-delete"
+
     # ------------------------------------------------------------------ #
     # Status codes
     # ------------------------------------------------------------------ #

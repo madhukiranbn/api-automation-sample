@@ -1,5 +1,5 @@
 """
-Test cases for Delete Order API.
+Test cases for Get Order By ID API.
 """
 
 
@@ -28,9 +28,15 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def order_service_client() -> APIClient:
     """Create Order Service API client."""
-    client = APIClient(base_url=config.base_url)
 
-    auth_service = AuthService(config.base_url_frontend_qa)
+    client = APIClient(
+        base_url=config.base_url,
+    )
+
+    auth_service = AuthService(
+        config.base_url_frontend_qa,
+    )
+
     token = auth_service.generate_token()
     client.set_auth_token(token)
 
@@ -42,7 +48,8 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order_id(order_service_client) -> str:
-    """Create order and return order ID."""
+    """Create an order and return created order ID."""
+
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     response = order_service_client.post(
@@ -60,26 +67,31 @@ def created_order_id(order_service_client) -> str:
 
     json_data = ResponseValidator.validate_json_response(response)
 
-    assert json_data.get("data"), "Created order ID should be present"
+    assert json_data.get("data"), "Created order ID should be present in response"
 
-    return json_data["data"]
+    # POST /api/orders/OrderManager/ottemp returns data={"id":"...", "lines":[...]}
+    # Extract only the UUID string -- never interpolate a dict into a URL path param.
+    order_data = json_data["data"]
+    if isinstance(order_data, dict):
+        return order_data["id"]
+    return order_data
 
 
-class TestDeleteOrderAPI:
-    """Tests for DELETE /api/orders/{id}."""
+class TestGetOrderByIdAPI:
+    """Tests for GET /api/orders/{id}."""
 
     @pytest.mark.api
-    @pytest.mark.delete
+    @pytest.mark.get
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_delete_order_returns_success(
+    def test_get_order_by_id_returns_200(
         self,
         order_service_client,
         created_order_id,
         performance_threshold_standard,
     ):
-        response = order_service_client.delete(
+        response = order_service_client.get(
             f"/api/orders/{created_order_id}"
         )
 
@@ -96,21 +108,20 @@ class TestDeleteOrderAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        assert json_data["data"] is True
-        assert json_data["message"] == "Order deleted successfully."
-        assert json_data["errorCode"] is None
+        assert json_data["data"]["id"] == created_order_id
+        assert "lines" in json_data["data"]
 
     @pytest.mark.api
-    @pytest.mark.delete
+    @pytest.mark.get
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_delete_order_response_structure(
+    def test_get_order_by_id_response_structure(
         self,
         order_service_client,
         created_order_id,
     ):
-        response = order_service_client.delete(
+        response = order_service_client.get(
             f"/api/orders/{created_order_id}"
         )
 
@@ -127,37 +138,36 @@ class TestDeleteOrderAPI:
         assert "errorCode" in json_data
 
     @pytest.mark.api
-    @pytest.mark.delete
+    @pytest.mark.get
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_delete_order_with_invalid_id_returns_404_or_400(
+    def test_get_order_by_invalid_id_returns_404(
         self,
         order_service_client,
     ):
-        response = order_service_client.delete(
+        response = order_service_client.get(
             "/api/orders/invalid-order-id"
         )
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
         )
 
     @pytest.mark.api
-    @pytest.mark.delete
+    @pytest.mark.get
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_delete_order_with_non_existing_id_returns_404_or_400(
+    def test_get_order_by_non_existing_id_returns_404_or_400(
         self,
         order_service_client,
     ):
-        response = order_service_client.delete(
-            f"/api/orders/{str(uuid4())}"
+        non_existing_id = str(uuid4())
+
+        response = order_service_client.get(
+            f"/api/orders/{non_existing_id}"
         )
 
         ResponseValidator.validate_status_code(
@@ -165,47 +175,14 @@ class TestDeleteOrderAPI:
             [
                 CreateOrderTestData.STATUS_NOT_FOUND,
                 CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_OK,
             ],
         )
 
     @pytest.mark.api
-    @pytest.mark.delete
-    @pytest.mark.regression
-    @pytest.mark.negative
-    @pytest.mark.validation
-    def test_delete_same_order_twice_returns_not_found_or_false(
-        self,
-        order_service_client,
-        created_order_id,
-    ):
-        first_response = order_service_client.delete(
-            f"/api/orders/{created_order_id}"
-        )
-
-        ResponseValidator.validate_status_code(
-            first_response,
-            CreateOrderTestData.STATUS_OK,
-        )
-
-        second_response = order_service_client.delete(
-            f"/api/orders/{created_order_id}"
-        )
-
-        ResponseValidator.validate_status_code(
-            second_response,
-            [
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_OK,
-            ],
-        )
-
-    @pytest.mark.api
-    @pytest.mark.delete
+    @pytest.mark.get
     @pytest.mark.security
     @pytest.mark.negative
-    def test_delete_order_without_auth_returns_401(
+    def test_get_order_by_id_without_auth_returns_401(
         self,
         created_order_id,
     ):
@@ -215,7 +192,7 @@ class TestDeleteOrderAPI:
         )
 
         try:
-            response = client.delete(
+            response = client.get(
                 f"/api/orders/{created_order_id}"
             )
 

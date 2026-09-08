@@ -69,7 +69,12 @@ def created_order_id(order_service_client) -> str:
 
         assert json_data.get("data"), "Created order ID should be present"
 
-        return json_data["data"]
+        # POST /api/orders/OrderManager/ottemp returns data={"id":"...", "lines":[...]}
+        # Extract only the UUID string -- never interpolate a dict into a URL path param.
+        order_data = json_data["data"]
+        if isinstance(order_data, dict):
+            return order_data["id"]
+        return order_data
 
 
 @pytest.fixture(scope="function")

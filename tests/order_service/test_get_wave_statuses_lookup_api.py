@@ -174,7 +174,7 @@ class TestGetWaveStatusesLookupAPI:
     @pytest.mark.security
     @pytest.mark.negative
     def test_get_wave_statuses_without_auth_returns_401(self):
-        """A: no bearer token -> 401/403."""
+        """A: no bearer token -> 401"""
         client = APIClient(base_url=config.base_url)
         client.session.headers.pop("Authorization", None)
 
@@ -183,10 +183,7 @@ class TestGetWaveStatusesLookupAPI:
 
             ResponseValidator.validate_status_code(
                 response,
-                [
-                    LookupsTestData.STATUS_UNAUTHORIZED,
-                    LookupsTestData.STATUS_FORBIDDEN,
-                ],
+                LookupsTestData.STATUS_UNAUTHORIZED,
             )
         finally:
             client.close()

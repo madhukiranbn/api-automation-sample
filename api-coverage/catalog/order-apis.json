@@ -1,1972 +1,326 @@
 {
-  "service": "order",
-  "generated": "2026-08-10",
-  "operation_count": 27,
-  "keys": [
-    "order|DELETE|/api/orders/bulk-delete",
-    "order|DELETE|/api/orders/ordermanager/temp",
-    "order|DELETE|/api/orders/{id}/lines/bulk",
-    "order|DELETE|/api/orders/{id}/lines/{id}",
-    "order|GET|/",
-    "order|GET|/api/admin/locasscounttable",
-    "order|GET|/api/admin/locassputawaytable",
-    "order|GET|/api/admin/locationassignmentpick",
-    "order|GET|/api/admin/transactiontypecounts",
-    "order|GET|/api/lookups/order-line-statuses",
-    "order|GET|/api/lookups/order-sources",
-    "order|GET|/api/lookups/order-states",
-    "order|GET|/api/lookups/order-types",
-    "order|GET|/api/lookups/wave-statuses",
-    "order|GET|/api/orders/by-number/{id}",
-    "order|GET|/api/orders/manualtransaction/locations",
-    "order|GET|/api/orders/ordermanager/menuindex",
-    "order|GET|/api/orders/ordermanager/tempdtnew",
-    "order|GET|/api/orders/ordermanager/userfielddata",
-    "order|GET|/api/v2/orders",
-    "order|PATCH|/api/orders/{id}",
-    "order|POST|/api/orders/ordermanager/ottemp",
-    "order|POST|/api/orders/ordermanager/tempdata",
-    "order|POST|/api/orders/release",
-    "order|PUT|/api/orders/bulk-release",
-    "order|PUT|/api/orders/ordermanager/order",
-    "order|PUT|/api/orders/ordermanager/userfielddata"
-  ],
-  "entries": {
-    "order|GET|/api/admin/transactiontypecounts": {
-      "key": "order|GET|/api/admin/transactiontypecounts",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/Admin/transactiontypecounts",
-      "normalized_path": "/api/admin/transactiontypecounts",
-      "operationId": "",
-      "tag": "LocationAssignment",
-      "tags": [
-        "LocationAssignment"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/admin/locasscounttable": {
-      "key": "order|GET|/api/admin/locasscounttable",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/Admin/locasscounttable",
-      "normalized_path": "/api/admin/locasscounttable",
-      "operationId": "",
-      "tag": "LocationAssignment",
-      "tags": [
-        "LocationAssignment"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/admin/locationassignmentpick": {
-      "key": "order|GET|/api/admin/locationassignmentpick",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/Admin/locationassignmentpick",
-      "normalized_path": "/api/admin/locationassignmentpick",
-      "operationId": "",
-      "tag": "LocationAssignment",
-      "tags": [
-        "LocationAssignment"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "OrderNumber",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/admin/locassputawaytable": {
-      "key": "order|GET|/api/admin/locassputawaytable",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/Admin/locassputawaytable",
-      "normalized_path": "/api/admin/locassputawaytable",
-      "operationId": "",
-      "tag": "LocationAssignment",
-      "tags": [
-        "LocationAssignment"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/lookups/order-states": {
-      "key": "order|GET|/api/lookups/order-states",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/lookups/order-states",
-      "normalized_path": "/api/lookups/order-states",
-      "operationId": "",
-      "tag": "Lookups",
-      "tags": [
-        "Lookups"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "ActiveOnly",
-          "in": "query",
-          "required": false,
-          "type": "boolean",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/lookups/order-line-statuses": {
-      "key": "order|GET|/api/lookups/order-line-statuses",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/lookups/order-line-statuses",
-      "normalized_path": "/api/lookups/order-line-statuses",
-      "operationId": "",
-      "tag": "Lookups",
-      "tags": [
-        "Lookups"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "ActiveOnly",
-          "in": "query",
-          "required": false,
-          "type": "boolean",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/lookups/order-sources": {
-      "key": "order|GET|/api/lookups/order-sources",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/lookups/order-sources",
-      "normalized_path": "/api/lookups/order-sources",
-      "operationId": "",
-      "tag": "Lookups",
-      "tags": [
-        "Lookups"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "ActiveOnly",
-          "in": "query",
-          "required": false,
-          "type": "boolean",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/lookups/order-types": {
-      "key": "order|GET|/api/lookups/order-types",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/lookups/order-types",
-      "normalized_path": "/api/lookups/order-types",
-      "operationId": "",
-      "tag": "Lookups",
-      "tags": [
-        "Lookups"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "ActiveOnly",
-          "in": "query",
-          "required": false,
-          "type": "boolean",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/lookups/wave-statuses": {
-      "key": "order|GET|/api/lookups/wave-statuses",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/lookups/wave-statuses",
-      "normalized_path": "/api/lookups/wave-statuses",
-      "operationId": "",
-      "tag": "Lookups",
-      "tags": [
-        "Lookups"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "ActiveOnly",
-          "in": "query",
-          "required": false,
-          "type": "boolean",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/": {
-      "key": "order|GET|/",
-      "service": "order",
-      "method": "GET",
-      "path": "/",
-      "normalized_path": "/",
-      "operationId": "",
-      "tag": "order-service.Api",
-      "tags": [
-        "order-service.Api"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|DELETE|/api/orders/{id}/lines/{id}": {
-      "key": "order|DELETE|/api/orders/{id}/lines/{id}",
-      "service": "order",
-      "method": "DELETE",
-      "path": "/api/orders/{orderId}/lines/{lineId}",
-      "normalized_path": "/api/orders/{id}/lines/{id}",
-      "operationId": "",
-      "tag": "OrderLines",
-      "tags": [
-        "OrderLines"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [
-        {
-          "name": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "lineId",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (delete is the inverse operation)"
-    },
-    "order|DELETE|/api/orders/{id}/lines/bulk": {
-      "key": "order|DELETE|/api/orders/{id}/lines/bulk",
-      "service": "order",
-      "method": "DELETE",
-      "path": "/api/orders/{orderId}/lines/bulk",
-      "normalized_path": "/api/orders/{id}/lines/bulk",
-      "operationId": "",
-      "tag": "OrderLines",
-      "tags": [
-        "OrderLines"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [
-        {
-          "name": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "query_params": [],
-      "body_ref": "BulkDeleteOrderLinesRequest",
-      "body_fields": [
-        {
-          "field": "lineIds",
-          "type": "array",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lineIds",
-          "type": "array",
-          "nullable": true
-        },
-        {
-          "field": "lineIds[]",
-          "type": "string",
-          "nullable": false
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (delete is the inverse operation)"
-    },
-    "order|GET|/api/orders/ordermanager/menuindex": {
-      "key": "order|GET|/api/orders/ordermanager/menuindex",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/orders/OrderManager/menuindex",
-      "normalized_path": "/api/orders/ordermanager/menuindex",
-      "operationId": "",
-      "tag": "OrderManager",
-      "tags": [
-        "OrderManager"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/orders/ordermanager/userfielddata": {
-      "key": "order|GET|/api/orders/ordermanager/userfielddata",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/orders/OrderManager/userfielddata",
-      "normalized_path": "/api/orders/ordermanager/userfielddata",
-      "operationId": "",
-      "tag": "OrderManager",
-      "tags": [
-        "OrderManager"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "orderLineId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|PUT|/api/orders/ordermanager/userfielddata": {
-      "key": "order|PUT|/api/orders/ordermanager/userfielddata",
-      "service": "order",
-      "method": "PUT",
-      "path": "/api/orders/OrderManager/userfielddata",
-      "normalized_path": "/api/orders/ordermanager/userfielddata",
-      "operationId": "",
-      "tag": "OrderManager",
-      "tags": [
-        "OrderManager"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "orderLineId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "orderId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": "UpdateOrderLineUserFieldsRequest",
-      "body_fields": [
-        {
-          "field": "userField1",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField2",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField3",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField4",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField5",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField6",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField7",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField8",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField9",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "userField10",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (update is self-reverting; capture original then restore)"
-    },
-    "order|POST|/api/orders/ordermanager/tempdata": {
-      "key": "order|POST|/api/orders/ordermanager/tempdata",
-      "service": "order",
-      "method": "POST",
-      "path": "/api/orders/OrderManager/tempdata",
-      "normalized_path": "/api/orders/ordermanager/tempdata",
-      "operationId": "",
-      "tag": "OrderManager",
-      "tags": [
-        "OrderManager"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": "OrderManagerTempRequest",
-      "body_fields": [
-        {
-          "field": "startRow",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "endRow",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "sortCol",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "sortOrder",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "searchColumn",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "searchString",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "sortColumn",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "col",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "colVal1",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "colVal2",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "whereClause",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "transType",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "viewType",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderType",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "maxOrders",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "filter",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "NONE (no matching DELETE by convention)"
-    },
-    "order|DELETE|/api/orders/ordermanager/temp": {
-      "key": "order|DELETE|/api/orders/ordermanager/temp",
-      "service": "order",
-      "method": "DELETE",
-      "path": "/api/orders/OrderManager/temp",
-      "normalized_path": "/api/orders/ordermanager/temp",
-      "operationId": "",
-      "tag": "OrderManager",
-      "tags": [
-        "OrderManager"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (delete is the inverse operation)"
-    },
-    "order|PUT|/api/orders/ordermanager/order": {
-      "key": "order|PUT|/api/orders/ordermanager/order",
-      "service": "order",
-      "method": "PUT",
-      "path": "/api/orders/OrderManager/order",
-      "normalized_path": "/api/orders/ordermanager/order",
-      "operationId": "",
-      "tag": "OrderManager",
-      "tags": [
-        "OrderManager"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": "UpdateOrderManagerRecordsRequest",
-      "body_fields": [
-        {
-          "field": "viewType",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderType",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "id",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "requiredDate",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "notes",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "priority",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user1",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user2",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user3",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user4",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user5",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user6",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user7",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user8",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user9",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "user10",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "emergency",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "label",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "checkRequiredDate",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkNotes",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkPriority",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser1",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser2",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser3",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser4",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser5",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser6",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser7",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser8",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser9",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkUser10",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkEmergency",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "checkLabel",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "orderId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderLineId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (update is self-reverting; capture original then restore)"
-    },
-    "order|GET|/api/orders/manualtransaction/locations": {
-      "key": "order|GET|/api/orders/manualtransaction/locations",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/orders/ManualTransaction/locations",
-      "normalized_path": "/api/orders/manualtransaction/locations",
-      "operationId": "",
-      "tag": "OrderManualTransactions",
-      "tags": [
-        "OrderManualTransactions"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "ItemNumber",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/v2/orders": {
-      "key": "order|GET|/api/v2/orders",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/v2/orders",
-      "normalized_path": "/api/v2/orders",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "TransType",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "FromDate",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ToDate",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "OrderNumber",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SearchColumn",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SearchString",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SortCol",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SortOrder",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "StartRow",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "EndRow",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "MaxOrders",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "OrderType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "Col",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "WhereClause",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ColVal1",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ColVal2",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ViewType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "Filter",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SourceId",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ClientCustomerId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/orders/ordermanager/tempdtnew": {
-      "key": "order|GET|/api/orders/ordermanager/tempdtnew",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/orders/OrderManager/tempdtnew",
-      "normalized_path": "/api/orders/ordermanager/tempdtnew",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [
-        {
-          "name": "TransType",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "FromDate",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ToDate",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "OrderNumber",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SearchColumn",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SearchString",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SortCol",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SortOrder",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "StartRow",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "EndRow",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "MaxOrders",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "OrderType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "Col",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "WhereClause",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ColVal1",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ColVal2",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ViewType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "Filter",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "SourceId",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "ClientCustomerId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|GET|/api/orders/by-number/{id}": {
-      "key": "order|GET|/api/orders/by-number/{id}",
-      "service": "order",
-      "method": "GET",
-      "path": "/api/orders/by-number/{orderNumber}",
-      "normalized_path": "/api/orders/by-number/{id}",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [
-        {
-          "name": "orderNumber",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "query_params": [
-        {
-          "name": "orderType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "sourceId",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "viewType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "",
-          "default": null
-        },
-        {
-          "name": "pageNumber",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": 0
-        },
-        {
-          "name": "pageSize",
-          "in": "query",
-          "required": false,
-          "type": "integer",
-          "description": "",
-          "default": 50
-        }
-      ],
-      "body_ref": null,
-      "body_fields": [],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (read-only)"
-    },
-    "order|POST|/api/orders/ordermanager/ottemp": {
-      "key": "order|POST|/api/orders/ordermanager/ottemp",
-      "service": "order",
-      "method": "POST",
-      "path": "/api/orders/OrderManager/ottemp",
-      "normalized_path": "/api/orders/ordermanager/ottemp",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": "CreateOrderRequest",
-      "body_fields": [
-        {
-          "field": "id",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderNumber",
-          "type": "string",
-          "required": true,
-          "nullable": false,
-          "constraints": "minLength: 1"
-        },
-        {
-          "field": "typeId",
-          "type": "object (OrderTypeEnum)",
-          "required": false,
-          "ref": "OrderTypeEnum"
-        },
-        {
-          "field": "typeId",
-          "type": "integer",
-          "nullable": false,
-          "enum": [
-            1,
-            2,
-            3,
-            4
-          ]
-        },
-        {
-          "field": "sourceId",
-          "type": "object (OrderSourceEnum)",
-          "required": false,
-          "ref": "OrderSourceEnum"
-        },
-        {
-          "field": "sourceId",
-          "type": "integer",
-          "nullable": false,
-          "enum": [
-            1,
-            2
-          ]
-        },
-        {
-          "field": "clientCustomerId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "importExportJobId",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "priority",
-          "type": "integer (int32)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "requiredDate",
-          "type": "string (date-time)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderNotes",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "emergency",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "label",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "inProcess",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "lines",
-          "type": "array",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines",
-          "type": "array",
-          "nullable": true
-        },
-        {
-          "field": "lines[].id",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].lineNumber",
-          "type": "integer (int32)",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "lines[].itemId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "lines[].sourceId",
-          "type": "integer (int32)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].requestedQuantity",
-          "type": "integer (int32)",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "lines[].unitOfMeasureId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].lotNumber",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].orderLineNotes",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].toteId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].userFields",
-          "type": "object",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].statusId",
-          "type": "integer (int32)",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].transactionOps",
-          "type": "string",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "lines[].locationClassifierId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": true
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "NONE (no matching DELETE by convention)"
-    },
-    "order|PATCH|/api/orders/{id}": {
-      "key": "order|PATCH|/api/orders/{id}",
-      "service": "order",
-      "method": "PATCH",
-      "path": "/api/orders/{id}",
-      "normalized_path": "/api/orders/{id}",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "type": "string",
-          "description": "",
-          "default": null
-        }
-      ],
-      "query_params": [],
-      "body_ref": "PatchOrderRequest",
-      "body_fields": [
-        {
-          "field": "priority",
-          "type": "integer (int32)",
-          "required": false,
-          "nullable": true
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (update is self-reverting; capture original then restore)"
-    },
-    "order|POST|/api/orders/release": {
-      "key": "order|POST|/api/orders/release",
-      "service": "order",
-      "method": "POST",
-      "path": "/api/orders/release",
-      "normalized_path": "/api/orders/release",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": "ReleaseOrdersRequest",
-      "body_fields": [
-        {
-          "field": "allowPartialRelease",
-          "type": "boolean",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "orderNumber",
-          "type": "string",
-          "required": true,
-          "nullable": false,
-          "constraints": "minLength: 1"
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "NONE (no matching DELETE by convention)"
-    },
-    "order|DELETE|/api/orders/bulk-delete": {
-      "key": "order|DELETE|/api/orders/bulk-delete",
-      "service": "order",
-      "method": "DELETE",
-      "path": "/api/orders/bulk-delete",
-      "normalized_path": "/api/orders/bulk-delete",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": "BulkDeleteOrdersRequest",
-      "body_fields": [
-        {
-          "field": "items",
-          "type": "array",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "items",
-          "type": "array",
-          "nullable": true
-        },
-        {
-          "field": "items[].orderId",
-          "type": "string (uuid)",
-          "required": false,
-          "nullable": false
-        },
-        {
-          "field": "items[].orderLineIds",
-          "type": "array",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "items[].orderLineIds",
-          "type": "array",
-          "nullable": true
-        },
-        {
-          "field": "items[].orderLineIds[]",
-          "type": "string",
-          "nullable": false
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (delete is the inverse operation)"
-    },
-    "order|PUT|/api/orders/bulk-release": {
-      "key": "order|PUT|/api/orders/bulk-release",
-      "service": "order",
-      "method": "PUT",
-      "path": "/api/orders/bulk-release",
-      "normalized_path": "/api/orders/bulk-release",
-      "operationId": "",
-      "tag": "Orders",
-      "tags": [
-        "Orders"
-      ],
-      "summary": "",
-      "deprecated": false,
-      "auth": "Bearer",
-      "path_params": [],
-      "query_params": [],
-      "body_ref": "BulkReleaseOrdersRequest",
-      "body_fields": [
-        {
-          "field": "orderIds",
-          "type": "array",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderIds",
-          "type": "array",
-          "nullable": true
-        },
-        {
-          "field": "orderIds[]",
-          "type": "string",
-          "nullable": false
-        },
-        {
-          "field": "orderLineIds",
-          "type": "array",
-          "required": false,
-          "nullable": true
-        },
-        {
-          "field": "orderLineIds",
-          "type": "array",
-          "nullable": true
-        },
-        {
-          "field": "orderLineIds[]",
-          "type": "string",
-          "nullable": false
-        }
-      ],
-      "body_example": null,
-      "responses": [
-        {
-          "status": "200",
-          "description": "OK",
-          "ref": null,
-          "fields": []
-        }
-      ],
-      "inverse": "N/A (update is self-reverting; capture original then restore)"
-    }
+  "order|GET|/api/admin/transactiontypecounts": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/Admin/transactiontypecounts",
+    "norm_path": "/api/admin/transactiontypecounts",
+    "tag": "LocationAssignment",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/admin/locasscounttable": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/Admin/locasscounttable",
+    "norm_path": "/api/admin/locasscounttable",
+    "tag": "LocationAssignment",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/admin/locationassignmentpick": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/Admin/locationassignmentpick",
+    "norm_path": "/api/admin/locationassignmentpick",
+    "tag": "LocationAssignment",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/admin/locassputawaytable": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/Admin/locassputawaytable",
+    "norm_path": "/api/admin/locassputawaytable",
+    "tag": "LocationAssignment",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/lookups/order-states": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/lookups/order-states",
+    "norm_path": "/api/lookups/order-states",
+    "tag": "Lookups",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/lookups/order-line-statuses": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/lookups/order-line-statuses",
+    "norm_path": "/api/lookups/order-line-statuses",
+    "tag": "Lookups",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/lookups/order-sources": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/lookups/order-sources",
+    "norm_path": "/api/lookups/order-sources",
+    "tag": "Lookups",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/lookups/order-types": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/lookups/order-types",
+    "norm_path": "/api/lookups/order-types",
+    "tag": "Lookups",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/lookups/wave-statuses": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/lookups/wave-statuses",
+    "norm_path": "/api/lookups/wave-statuses",
+    "tag": "Lookups",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|": {
+    "service": "order",
+    "method": "GET",
+    "path": "/",
+    "norm_path": "",
+    "tag": "order-service.Api",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|DELETE|/api/orders/{orderid}/lines/{lineid}": {
+    "service": "order",
+    "method": "DELETE",
+    "path": "/api/orders/{orderId}/lines/{lineId}",
+    "norm_path": "/api/orders/{orderid}/lines/{lineid}",
+    "tag": "OrderLines",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|DELETE|/api/orders/{orderid}/lines/bulk": {
+    "service": "order",
+    "method": "DELETE",
+    "path": "/api/orders/{orderId}/lines/bulk",
+    "norm_path": "/api/orders/{orderid}/lines/bulk",
+    "tag": "OrderLines",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/orders/ordermanager/menuindex": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/orders/OrderManager/menuindex",
+    "norm_path": "/api/orders/ordermanager/menuindex",
+    "tag": "OrderManager",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/orders/ordermanager/userfielddata": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/orders/OrderManager/userfielddata",
+    "norm_path": "/api/orders/ordermanager/userfielddata",
+    "tag": "OrderManager",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|PUT|/api/orders/ordermanager/userfielddata": {
+    "service": "order",
+    "method": "PUT",
+    "path": "/api/orders/OrderManager/userfielddata",
+    "norm_path": "/api/orders/ordermanager/userfielddata",
+    "tag": "OrderManager",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|POST|/api/orders/ordermanager/tempdata": {
+    "service": "order",
+    "method": "POST",
+    "path": "/api/orders/OrderManager/tempdata",
+    "norm_path": "/api/orders/ordermanager/tempdata",
+    "tag": "OrderManager",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|DELETE|/api/orders/ordermanager/temp": {
+    "service": "order",
+    "method": "DELETE",
+    "path": "/api/orders/OrderManager/temp",
+    "norm_path": "/api/orders/ordermanager/temp",
+    "tag": "OrderManager",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|PUT|/api/orders/ordermanager/order": {
+    "service": "order",
+    "method": "PUT",
+    "path": "/api/orders/OrderManager/order",
+    "norm_path": "/api/orders/ordermanager/order",
+    "tag": "OrderManager",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/orders/manualtransaction/locations": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/orders/ManualTransaction/locations",
+    "norm_path": "/api/orders/manualtransaction/locations",
+    "tag": "OrderManualTransactions",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/v2/orders": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/v2/orders",
+    "norm_path": "/api/v2/orders",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/orders/ordermanager/tempdtnew": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/orders/OrderManager/tempdtnew",
+    "norm_path": "/api/orders/ordermanager/tempdtnew",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|GET|/api/orders/by-number/{ordernumber}": {
+    "service": "order",
+    "method": "GET",
+    "path": "/api/orders/by-number/{orderNumber}",
+    "norm_path": "/api/orders/by-number/{ordernumber}",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|POST|/api/orders/ordermanager/ottemp": {
+    "service": "order",
+    "method": "POST",
+    "path": "/api/orders/OrderManager/ottemp",
+    "norm_path": "/api/orders/ordermanager/ottemp",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|PATCH|/api/orders/{id}": {
+    "service": "order",
+    "method": "PATCH",
+    "path": "/api/orders/{id}",
+    "norm_path": "/api/orders/{id}",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|POST|/api/orders/release": {
+    "service": "order",
+    "method": "POST",
+    "path": "/api/orders/release",
+    "norm_path": "/api/orders/release",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|DELETE|/api/orders/bulk-delete": {
+    "service": "order",
+    "method": "DELETE",
+    "path": "/api/orders/bulk-delete",
+    "norm_path": "/api/orders/bulk-delete",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
+  },
+  "order|PUT|/api/orders/bulk-release": {
+    "service": "order",
+    "method": "PUT",
+    "path": "/api/orders/bulk-release",
+    "norm_path": "/api/orders/bulk-release",
+    "tag": "Orders",
+    "operation_id": "",
+    "summary": "",
+    "deprecated": false,
+    "harvest_date": "2026-08-12",
+    "source": "swagger_json"
   }
 }

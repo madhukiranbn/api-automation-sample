@@ -29,7 +29,8 @@ Developer scenarios (OrdersControllerTests.cs):
   BulkDeleteOrders_WhenOrderLineNotFound_ReturnsNotFound     -> N (ORDER_LINE_NOT_FOUND -> 404)
 
 Prerequisites: automation-owned order created via POST /api/orders/OrderManager/ottemp.
-Cleanup: order is deleted by the test itself (H test).
+Cleanup: automation-owned orders are deleted by the test when applicable,
+with best-effort fixture teardown cleanup as a safety net.
 Persistence verification: second DELETE of same id returns 404 (ORDER_NOT_FOUND).
 
 Coverage: H, S, P (deleted order returns 404 on second attempt), N (non-existing id), V (empty Items), A (auth), X (cleanup via delete).
@@ -63,7 +64,7 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order_id(order_service_client) -> str:
-    """Create automation-owned order and return order_id. No cleanup needed — test deletes it."""
+    """Create an automation-owned order and clean it up after the test."""
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     response = order_service_client.post(
@@ -73,13 +74,34 @@ def created_order_id(order_service_client) -> str:
 
     ResponseValidator.validate_status_code(
         response,
-        [CreateOrderTestData.STATUS_CREATED, CreateOrderTestData.STATUS_OK],
+        [
+            CreateOrderTestData.STATUS_CREATED,
+            CreateOrderTestData.STATUS_OK,
+        ],
     )
 
     json_data = ResponseValidator.validate_json_response(response)
-    # CreateOrder returns data as dict {id, lines} or as a plain string UUID.
+
     data = json_data["data"]
-    return data["id"] if isinstance(data, dict) else data
+    order_id = data["id"] if isinstance(data, dict) else data
+
+    yield order_id
+
+    # Best-effort cleanup only for the automation-owned order.
+    try:
+        order_service_client.delete(
+            "/api/orders/bulk-delete",
+            json={
+                "items": [
+                    {
+                        "orderId": order_id,
+                        "orderLineIds": [],
+                    }
+                ]
+            },
+        )
+    except Exception:
+        pass
 
 
 class TestBulkDeleteOrdersAPI:
@@ -186,23 +208,34 @@ class TestBulkDeleteOrdersAPI:
             ]
         }
 
-        first_response = order_service_client.delete(self.ENDPOINT, json=payload)
-        ResponseValidator.validate_status_code(first_response, CreateOrderTestData.STATUS_OK)
+        first_response = order_service_client.delete(
+            self.ENDPOINT,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            first_response,
+            CreateOrderTestData.STATUS_OK,
+        )
+
         first_json = ResponseValidator.validate_json_response(first_response)
+
         assert first_json["success"] is True
 
-        # Second delete — order is gone.
-        second_response = order_service_client.delete(self.ENDPOINT, json=payload)
+        second_response = order_service_client.delete(
+            self.ENDPOINT,
+            json=payload,
+        )
+
         ResponseValidator.validate_status_code(
             second_response,
-            [
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
         )
 
         second_json = ResponseValidator.validate_json_response(second_response)
+
         assert second_json["success"] is False
+        assert second_json["errorCode"] == "ORDER_NOT_FOUND"
 
     @pytest.mark.api
     @pytest.mark.delete
@@ -229,14 +262,13 @@ class TestBulkDeleteOrdersAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
+
         assert json_data["success"] is False
+        assert json_data["errorCode"] == "ORDER_NOT_FOUND"
 
     @pytest.mark.api
     @pytest.mark.delete

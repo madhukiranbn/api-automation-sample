@@ -154,7 +154,7 @@ class TestGetLocationAssignmentPickAPI:
     @pytest.mark.security
     @pytest.mark.negative
     def test_get_location_assignment_pick_without_auth_returns_401(self):
-        """A: no bearer token -> 401/403."""
+        """A: no bearer token -> 401."""
         client = APIClient(base_url=config.base_url)
         client.session.headers.pop("Authorization", None)
 
@@ -162,11 +162,8 @@ class TestGetLocationAssignmentPickAPI:
             response = client.get(self.ENDPOINT)
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    LocationAssignmentTestData.STATUS_UNAUTHORIZED,
-                    LocationAssignmentTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            LocationAssignmentTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()

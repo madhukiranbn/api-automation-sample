@@ -61,11 +61,14 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order(order_service_client) -> dict:
-    """Create automation-owned order and yield {order_id, order_number, original_priority}.
-    Cleanup: bulk-delete the order after the test.
+    """
+    Create an automation-owned order and yield:
+    {order_id, order_number, original_priority}.
+
+    Cleanup: bulk-delete the automation-owned order after the test.
     """
     payload = CreateOrderTestData.get_valid_create_order_payload()
-    payload["priority"] = 3  # Known starting priority for P test.
+    payload["priority"] = 3
 
     response = order_service_client.post(
         CreateOrderTestData.ENDPOINT_CREATE_ORDER,
@@ -74,11 +77,16 @@ def created_order(order_service_client) -> dict:
 
     ResponseValidator.validate_status_code(
         response,
-        [CreateOrderTestData.STATUS_CREATED, CreateOrderTestData.STATUS_OK],
+        CreateOrderTestData.STATUS_CREATED,
     )
 
     json_data = ResponseValidator.validate_json_response(response)
-    order_id = json_data["data"]["id"] if isinstance(json_data["data"], dict) else json_data["data"]
+
+    order_data = json_data["data"]
+    assert isinstance(order_data, dict)
+    assert order_data.get("id")
+
+    order_id = order_data["id"]
 
     yield {
         "order_id": order_id,
@@ -86,14 +94,21 @@ def created_order(order_service_client) -> dict:
         "original_priority": 3,
     }
 
-    # Cleanup: bulk-delete the automation-owned order.
+    # Best-effort cleanup of automation-owned data only.
     try:
         order_service_client.delete(
             "/api/orders/bulk-delete",
-            json={"items": [{"orderId": order_id, "orderLineIds": []}]},
+            json={
+                "items": [
+                    {
+                        "orderId": order_id,
+                        "orderLineIds": [],
+                    }
+                ]
+            },
         )
     except Exception:
-        pass  # NOTE_PP: cleanup is best-effort.
+        pass
 
 
 class TestPatchOrderAPI:
@@ -247,7 +262,7 @@ class TestPatchOrderAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_patch_order_with_invalid_id_format_returns_400(
+    def test_patch_order_with_invalid_id_format_returns_404(
         self,
         order_service_client,
     ):
@@ -261,10 +276,7 @@ class TestPatchOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_NOT_FOUND,
-            ],
+            CreateOrderTestData.STATUS_NOT_FOUND,
         )
 
     @pytest.mark.api
@@ -288,11 +300,16 @@ class TestPatchOrderAPI:
         # NOTE_PP: PatchOrderRequest.Priority is int? — null is valid (no-op update).
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_OK,
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-            ],
+            CreateOrderTestData.STATUS_OK,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is True
+        assert json_data["data"]["id"] == order_id
+        assert json_data["data"]["priority"] == created_order["original_priority"]
+        assert json_data["message"] == "Order patched successfully."
+        assert json_data["errorCode"] is None
 
     @pytest.mark.api
     @pytest.mark.patch
@@ -312,8 +329,7 @@ class TestPatchOrderAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
+                    CreateOrderTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:

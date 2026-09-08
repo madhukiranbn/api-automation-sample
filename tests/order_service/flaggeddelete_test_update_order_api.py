@@ -1,10 +1,6 @@
 """
-Test cases for Update Order Status API.
+Test cases for Update Order API.
 """
-
-
-
-
 
 import pytest
 
@@ -44,7 +40,6 @@ def order_service_client() -> APIClient:
 def created_order_id(order_service_client) -> str:
     """Create order and return order ID."""
     payload = CreateOrderTestData.get_valid_create_order_payload()
-    payload["sourceId"] = 3
 
     response = order_service_client.post(
         CreateOrderTestData.ENDPOINT_CREATE_ORDER,
@@ -60,31 +55,43 @@ def created_order_id(order_service_client) -> str:
     )
 
     json_data = ResponseValidator.validate_json_response(response)
+    # POST /api/orders/OrderManager/ottemp returns data={"id":"...", "lines":[...]}
+    # Extract only the UUID string — never interpolate a dict into a URL path param.
+    order_data = json_data["data"]
+    if isinstance(order_data, dict):
+        return order_data["id"]
+    return order_data
 
-    return json_data["data"]
 
-
-class TestUpdateOrderStatusAPI:
-    """Tests for PUT /api/orders/{id}/status."""
+class TestUpdateOrderAPI:
+    """Tests for PUT /api/orders/{id}."""
 
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_update_order_status_to_in_progress_returns_200(
+    def test_update_order_returns_success(
         self,
         order_service_client,
         created_order_id,
         performance_threshold_standard,
     ):
         payload = {
-            "orderStatus": 2,
-            "reason": "T1",
+            "typeId": 1,
+            "sourceId": 1,
+            "clientCustomerId": "C1000000-0000-0000-0000-000000000001",
+            "importExportJobId": "12",
+            "priority": 0,
+            "requiredDate": "2026-05-12",
+            "orderNotes": "Order_Notes",
+            "emergency": True,
+            "label": True,
+            "inProcess": True,
         }
 
         response = order_service_client.put(
-            f"/api/orders/{created_order_id}/status",
+            f"/api/orders/{created_order_id}",
             json=payload,
         )
 
@@ -102,9 +109,9 @@ class TestUpdateOrderStatusAPI:
 
         assert json_data["success"] is True
         assert json_data["data"]["id"] == created_order_id
-        assert json_data["data"]["stateName"] == "In Progress"
-        assert json_data["data"]["stateDescription"] == "In Progress"
-        assert json_data["message"] == "Order status updated successfully."
+        assert json_data["data"]["importExportJobId"] == "12"
+        assert json_data["data"]["orderNotes"] == "Order_Notes"
+        assert json_data["message"] == "Order updated successfully."
         assert json_data["errorCode"] is None
 
     @pytest.mark.api
@@ -112,52 +119,26 @@ class TestUpdateOrderStatusAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    def test_update_order_status_to_complete_returns_200(
+    def test_update_order_response_structure(
         self,
         order_service_client,
         created_order_id,
     ):
         payload = {
-            "orderStatus": 3,
-            "reason": "T1",
+            "typeId": 1,
+            "sourceId": 1,
+            "clientCustomerId": "C1000000-0000-0000-0000-000000000001",
+            "importExportJobId": "12",
+            "priority": 0,
+            "requiredDate": "2026-05-12",
+            "orderNotes": "Order_Notes",
+            "emergency": True,
+            "label": True,
+            "inProcess": True,
         }
 
         response = order_service_client.put(
-            f"/api/orders/{created_order_id}/status",
-            json=payload,
-        )
-
-        ResponseValidator.validate_status_code(
-            response,
-            CreateOrderTestData.STATUS_OK,
-        )
-
-        json_data = ResponseValidator.validate_json_response(response)
-
-        assert json_data["success"] is True
-        assert json_data["data"]["id"] == created_order_id
-        assert json_data["data"]["stateName"] == "Complete"
-        assert json_data["data"]["stateDescription"] == "Complete"
-        assert json_data["message"] == "Order status updated successfully."
-        assert json_data["errorCode"] is None
-
-    @pytest.mark.api
-    @pytest.mark.put
-    @pytest.mark.regression
-    @pytest.mark.positive
-    @pytest.mark.validation
-    def test_update_order_status_response_structure(
-        self,
-        order_service_client,
-        created_order_id,
-    ):
-        payload = {
-            "orderStatus": 2,
-            "reason": "T1",
-        }
-
-        response = order_service_client.put(
-            f"/api/orders/{created_order_id}/status",
+            f"/api/orders/{created_order_id}",
             json=payload,
         )
 
@@ -173,33 +154,39 @@ class TestUpdateOrderStatusAPI:
         assert "message" in json_data
         assert "errorCode" in json_data
         assert "id" in json_data["data"]
-        assert "stateName" in json_data["data"]
-        assert "stateDescription" in json_data["data"]
 
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_update_order_status_with_invalid_order_id_returns_400_or_404(
+    def test_update_order_with_invalid_order_id_returns_404(
         self,
         order_service_client,
     ):
         payload = {
-            "orderStatus": 2,
-            "reason": "T1",
+            "typeId": 1,
+            "sourceId": 1,
+            "clientCustomerId": "C1000000-0000-0000-0000-000000000001",
+            "importExportJobId": "12",
+            "priority": 0,
+            "requiredDate": "2026-05-12",
+            "orderNotes": "Order_Notes",
+            "emergency": True,
+            "label": True,
+            "inProcess": True,
         }
 
         response = order_service_client.put(
-            "/api/orders/invalid-order-id/status",
+            "/api/orders/invalid-order-id",
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
             [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
                 CreateOrderTestData.STATUS_NOT_FOUND,
+                CreateOrderTestData.STATUS_BAD_REQUEST,
             ],
         )
 
@@ -208,144 +195,141 @@ class TestUpdateOrderStatusAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_update_order_status_with_non_existing_order_id_returns_500(
+    def test_update_order_with_non_existing_order_id_returns_404_or_400(
         self,
         order_service_client,
     ):
         payload = {
-            "orderStatus": 2,
-            "reason": "T1",
+            "typeId": 1,
+            "sourceId": 1,
+            "clientCustomerId": "C1000000-0000-0000-0000-000000000001",
+            "importExportJobId": "12",
+            "priority": 0,
+            "requiredDate": "2026-05-12",
+            "orderNotes": "Order_Notes",
+            "emergency": True,
+            "label": True,
+            "inProcess": True,
         }
 
         response = order_service_client.put(
-            f"/api/orders/{str(uuid4())}/status",
+            f"/api/orders/{str(uuid4())}",
             json=payload,
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
+            [
+                CreateOrderTestData.STATUS_NOT_FOUND,
+                CreateOrderTestData.STATUS_BAD_REQUEST,
+            ],
         )
-
-        json_data = ResponseValidator.validate_json_response(response)
-
-        assert json_data["success"] is False
-        assert (
-            json_data["message"]
-            == "An unexpected error occurred. Please try again or contact support."
-        )
-        assert json_data["errorCode"] == "INTERNAL_ERROR"
 
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_update_order_status_with_invalid_status_returns_500(
+    def test_update_order_without_payload_returns_422(
         self,
         order_service_client,
         created_order_id,
     ):
-        payload = {
-            "orderStatus": 999,
-            "reason": "Invalid status",
-        }
-
         response = order_service_client.put(
-            f"/api/orders/{created_order_id}/status",
-            json=payload,
+            f"/api/orders/{created_order_id}",
+            json={},
         )
 
         ResponseValidator.validate_status_code(
             response,
-            CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
+            422,
         )
 
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is False
-        assert (
-            json_data["message"]
-            == "An unexpected error occurred. Please try again or contact support."
-        )
-        assert json_data["errorCode"] == "INTERNAL_ERROR"
+        assert json_data["errorCode"] == "FOREIGN_KEY_VIOLATION"
 
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_update_order_status_without_order_status_returns_500(
-        self,
-        order_service_client,
-        created_order_id,
-    ):
-        payload = {
-            "reason": "Missing order status",
-        }
-
-        response = order_service_client.put(
-            f"/api/orders/{created_order_id}/status",
-            json=payload,
-        )
-
-        ResponseValidator.validate_status_code(
-            response,
-            CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-        )
-
-        json_data = ResponseValidator.validate_json_response(response)
-
-        assert json_data["success"] is False
-        assert (
-            json_data["message"]
-            == "An unexpected error occurred. Please try again or contact support."
-        )
-        assert json_data["errorCode"] == "INTERNAL_ERROR"
-
-    @pytest.mark.api
-    @pytest.mark.put
-    @pytest.mark.regression
-    @pytest.mark.negative
-    @pytest.mark.validation
-    def test_update_order_status_with_no_body_returns_400(
+    def test_update_order_with_no_body_returns_400(
         self,
         order_service_client,
         created_order_id,
     ):
         response = order_service_client.put(
-            f"/api/orders/{created_order_id}/status",
+            f"/api/orders/{created_order_id}",
             json=None,
         )
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
-                422,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert "errors" in json_data
+        assert "A non-empty request body is required." in json_data["errors"][""]
+
+    @pytest.mark.api
+    @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_update_order_with_empty_json_body_returns_422(
+        self,
+        order_service_client,
+        created_order_id,
+    ):
+        response = order_service_client.put(
+            f"/api/orders/{created_order_id}",
+            json={},
+        )
+
+        ResponseValidator.validate_status_code(
+            response,
+            422,
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["errorCode"] == "FOREIGN_KEY_VIOLATION"
 
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.security
     @pytest.mark.negative
-    def test_update_order_status_without_auth_returns_401(
+    def test_update_order_without_auth_returns_401(
         self,
         created_order_id,
     ):
-        client = APIClient(base_url=config.base_url)
-        client.session.headers.pop("Authorization", None)
+        client = APIClient(
+            base_url=config.base_url,
+            headers={"Authorization": ""},
+        )
 
         payload = {
-            "orderStatus": 2,
-            "reason": "T1",
+            "typeId": 1,
+            "sourceId": 1,
+            "clientCustomerId": "C1000000-0000-0000-0000-000000000001",
+            "importExportJobId": "12",
+            "priority": 0,
+            "requiredDate": "2026-05-12",
+            "orderNotes": "Order_Notes",
+            "emergency": True,
+            "label": True,
+            "inProcess": True,
         }
 
         try:
             response = client.put(
-                f"/api/orders/{created_order_id}/status",
+                f"/api/orders/{created_order_id}",
                 json=payload,
             )
 

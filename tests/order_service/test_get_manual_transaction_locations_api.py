@@ -180,8 +180,7 @@ class TestGetManualTransactionLocationsAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    OrderManagerTestData.STATUS_UNAUTHORIZED,
-                    OrderManagerTestData.STATUS_FORBIDDEN,
+                    OrderManagerTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:

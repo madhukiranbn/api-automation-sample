@@ -297,20 +297,21 @@ class TestBulkReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-                CreateOrderTestData.STATUS_OK,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["errorCode"] == "ORDER_ALREADY_RELEASED"
 
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_bulk_release_with_empty_payload_returns_400_or_422(
+    def test_bulk_release_with_empty_payload_returns_400(
         self,
         order_service_client,
     ):
@@ -321,12 +322,15 @@ class TestBulkReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-                422,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["errorCode"] == "INVALID_REQUEST"
+        assert json_data["message"] == "At least one OrderId or OrderLineId must be supplied."
 
     @pytest.mark.api
     @pytest.mark.put
@@ -343,13 +347,16 @@ class TestBulkReleaseOrderAPI:
         )
 
         ResponseValidator.validate_status_code(
-        response,
-        [
+            response,
             CreateOrderTestData.STATUS_BAD_REQUEST,
-            CreateOrderTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
-            422,
-        ],
-    )
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert json_data["title"] == "One or more validation errors occurred."
+        assert "errors" in json_data
+        assert "request" in json_data["errors"]
 
     @pytest.mark.api
     @pytest.mark.put

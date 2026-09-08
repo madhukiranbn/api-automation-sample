@@ -69,12 +69,16 @@ def created_pending_order(order_service_client) -> dict:
 
     ResponseValidator.validate_status_code(
         response,
-        [CreateOrderTestData.STATUS_CREATED, CreateOrderTestData.STATUS_OK],
+        CreateOrderTestData.STATUS_CREATED,
     )
 
     json_data = ResponseValidator.validate_json_response(response)
+
     data = json_data["data"]
-    order_id = data["id"] if isinstance(data, dict) else data
+    assert isinstance(data, dict)
+    assert data.get("id")
+
+    order_id = data["id"]
 
     yield {
         "order_id": order_id,
@@ -213,12 +217,16 @@ class TestPutOrderManagerOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
-                422,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert "errors" in json_data
+        assert "" in json_data["errors"]
+        assert "request" in json_data["errors"]
+        assert "A non-empty request body is required." in json_data["errors"][""]
 
     @pytest.mark.api
     @pytest.mark.put
@@ -241,11 +249,8 @@ class TestPutOrderManagerOrderAPI:
             )
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            CreateOrderTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()

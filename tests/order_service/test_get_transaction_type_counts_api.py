@@ -150,8 +150,7 @@ class TestGetTransactionTypeCountsAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    LocationAssignmentTestData.STATUS_UNAUTHORIZED,
-                    LocationAssignmentTestData.STATUS_FORBIDDEN,
+                    LocationAssignmentTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:

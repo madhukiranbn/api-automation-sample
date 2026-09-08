@@ -72,12 +72,16 @@ def created_order(order_service_client):
 
     ResponseValidator.validate_status_code(
         response,
-        [CreateOrderTestData.STATUS_CREATED, CreateOrderTestData.STATUS_OK],
+        CreateOrderTestData.STATUS_CREATED,
     )
 
     json_data = ResponseValidator.validate_json_response(response)
+
     data = json_data["data"]
-    order_id = data["id"] if isinstance(data, dict) else data
+    assert isinstance(data, dict)
+    assert data.get("id")
+
+    order_id = data["id"]
 
     yield {
         "order_id": order_id,
@@ -191,13 +195,9 @@ class TestGetOrderManagerTempdtnewAPI:
     @pytest.mark.validation
     @pytest.mark.xfail(
         reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/orders/OrderManager/tempdtnew shares the GetOrdersV2 handler with "
-            "GET /api/v2/orders. The same OrderNumber filter defect applies — the handler "
-            "ignores the OrderNumber query parameter and returns all records regardless. "
-            "A freshly-created order is NOT returned when filtered by its exact OrderNumber. "
-            "Kept as a defect-detection scenario. Do NOT remove until backend confirms "
-            "OrderNumber filtering is supported through this route."
+            "BACKEND_API_DEFECT: GET /api/orders/OrderManager/tempdtnew "
+            "accepts OrderNumber but does not apply the filter. "
+            "The API returns unfiltered records instead of the matching order."
         ),
         strict=False,
     )
@@ -256,11 +256,8 @@ class TestGetOrderManagerTempdtnewAPI:
             )
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    GetOrdersTestData.STATUS_UNAUTHORIZED,
-                    GetOrdersTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            GetOrdersTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()

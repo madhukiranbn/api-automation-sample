@@ -76,7 +76,12 @@ def created_order_id(order_service_client):
         response,
     )
 
-    return response_json["data"]
+    # POST /api/orders/OrderManager/ottemp returns data={"id":"...", "lines":[...]}
+    # Extract only the UUID string -- never interpolate a dict into a URL path param.
+    order_data = response_json["data"]
+    if isinstance(order_data, dict):
+        return order_data["id"]
+    return order_data
 
 
 class TestBulkOrderLinesAPI:

@@ -120,7 +120,7 @@ class TestDeleteOrderManagerTempAPI:
 
         assert json_data["isExecuted"] is True
         # data is an empty string for this endpoint.
-        assert json_data["data"] is not None
+        assert json_data["data"] == ""
 
     @pytest.mark.api
     @pytest.mark.delete
@@ -161,11 +161,8 @@ class TestDeleteOrderManagerTempAPI:
             response = client.delete(self.ENDPOINT)
 
             ResponseValidator.validate_status_code(
-                response,
-                [
-                    OrderManagerTestData.STATUS_UNAUTHORIZED,
-                    OrderManagerTestData.STATUS_FORBIDDEN,
-                ],
-            )
+            response,
+            OrderManagerTestData.STATUS_UNAUTHORIZED,
+        )
         finally:
             client.close()

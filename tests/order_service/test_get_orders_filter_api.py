@@ -39,7 +39,7 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order(order_service_client) -> dict:
-    """Create order and return order details."""
+    """Create automation-owned order and clean it up after the test."""
     payload = CreateOrderTestData.get_valid_create_order_payload()
     payload["sourceId"] = 2
 
@@ -50,21 +50,40 @@ def created_order(order_service_client) -> dict:
 
     ResponseValidator.validate_status_code(
         response,
-        [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
-        ],
+        CreateOrderTestData.STATUS_CREATED,
     )
 
     json_data = ResponseValidator.validate_json_response(response)
 
-    return {
-        "order_id": json_data["data"],
+    data = json_data["data"]
+    assert isinstance(data, dict)
+    assert data.get("id")
+
+    order_id = data["id"]
+
+    yield {
+        "order_id": order_id,
         "order_number": payload["orderNumber"],
         "client_customer_id": payload["clientCustomerId"].lower(),
         "source_id": payload["sourceId"],
         "type_id": payload["typeId"],
     }
+
+    # Cleanup automation-owned order.
+    try:
+        order_service_client.delete(
+            "/api/orders/bulk-delete",
+            json={
+                "items": [
+                    {
+                        "orderId": order_id,
+                        "orderLineIds": [],
+                    }
+                ]
+            },
+        )
+    except Exception:
+        pass
 
 
 class TestGetOrdersAPI:
@@ -326,8 +345,7 @@ class TestGetOrdersAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    GetOrdersTestData.STATUS_UNAUTHORIZED,
-                    GetOrdersTestData.STATUS_FORBIDDEN,
+                    GetOrdersTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:

@@ -147,9 +147,7 @@ class TestPostOrderManagerTempDataAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                OrderManagerTestData.STATUS_BAD_REQUEST,
-                OrderManagerTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
-                OrderManagerTestData.STATUS_UNPROCESSABLE_ENTITY,
+                OrderManagerTestData.STATUS_BAD_REQUEST
             ],
         )
 
@@ -171,8 +169,7 @@ class TestPostOrderManagerTempDataAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    OrderManagerTestData.STATUS_UNAUTHORIZED,
-                    OrderManagerTestData.STATUS_FORBIDDEN,
+                    OrderManagerTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:
