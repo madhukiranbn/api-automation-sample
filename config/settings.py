@@ -20,7 +20,7 @@ class Config:
         # ------------------------------------------------------------------
         self.base_url_frontend_qa = os.getenv(
             "BASE_URL_FRONTEND_QA",
-            "https://pickpro-frontend-qa.azurewebsites.net",
+            "https://peaklogix-logixpro-qa.azurewebsites.net",
         ).rstrip("/")
 
         # ------------------------------------------------------------------
@@ -69,7 +69,7 @@ class Config:
         # The exact token flow is implemented by CoreServiceAuthService.
         self.base_url_core_service_auth = os.getenv(
             "BASE_URL_CORE_SERVICE_AUTH",
-            "https://pickpro-frontend-dev.azurewebsites.net",
+            "https://peaklogix-logixpro-dev.azurewebsites.net",
         ).rstrip("/")
 
         # Core Service OAuth client
@@ -102,7 +102,7 @@ class Config:
         # ------------------------------------------------------------------
         self.base_url_bulkpro_frontend_qa = os.getenv(
             "BASE_URL_BULKPRO_FRONTEND_QA",
-            "https://bulkpro-frontend-qa.azurewebsites.net",
+            "https://peaklogix-bulkpro-qa.azurewebsites.net",
         ).rstrip("/")
 
         # ------------------------------------------------------------------
