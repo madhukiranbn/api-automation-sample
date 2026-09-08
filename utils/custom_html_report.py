@@ -38,7 +38,7 @@ class CustomHTMLReport:
     THIS_FILE = Path(__file__).resolve()
 
     AUTOMATION_REPO_ROOT = THIS_FILE.parents[1]
-    REPO_ROOT = THIS_FILE.parents[2]
+    REPO_ROOT = THIS_FILE.parents[1]
 
     OPERATION_REGISTRY_PATH = (
         REPO_ROOT
