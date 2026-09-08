@@ -2828,7 +2828,7 @@ class CoverageMetricsReport:
 
         cards = [
             ("Executed Tests",   overall["total"],   _NAVY,         ""),
-            ("Passed",           overall["passed"],  _GREEN,        "[OK]"),
+            ("Passed",           overall["passed"],  _GREEN,        ""),
             ("Failed",           overall["failed"],  _RED,          ""),
             ("Skipped",          overall["skipped"], _GREY,         ""),
         ]
@@ -3061,19 +3061,19 @@ class CoverageMetricsReport:
         </div>
 
         <div class="kpi-card" style="border-top-color:{_GREEN}">
-            <div class="kpi-icon">[OK]</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_GREEN}">{automated_verified}</div>
             <div class="kpi-label">Automated &amp; Verified APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_BLUE}">
-            <div class="kpi-icon">-></div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_BLUE}">{partial}</div>
             <div class="kpi-label">Partial APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_RED}">
-            <div class="kpi-icon">-></div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_RED}">{blocked}</div>
             <div class="kpi-label">Blocked APIs</div>
         </div>
@@ -3127,13 +3127,13 @@ class CoverageMetricsReport:
         </div>
 
         <div class="kpi-card" style="border-top-color:{_TEAL}">
-            <div class="kpi-icon">[x]</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_TEAL}">{_tc_value(perf_count)}</div>
             <div class="kpi-label">Performance TCs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_GREEN}">
-            <div class="kpi-icon">[OK]</div>
+            <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_GREEN}">{_tc_value(positive_count)}</div>
             <div class="kpi-label">Positive TCs</div>
         </div>
@@ -3776,11 +3776,11 @@ class CoverageMetricsReport:
     def _build_section5(cls, results: list) -> str:
         """Section 5  -  Scenario Coverage (overall counts with pie-chart)."""
         scenario_types = [
-            ("Positive",    _GREEN,  "[OK]"),
+            ("Positive",    _GREEN,  ""),
             ("Negative",    _RED,    ""),
             ("Validation",  _BLUE,   ""),
             ("Security",    _PURPLE, ""),
-            ("Performance", _TEAL,   "[x]"),
+            ("Performance", _TEAL,   ""),
             ("Smoke",       _ORANGE, ""),
             ("Regression",  _NAVY,   ""),
         ]

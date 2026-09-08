@@ -6,26 +6,60 @@ on:
       - Dev
       - QA
       - PLN-8559
+      - piyush-dev
 
   schedule:
     - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
 
   workflow_dispatch:
 
+env:
+  ENVIRONMENT: qa
+
+  # Order Service QA
+  BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+
+  # Settings Service QA
+  BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+
+  # Inventory Service QA
+  BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+
+  # BulkPro Service QA
+  BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
+
+  # BulkPro QA authentication/frontend
+  BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
+  BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
+  BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
+  BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
+  BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
+  BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
+
+  # LogixPro QA authentication/frontend
+  BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+  PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
+
+
+  # Event + Employee Core Service DEV
+  BASE_URL_CORE_SERVICE_DEV: ${{ secrets.BASE_URL_CORE_SERVICE_DEV }}
+
+  # Core Service authentication / LogixPro DEV
+  BASE_URL_CORE_SERVICE_AUTH: ${{ secrets.BASE_URL_CORE_SERVICE_AUTH }}
+  CORE_SERVICE_WSID: ${{ secrets.CORE_SERVICE_WSID }}
+  CORE_SERVICE_WSNAME: ${{ secrets.CORE_SERVICE_WSNAME }}
+
+  # Authentication
+  PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+  PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+  WS_NAME: ${{ secrets.WS_NAME }}
+
 jobs:
+
   smoke-tests:
     name: Smoke Tests
     runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
 
     steps:
       - name: Checkout repository
@@ -43,24 +77,17 @@ jobs:
         run: python -m pytest -m smoke -v --html=reports/smoke_report.html --self-contained-html
 
       - name: Upload smoke HTML report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-report
           path: reports/
+          if-no-files-found: warn
+
 
   regression-tests:
     name: Regression API Tests
     runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
 
     steps:
       - name: Checkout repository
@@ -78,24 +105,17 @@ jobs:
         run: python -m pytest -m api -v --html=reports/regression_report.html --self-contained-html
 
       - name: Upload regression HTML report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: regression-test-report
           path: reports/
+          if-no-files-found: warn
+
 
   order-service-tests:
     name: Order Service Tests
     runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
 
     steps:
       - name: Checkout repository
@@ -113,24 +133,17 @@ jobs:
         run: python -m pytest tests/order_service -v --html=reports/order_service_report.html --self-contained-html
 
       - name: Upload Order Service HTML report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: order-service-test-report
           path: reports/
+          if-no-files-found: warn
+
 
   settings-service-tests:
     name: Settings Service Tests
     runs-on: ubuntu-latest
-
-    env:
-      ENVIRONMENT: qa
-      BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-      BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-      BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-      PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
-      PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-      WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
-      WS_NAME: ${{ secrets.WS_NAME }}
 
     steps:
       - name: Checkout repository
@@ -148,7 +161,9 @@ jobs:
         run: python -m pytest tests/settings_service -v --html=reports/settings_service_report.html --self-contained-html
 
       - name: Upload Settings Service HTML report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: settings-service-test-report
           path: reports/
+          if-no-files-found: warn
