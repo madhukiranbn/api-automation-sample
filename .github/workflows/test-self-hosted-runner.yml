@@ -12,10 +12,10 @@ jobs:
     name: Self Hosted Runner Connectivity Test
 
     runs-on:
-      - self-hosted
-      - Windows
-      - X64
-      - test-automation-server
+    - self-hosted
+    - Windows
+    - X64
+    - test-automation-client
 
     steps:
       - name: Show runner information
