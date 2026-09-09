@@ -1,12 +1,12 @@
 """
 Test cases for Employee Applications APIs.
 
-GET  /api/v1/employee/applications/by-userid/{employeeProfileId}  â€” Get apps for employee
-GET  /api/v1/employee/applications/by-application/{appId}         â€” Get employees with app
-POST /api/v1/employee/applications                                 â€” Assign apps to employee
-POST /api/v1/employee/applications/remove                         â€” Remove apps from employee
+GET  /api/v1/employee/applications/by-userid/{employeeProfileId}  Get apps for employee
+GET  /api/v1/employee/applications/by-application/{appId}         Get employees with app
+POST /api/v1/employee/applications                                Assign apps to employee
+POST /api/v1/employee/applications/remove                         Remove apps from employee
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 """
 
@@ -23,7 +23,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -34,7 +34,7 @@ def core_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 

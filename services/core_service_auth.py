@@ -1,11 +1,11 @@
 """
-Authentication service for the Core Service DEV environment.
+Authentication service for the Core Service QA environment.
 
-Core Service DEV APIs are hosted at:
-    https://pickpro-core-service-dev.azurewebsites.net
+Core Service QA APIs are hosted at:
+    https://pickpro-core-service-qa.azurewebsites.net
 
-Authentication is performed through the PickPro Frontend DEV/BFF:
-    https://pickpro-frontend-dev.azurewebsites.net/auth-api/connect/token
+Authentication is performed through the PickPro Frontend QA/BFF:
+    https://peaklogix-logixpro-qa.azurewebsites.net/auth-api/connect/token
 
 The generated access token is then used as a Bearer token for
 Event and Employee Core Service API requests.
@@ -24,12 +24,12 @@ from utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-# Token endpoint exposed through the DEV Frontend/BFF
+# Token endpoint exposed through the QA Frontend/BFF
 _CORE_SERVICE_TOKEN_ENDPOINT = "/auth-api/connect/token"
 
 
 class CoreServiceAuthService:
-    """Handles token generation for Event/Employee Core Service DEV APIs."""
+    """Handles token generation for Event/Employee Core Service QA APIs."""
 
     _token = None
     _token_expiry_time = 0
@@ -42,7 +42,7 @@ class CoreServiceAuthService:
         self.client = APIClient(base_url=self.base_url)
 
     def generate_token(self) -> str:
-        """Generate or return a cached Core Service DEV access token."""
+        """Generate or return a cached Core Service QA access token."""
 
         if self._is_token_valid():
             return self.__class__._token
@@ -70,7 +70,7 @@ class CoreServiceAuthService:
 
         if response.status_code != 200:
             raise AssertionError(
-                f"Core Service DEV token API failed with status code "
+                f"Core Service QA token API failed with status code "
                 f"{response.status_code}. "
                 f"URL: {self.base_url}{_CORE_SERVICE_TOKEN_ENDPOINT}. "
                 f"Response: {response.text[:500]}"
@@ -81,7 +81,7 @@ class CoreServiceAuthService:
 
         if not access_token:
             raise AssertionError(
-                "Core Service DEV token API response does not contain "
+                "Core Service QA token API response does not contain "
                 f"access_token. Response keys: {list(json_data.keys())}"
             )
 
@@ -98,7 +98,7 @@ class CoreServiceAuthService:
         )
 
         logger.info(
-            "Core Service DEV token generated successfully"
+            "Core Service QA token generated successfully"
         )
 
         return self.__class__._token
@@ -111,8 +111,8 @@ class CoreServiceAuthService:
             "PICKPRO_PASSWORD": config.password,
             "CORE_SERVICE_CLIENT_ID": config.core_service_client_id,
             "CORE_SERVICE_SCOPE": config.core_service_scope,
-            "CORE_SERVICE_WSID": config.core_service_wsid,
-            "CORE_SERVICE_WSNAME": config.core_service_wsname,
+            "WORKSTATION_ID": config.core_service_wsid,
+            "WS_NAME": config.core_service_wsname,
         }
 
         missing = [
@@ -123,7 +123,7 @@ class CoreServiceAuthService:
 
         if missing:
             raise ValueError(
-                "Missing required Core Service DEV authentication "
+                "Missing required Core Service QA authentication "
                 f"configuration: {', '.join(missing)}"
             )
 

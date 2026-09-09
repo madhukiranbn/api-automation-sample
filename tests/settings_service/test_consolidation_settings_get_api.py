@@ -3,7 +3,7 @@ Test cases for GET Consolidation Settings API.
 GET /settings/consolidation
 
 Base URL: config.base_url_bulkpro_qa
-  (https://pickpro-frontend-qa.azurewebsites.net/settings-api)
+  (https://pickpro-settings-service-qa.azurewebsites.net)
 
 Returns all consolidation settings as a flat data object with 51 fields
 covering packing, shipping, staging, user-fields, and status flags.
@@ -37,7 +37,7 @@ class TestGetConsolidationSettingsAPI:
     """Tests for GET /settings/consolidation."""
 
     # ------------------------------------------------------------------
-    # Positive — Smoke
+    # Positive   Smoke
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -73,7 +73,7 @@ class TestGetConsolidationSettingsAPI:
         assert json_data["errorCode"] is None
 
     # ------------------------------------------------------------------
-    # Positive — Response structure
+    # Positive   Response structure
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -130,7 +130,7 @@ class TestGetConsolidationSettingsAPI:
             )
 
     # ------------------------------------------------------------------
-    # Positive — Data type validation
+    # Positive   Data type validation
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -155,7 +155,7 @@ class TestGetConsolidationSettingsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         data = json_data["data"]
 
-        # String fields — may be None if not configured
+        # String fields   may be None if not configured
         string_fields = [
             "packingListDefault",
             "defaultLookupType",
@@ -276,7 +276,7 @@ class TestGetConsolidationSettingsAPI:
             )
 
     # ------------------------------------------------------------------
-    # Positive — Configured string-value validation
+    # Positive   Configured string-value validation
     # ------------------------------------------------------------------
 
     @pytest.mark.api

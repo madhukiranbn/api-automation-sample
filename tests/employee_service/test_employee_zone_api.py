@@ -9,7 +9,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client():
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     client.set_auth_token(auth.generate_token())
     yield client
@@ -17,7 +17,7 @@ def core_client():
 
 @pytest.fixture(scope="function")
 def anonymous_client():
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -154,7 +154,7 @@ class TestAssignEmployeeZoneAPI:
 
         CONTRACT NOTE (confirmed 2026-08-31):
         AssignZoneReq requires: EmployeeProfileId (Guid), UserName (string), ZoneId (Guid).
-        GET /api/v1/zones returns a list of zone GUIDs — use as ZoneId.
+        GET /api/v1/zones returns a list of zone GUIDs use as ZoneId.
         """
         payload = {
             "employeeProfileId": created_employee_id["employee_id"],

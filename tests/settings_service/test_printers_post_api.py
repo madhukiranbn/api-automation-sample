@@ -3,13 +3,13 @@ Test cases for POST Printers API.
 POST /api/settings/printers
 
 Base URL: config.base_url_bulkpro_qa
-  (https://pickpro-frontend-qa.azurewebsites.net)
+  (https://pickpro-settings-service-qa.azurewebsites.net)
 
 Creates a new printer record. Returns the full printer object in `data`
 including the generated `id` (UUID), which is used by the DELETE API.
 
 Every test that successfully creates a printer cleans up after itself by
-deleting the created record in a try/finally block — QA environment is
+deleting the created record in a try/finally block   QA environment is
 always left in its original state.
 """
 
@@ -56,7 +56,7 @@ class TestPostPrintersAPI:
 
     @staticmethod
     def _delete_printer(client: APIClient, printer_id: str) -> None:
-        """DELETE /api/settings/printers/{id} — best-effort cleanup helper.
+        """DELETE /api/settings/printers/{id}   best-effort cleanup helper.
 
         Silently ignores failures so cleanup never masks a test failure.
         """
@@ -149,7 +149,7 @@ class TestPostPrintersAPI:
                 self._delete_printer(printers_client, printer_id)
 
     # ------------------------------------------------------------------
-    # Positive — Response envelope
+    # Positive   Response envelope
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -303,7 +303,7 @@ class TestPostPrintersAPI:
                 self._delete_printer(printers_client, printer_id)
 
     # ------------------------------------------------------------------
-    # Positive — Data object
+    # Positive   Data object
     # ------------------------------------------------------------------
 
     @pytest.mark.api

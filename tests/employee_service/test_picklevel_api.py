@@ -9,7 +9,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client():
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     client.set_auth_token(auth.generate_token())
     yield client
@@ -17,7 +17,7 @@ def core_client():
 
 @pytest.fixture(scope="function")
 def anonymous_client():
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -247,10 +247,10 @@ class TestCreateBulkPickRangeAPI:
         StartLocationId (Guid), EndLocationId (Guid).
         The old fields 'beginRange'/'endRange' (string) are NOT in the DTO.
         Real location GUIDs are required from the inventory service.
-        Using random GUIDs as placeholders — if backend validates them against
+        Using random GUIDs as placeholders   if backend validates them against
         inventory, this will return 400 and the test will be skipped gracefully.
         """
-        # Use random GUIDs as location IDs — backend may validate these against inventory
+        # Use random GUIDs as location IDs   backend may validate these against inventory
         start_loc = str(uuid.uuid4())
         end_loc = str(uuid.uuid4())
         payload = {
@@ -264,7 +264,7 @@ class TestCreateBulkPickRangeAPI:
             r = core_client.post(EmployeeTestData.ENDPOINT_BULK_PICK_RANGES, json=payload)
             if r.status_code == EmployeeTestData.STATUS_BAD_REQUEST:
                 pytest.skip(
-                    f"POST /bulk-pick-ranges returned 400 — location GUIDs not found in inventory. "
+                    f"POST /bulk-pick-ranges returned 400   location GUIDs not found in inventory. "
                     f"Real location IDs required: {r.json()}"
                 )
             ResponseValidator.validate_status_code(r, EmployeeTestData.STATUS_OK)
@@ -300,7 +300,7 @@ class TestUpdateBulkPickRangeAPI:
         UpdateBulkPickRangeReq DTO fields: EmployeeProfileId (Guid), UserName (string),
         OldStartLocationId (Guid), OldEndLocationId (Guid), StartLocationId (Guid), EndLocationId (Guid).
         The backend deletes the old record (matched by EmployeeProfileId) and creates a new one.
-        The backend does NOT validate location GUIDs against inventory — random GUIDs are accepted
+        The backend does NOT validate location GUIDs against inventory   random GUIDs are accepted
         (confirmed: POST /bulk-pick-ranges succeeds with random GUIDs).
         Flow: CREATE (startLoc1/endLoc1) -> PUT (old=startLoc1/endLoc1, new=startLoc2/endLoc2)
               -> cleanup DELETE the new range.
@@ -429,11 +429,11 @@ class TestSaveColumnPreferencesAPI:
 
         CONTRACT NOTE (confirmed 2026-08-31):
         SaveColumnPreferenceReq requires: UserId (Guid), CreatedBy (string),
-        Columns (list — at least one ColumnPreferenceItem with GridViewColumnId (Guid)
+        Columns (list   at least one ColumnPreferenceItem with GridViewColumnId (Guid)
         + SortOrder (int >= 1)). TenantId is optional. Empty Columns returns 400
         'At least one column preference must be provided'.
         A real GridViewColumnId is required from the GridView catalog; using a random
-        GUID which the backend validates against GridViewColumn — if not found, returns
+        GUID which the backend validates against GridViewColumn   if not found, returns
         400 and the test skips gracefully.
         """
         # SaveColumnPreferenceReq: UserId (Guid) + CreatedBy (string) + Columns (>=1 item)

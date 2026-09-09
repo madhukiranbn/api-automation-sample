@@ -1,4 +1,4 @@
-﻿"""Tests for Employee Menus APIs."""
+"""Tests for Employee Menus APIs."""
 import uuid
 import pytest
 from config.settings import config
@@ -9,7 +9,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client():
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     client.set_auth_token(auth.generate_token())
     yield client
@@ -17,7 +17,7 @@ def core_client():
 
 @pytest.fixture(scope="function")
 def anonymous_client():
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 

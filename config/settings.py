@@ -30,21 +30,15 @@ class Config:
         self.ws_name = os.getenv("WS_NAME")
 
         # Future-friendly aliases for PickPro only
-        self.pickpro_workstation_id = os.getenv(
-            "PICKPRO_WORKSTATION_ID",
-            self.workstation_id,
-        )
+        self.pickpro_workstation_id = self.workstation_id
 
-        self.pickpro_ws_name = os.getenv(
-            "PICKPRO_WS_NAME",
-            self.ws_name,
-        )
+        self.pickpro_ws_name = self.ws_name
 
         # ------------------------------------------------------------------
         # Base URLs
         # ------------------------------------------------------------------
         # Existing generic base_url is retained for backward compatibility.
-        # It is resolved from BASE_URL_<ENVIRONMENT>, for example BASE_URL_QA.
+        # It is resolved from BASE_URL_ORDER_<ENVIRONMENT>, for example BASE_URL_ORDER_QA.
         self.base_url = self._get_base_url()
 
         self.base_url_settings_qa = os.getenv(
@@ -58,19 +52,16 @@ class Config:
         ).rstrip("/")
 
         # ------------------------------------------------------------------
-        # Core Service DEV (Event + Employee APIs)
+        # Core Service QA (Event + Employee APIs)
         # ------------------------------------------------------------------
-        self.base_url_core_service_dev = os.getenv(
-            "BASE_URL_CORE_SERVICE_DEV",
-            "https://pickpro-core-service-dev.azurewebsites.net",
+        self.base_url_core_service_qa = os.getenv(
+            "BASE_URL_CORE_SERVICE_QA",
+            "https://pickpro-core-service-qa.azurewebsites.net",
         ).rstrip("/")
 
-        # Core Service authentication through PickPro Frontend DEV / BFF.
+        # Core Service authentication through PickPro Frontend QA / BFF.
         # The exact token flow is implemented by CoreServiceAuthService.
-        self.base_url_core_service_auth = os.getenv(
-            "BASE_URL_CORE_SERVICE_AUTH",
-            "https://peaklogix-logixpro-dev.azurewebsites.net",
-        ).rstrip("/")
+        self.base_url_core_service_auth = self.base_url_frontend_qa
 
         # Core Service OAuth client
         self.core_service_client_id = os.getenv(
@@ -83,10 +74,10 @@ class Config:
             "app1-api openid profile email roles offline_access",
         )
 
-        # Core Service DEV workstation context.
+        # Core Service QA workstation context.
         # Environment-specific values must come from .env / CI secrets.
-        self.core_service_wsid = os.getenv("CORE_SERVICE_WSID")
-        self.core_service_wsname = os.getenv("CORE_SERVICE_WSNAME")
+        self.core_service_wsid = self.workstation_id
+        self.core_service_wsname = self.ws_name
 
         # ------------------------------------------------------------------
         # BulkPro Settings Service (Swagger APIs)
@@ -252,7 +243,7 @@ class Config:
 
     def _get_base_url(self) -> str:
         """Return environment-specific base URL."""
-        env_key = f"BASE_URL_{self.environment.upper()}"
+        env_key = f"BASE_URL_ORDER_{self.environment.upper()}"
         base_url = os.getenv(env_key)
 
         if not base_url:

@@ -7,10 +7,13 @@ on:
 
   workflow_dispatch:
 
+  schedule:
+    - cron: "30 3 * * 4" # Every Thursday at 09:00 AM IST
+
 env:
   ENVIRONMENT: qa
 
-  BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
   BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
   BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
@@ -25,10 +28,7 @@ env:
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
 
-  BASE_URL_CORE_SERVICE_DEV: ${{ secrets.BASE_URL_CORE_SERVICE_DEV }}
-  BASE_URL_CORE_SERVICE_AUTH: ${{ secrets.BASE_URL_CORE_SERVICE_AUTH }}
-  CORE_SERVICE_WSID: ${{ secrets.CORE_SERVICE_WSID }}
-  CORE_SERVICE_WSNAME: ${{ secrets.CORE_SERVICE_WSNAME }}
+  BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
 
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
@@ -58,7 +58,7 @@ jobs:
           echo "Checking service connectivity from GitHub runner..."
 
           for VAR in \
-            BASE_URL_QA \
+            BASE_URL_ORDER_QA \
             BASE_URL_SETTINGS_QA \
             BASE_URL_INVENTORY_QA \
             BASE_URL_BULKPRO_QA \
@@ -66,8 +66,7 @@ jobs:
             BULKPRO_AUTH_URL \
             BASE_URL_FRONTEND_QA \
             PICKPRO_AUTH_URL \
-            BASE_URL_CORE_SERVICE_DEV \
-            BASE_URL_CORE_SERVICE_AUTH
+            BASE_URL_CORE_SERVICE_QA \
           do
             URL="${!VAR}"
 

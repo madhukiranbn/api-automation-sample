@@ -3,7 +3,7 @@ Test cases for GET Audit Events By Correlation ID API.
 
 GET /api/audit/correlation/{correlationId}
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Response: Array of AuditEventResponse
@@ -14,16 +14,16 @@ TenantId is resolved from the JWT claim.
 Returns an empty array for non-existing correlation IDs (not 404).
 
 Backend guard logic (AuditEndpoints.cs):
-  1. TenantId == Guid.Empty   â†’ 401 Problem
-  2. correlationId == Guid.Empty â†’ 400 Bad Request
+  1. TenantId == Guid.Empty     401 Problem
+  2. correlationId == Guid.Empty   400 Bad Request
   3. Returns array (may be empty)
 
 Developer xUnit scenarios (AuditEndpointsTests.cs):
-  H: GetByCorrelationIdAsync_WithValidCorrelationId_ReturnsOkWithEvents â†’ COVERED
-  A: GetByCorrelationIdAsync_WithMissingTenantId_Returns401Unauthorized â†’ COVERED
-  V: GetByCorrelationIdAsync_WithEmptyCorrelationId_ReturnsBadRequest   â†’ COVERED
-  B: GetByCorrelationIdAsync_WithNoResults_ReturnsOkEmpty               â†’ COVERED
-  A: GetByCorrelationIdAsync_WithEmptyCorrelationIdAndEmptyTenant_ReturnsTenantCheckFirst â†’ COVERED
+  H: GetByCorrelationIdAsync_WithValidCorrelationId_ReturnsOkWithEvents   COVERED
+  A: GetByCorrelationIdAsync_WithMissingTenantId_Returns401Unauthorized   COVERED
+  V: GetByCorrelationIdAsync_WithEmptyCorrelationId_ReturnsBadRequest     COVERED
+  B: GetByCorrelationIdAsync_WithNoResults_ReturnsOkEmpty                 COVERED
+  A: GetByCorrelationIdAsync_WithEmptyCorrelationIdAndEmptyTenant_ReturnsTenantCheckFirst   COVERED
 """
 
 import uuid
@@ -40,7 +40,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -52,7 +52,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -76,7 +76,7 @@ def existing_correlation_id(core_client: APIClient) -> str:
     items = json_data.get("items", [])
     if not items:
         pytest.skip(
-            "No audit events found for this tenant â€” "
+            "No audit events found for this tenant   "
             "cannot test GET /api/audit/correlation/{id} happy path"
         )
     return items[0]["correlationId"]
@@ -92,7 +92,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
     """
 
     # ------------------------------------------------------------------ #
-    # H â€” Happy path / Smoke
+    # H   Happy path / Smoke
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -122,7 +122,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         assert isinstance(json_data, list), "Response must be a JSON array"
 
     # ------------------------------------------------------------------ #
-    # S â€” Schema / contract validation
+    # S   Schema / contract validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -146,7 +146,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         items = ResponseValidator.validate_json_response(response)
 
         if len(items) == 0:
-            pytest.skip("No events for this correlationId â€” cannot validate fields")
+            pytest.skip("No events for this correlationId   cannot validate fields")
 
         for item in items:
             for field in EventTestData.EXPECTED_AUDIT_EVENT_FIELDS:
@@ -175,7 +175,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         items = ResponseValidator.validate_json_response(response)
 
         if len(items) == 0:
-            pytest.skip("No events returned â€” cannot verify correlationId consistency")
+            pytest.skip("No events returned   cannot verify correlationId consistency")
 
         for item in items:
             assert item["correlationId"].lower() == existing_correlation_id.lower(), (
@@ -184,7 +184,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
             )
 
     # ------------------------------------------------------------------ #
-    # B â€” Boundary
+    # B   Boundary
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -198,7 +198,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         """B: Non-existing correlationId returns 200 with an empty array.
 
         xUnit: GetByCorrelationIdAsync_WithNoResults_ReturnsOkEmpty
-        The API does NOT return 404 for missing correlationIds â€” it returns 200 [].
+        The API does NOT return 404 for missing correlationIds   it returns 200 [].
         """
         random_correlation_id = str(uuid.uuid4())
         endpoint = EventTestData.get_audit_by_correlation_id_endpoint(
@@ -217,7 +217,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # V â€” Validation
+    # V   Validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -231,7 +231,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         """V: Empty GUID returns 400 Bad Request.
 
         xUnit: GetByCorrelationIdAsync_WithEmptyCorrelationId_ReturnsBadRequest
-        Backend guard: correlationId == Guid.Empty â†’ Results.BadRequest
+        Backend guard: correlationId == Guid.Empty   Results.BadRequest
         """
         endpoint = EventTestData.get_audit_by_correlation_id_endpoint(
             EventTestData.NULL_GUID
@@ -264,7 +264,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # A â€” Authentication
+    # A   Authentication
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -278,7 +278,7 @@ class TestGetAuditEventsByCorrelationIdAPI:
         """A: GET without Bearer token returns 401 or 403.
 
         xUnit: GetByCorrelationIdAsync_WithMissingTenantId_Returns401Unauthorized
-        Backend guard: TenantId == Guid.Empty â†’ Results.Problem(401)
+        Backend guard: TenantId == Guid.Empty   Results.Problem(401)
         """
         random_id = str(uuid.uuid4())
         endpoint = EventTestData.get_audit_by_correlation_id_endpoint(random_id)
