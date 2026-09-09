@@ -1,34 +1,20 @@
-name: API Automation Tests
+name: API Smoke Tests
 
 on:
   push:
     branches:
-      - Dev
-      - QA
-      - PLN-8559
       - piyush-dev
-
-  schedule:
-    - cron: "30 5 * * 5"  # Every Friday 11:00 AM IST
 
   workflow_dispatch:
 
 env:
   ENVIRONMENT: qa
 
-  # Order Service QA
   BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
-
-  # Settings Service QA
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-
-  # Inventory Service QA
   BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
-
-  # BulkPro Service QA
   BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
 
-  # BulkPro authentication/frontend
   BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
   BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
   BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
@@ -36,29 +22,20 @@ env:
   BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
   BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
 
-  # LogixPro QA authentication/frontend
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
 
-  # Event + Employee Core Service DEV
   BASE_URL_CORE_SERVICE_DEV: ${{ secrets.BASE_URL_CORE_SERVICE_DEV }}
-
-  # Core Service authentication / LogixPro DEV
   BASE_URL_CORE_SERVICE_AUTH: ${{ secrets.BASE_URL_CORE_SERVICE_AUTH }}
   CORE_SERVICE_WSID: ${{ secrets.CORE_SERVICE_WSID }}
   CORE_SERVICE_WSNAME: ${{ secrets.CORE_SERVICE_WSNAME }}
 
-  # Authentication
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
 
 jobs:
-
-  # ============================================================
-  # 1. SMOKE TESTS
-  # ============================================================
   smoke-tests:
     name: Smoke Tests
     runs-on: ubuntu-latest
@@ -121,393 +98,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 2. REGRESSION TESTS
-  # ============================================================
-  regression-tests:
-    name: Regression API Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check API connectivity
-        shell: bash
-        run: |
-          echo "Checking service connectivity from GitHub runner..."
-
-          for VAR in \
-            BASE_URL_QA \
-            BASE_URL_SETTINGS_QA \
-            BASE_URL_INVENTORY_QA \
-            BASE_URL_BULKPRO_QA \
-            BASE_URL_BULKPRO_FRONTEND_QA \
-            BULKPRO_AUTH_URL \
-            BASE_URL_FRONTEND_QA \
-            PICKPRO_AUTH_URL \
-            BASE_URL_CORE_SERVICE_DEV \
-            BASE_URL_CORE_SERVICE_AUTH
-          do
-            URL="${!VAR}"
-
-            if [ -z "$URL" ]; then
-              echo "$VAR -> NOT CONFIGURED"
-              continue
-            fi
-
-            STATUS=$(curl \
-              --connect-timeout 10 \
-              --max-time 20 \
-              -s \
-              -o /dev/null \
-              -w "%{http_code}" \
-              "$URL" || true)
-
-            echo "$VAR -> HTTP $STATUS"
-          done
-
-      - name: Run Regression API Tests
-        run: |
-          python -m pytest -m api -v \
-            --html=reports/regression_report.html \
-            --self-contained-html
-
-      - name: Upload Regression HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: regression-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 3. ORDER SERVICE
-  # ============================================================
-  order-service-tests:
-    name: Order Service Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check Order Service connectivity
-        shell: bash
-        run: |
-          STATUS=$(curl \
-            --connect-timeout 10 \
-            --max-time 20 \
-            -s \
-            -o /dev/null \
-            -w "%{http_code}" \
-            "$BASE_URL_QA" || true)
-
-          echo "BASE_URL_QA -> HTTP $STATUS"
-
-      - name: Run Order Service Tests
-        run: |
-          python -m pytest tests/order_service -v \
-            --html=reports/order_service_report.html \
-            --self-contained-html
-
-      - name: Upload Order Service HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: order-service-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 4. SETTINGS SERVICE
-  # ============================================================
-  settings-service-tests:
-    name: Settings Service Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check Settings Service connectivity
-        shell: bash
-        run: |
-          STATUS=$(curl \
-            --connect-timeout 10 \
-            --max-time 20 \
-            -s \
-            -o /dev/null \
-            -w "%{http_code}" \
-            "$BASE_URL_SETTINGS_QA" || true)
-
-          echo "BASE_URL_SETTINGS_QA -> HTTP $STATUS"
-
-      - name: Run Settings Service Tests
-        run: |
-          python -m pytest tests/settings_service -v \
-            --html=reports/settings_service_report.html \
-            --self-contained-html
-
-      - name: Upload Settings Service HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: settings-service-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 5. INVENTORY SERVICE
-  # ============================================================
-  inventory-service-tests:
-    name: Inventory Service Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check Inventory Service connectivity
-        shell: bash
-        run: |
-          STATUS=$(curl \
-            --connect-timeout 10 \
-            --max-time 20 \
-            -s \
-            -o /dev/null \
-            -w "%{http_code}" \
-            "$BASE_URL_INVENTORY_QA" || true)
-
-          echo "BASE_URL_INVENTORY_QA -> HTTP $STATUS"
-
-      - name: Run Inventory Service Tests
-        run: |
-          python -m pytest tests/inventory_service -v \
-            --html=reports/inventory_service_report.html \
-            --self-contained-html
-
-      - name: Upload Inventory Service HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: inventory-service-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 6. BULKPRO SERVICE
-  # ============================================================
-  bulkpro-service-tests:
-    name: BulkPro Service Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check BulkPro connectivity
-        shell: bash
-        run: |
-          for VAR in \
-            BASE_URL_BULKPRO_QA \
-            BASE_URL_BULKPRO_FRONTEND_QA \
-            BULKPRO_AUTH_URL
-          do
-            URL="${!VAR}"
-
-            if [ -z "$URL" ]; then
-              echo "$VAR -> NOT CONFIGURED"
-              continue
-            fi
-
-            STATUS=$(curl \
-              --connect-timeout 10 \
-              --max-time 20 \
-              -s \
-              -o /dev/null \
-              -w "%{http_code}" \
-              "$URL" || true)
-
-            echo "$VAR -> HTTP $STATUS"
-          done
-
-      - name: Run BulkPro Service Tests
-        run: |
-          python -m pytest tests/bulkpro_service -v \
-            --html=reports/bulkpro_service_report.html \
-            --self-contained-html
-
-      - name: Upload BulkPro Service HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bulkpro-service-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 7. EVENT SERVICE
-  # ============================================================
-  event-service-tests:
-    name: Event Service Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check Event/Core Service connectivity
-        shell: bash
-        run: |
-          for VAR in \
-            BASE_URL_CORE_SERVICE_DEV \
-            BASE_URL_CORE_SERVICE_AUTH
-          do
-            URL="${!VAR}"
-
-            if [ -z "$URL" ]; then
-              echo "$VAR -> NOT CONFIGURED"
-              continue
-            fi
-
-            STATUS=$(curl \
-              --connect-timeout 10 \
-              --max-time 20 \
-              -s \
-              -o /dev/null \
-              -w "%{http_code}" \
-              "$URL" || true)
-
-            echo "$VAR -> HTTP $STATUS"
-          done
-
-      - name: Run Event Service Tests
-        run: |
-          python -m pytest tests/event_service -v \
-            --html=reports/event_service_report.html \
-            --self-contained-html
-
-      - name: Upload Event Service HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: event-service-test-report
-          path: reports/
-          if-no-files-found: warn
-
-
-  # ============================================================
-  # 8. EMPLOYEE SERVICE
-  # ============================================================
-  employee-service-tests:
-    name: Employee Service Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check Employee/Core Service connectivity
-        shell: bash
-        run: |
-          for VAR in \
-            BASE_URL_CORE_SERVICE_DEV \
-            BASE_URL_CORE_SERVICE_AUTH
-          do
-            URL="${!VAR}"
-
-            if [ -z "$URL" ]; then
-              echo "$VAR -> NOT CONFIGURED"
-              continue
-            fi
-
-            STATUS=$(curl \
-              --connect-timeout 10 \
-              --max-time 20 \
-              -s \
-              -o /dev/null \
-              -w "%{http_code}" \
-              "$URL" || true)
-
-            echo "$VAR -> HTTP $STATUS"
-          done
-
-      - name: Run Employee Service Tests
-        run: |
-          python -m pytest tests/employee_service -v \
-            --html=reports/employee_service_report.html \
-            --self-contained-html
-
-      - name: Upload Employee Service HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: employee-service-test-report
           path: reports/
           if-no-files-found: warn
