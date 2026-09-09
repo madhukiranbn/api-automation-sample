@@ -37,6 +37,7 @@ env:
   # Common QA credentials/workstation
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  PICKPRO_CLIENT_SECRET: ${{ secrets.PICKPRO_CLIENT_SECRET }}
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
 
