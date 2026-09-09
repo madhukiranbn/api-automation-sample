@@ -8,28 +8,33 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: "30 3 * * 4" # Every Thursday at 09:00 AM IST
+    # GitHub cron uses UTC.
+    # 03:30 UTC = 09:00 AM IST every Thursday.
+    - cron: "30 3 * * 4"
 
 env:
   ENVIRONMENT: qa
 
+  # Order Service
   BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
+
+  # Settings Service
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+
+  # Inventory Service
   BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+
+  # BulkPro API (served through Settings/BulkPro configuration)
   BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
 
-  BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
-  BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
-  BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
-  BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
-  BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
-  BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
-
+  # Common QA authentication
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
 
+  # Event + Employee Core Service
   BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
 
+  # Common QA credentials/workstation
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
@@ -57,17 +62,7 @@ jobs:
         run: |
           echo "Checking service connectivity from GitHub runner..."
 
-          for VAR in \
-            BASE_URL_ORDER_QA \
-            BASE_URL_SETTINGS_QA \
-            BASE_URL_INVENTORY_QA \
-            BASE_URL_BULKPRO_QA \
-            BASE_URL_BULKPRO_FRONTEND_QA \
-            BULKPRO_AUTH_URL \
-            BASE_URL_FRONTEND_QA \
-            PICKPRO_AUTH_URL \
-            BASE_URL_CORE_SERVICE_QA \
-          do
+          for VAR in BASE_URL_ORDER_QA BASE_URL_SETTINGS_QA BASE_URL_INVENTORY_QA BASE_URL_BULKPRO_QA BASE_URL_FRONTEND_QA PICKPRO_AUTH_URL BASE_URL_CORE_SERVICE_QA; do
             URL="${!VAR}"
 
             if [ -z "$URL" ]; then
@@ -75,13 +70,7 @@ jobs:
               continue
             fi
 
-            STATUS=$(curl \
-              --connect-timeout 10 \
-              --max-time 20 \
-              -s \
-              -o /dev/null \
-              -w "%{http_code}" \
-              "$URL" || true)
+            STATUS=$(curl --connect-timeout 10 --max-time 20 -s -o /dev/null -w "%{http_code}" "$URL" || true)
 
             echo "$VAR -> HTTP $STATUS"
           done
