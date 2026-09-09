@@ -1,10 +1,16 @@
 name: Test Self Hosted Runner
 
 on:
+  push:
+    branches:
+      - piyush-dev
+
   workflow_dispatch:
 
 jobs:
   connectivity-test:
+    name: Self Hosted Runner Connectivity Test
+
     runs-on:
       - self-hosted
       - Windows
@@ -12,27 +18,43 @@ jobs:
       - test-automation-server
 
     steps:
-      - name: Test runner
+      - name: Show runner information
         shell: powershell
         run: |
-          Write-Host "Runner is working"
-          Write-Host "Computer: $env:COMPUTERNAME"
+          Write-Host "Self-hosted runner is working"
+          Write-Host "Computer Name: $env:COMPUTERNAME"
+          Write-Host "User Name: $env:USERNAME"
 
-      - name: Test QA connectivity
+      - name: Check QA service connectivity
         shell: powershell
         run: |
+          Write-Host "Checking QA service connectivity..."
+
           $urls = @{
             "Order"     = "${{ secrets.BASE_URL_ORDER_QA }}"
             "Settings"  = "${{ secrets.BASE_URL_SETTINGS_QA }}"
             "Inventory" = "${{ secrets.BASE_URL_INVENTORY_QA }}"
             "BulkPro"   = "${{ secrets.BASE_URL_BULKPRO_QA }}"
+            "Frontend"  = "${{ secrets.BASE_URL_FRONTEND_QA }}"
             "Core"      = "${{ secrets.BASE_URL_CORE_SERVICE_QA }}"
-            "Auth"      = "${{ secrets.BASE_URL_FRONTEND_QA }}"
           }
 
           foreach ($name in $urls.Keys) {
+
+            $url = $urls[$name]
+
+            if ([string]::IsNullOrWhiteSpace($url)) {
+              Write-Host "$name -> NOT CONFIGURED"
+              continue
+            }
+
             try {
-              $response = Invoke-WebRequest -Uri $urls[$name] -Method GET -TimeoutSec 15 -UseBasicParsing
+              $response = Invoke-WebRequest `
+                -Uri $url `
+                -Method GET `
+                -TimeoutSec 15 `
+                -UseBasicParsing
+
               Write-Host "$name -> HTTP $($response.StatusCode)"
             }
             catch {
