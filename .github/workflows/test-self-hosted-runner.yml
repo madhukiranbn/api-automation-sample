@@ -1,0 +1,46 @@
+name: Test Self Hosted Runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  connectivity-test:
+    runs-on:
+      - self-hosted
+      - Windows
+      - X64
+      - test-automation-server
+
+    steps:
+      - name: Test runner
+        shell: powershell
+        run: |
+          Write-Host "Runner is working"
+          Write-Host "Computer: $env:COMPUTERNAME"
+
+      - name: Test QA connectivity
+        shell: powershell
+        run: |
+          $urls = @{
+            "Order"     = "${{ secrets.BASE_URL_ORDER_QA }}"
+            "Settings"  = "${{ secrets.BASE_URL_SETTINGS_QA }}"
+            "Inventory" = "${{ secrets.BASE_URL_INVENTORY_QA }}"
+            "BulkPro"   = "${{ secrets.BASE_URL_BULKPRO_QA }}"
+            "Core"      = "${{ secrets.BASE_URL_CORE_SERVICE_QA }}"
+            "Auth"      = "${{ secrets.BASE_URL_FRONTEND_QA }}"
+          }
+
+          foreach ($name in $urls.Keys) {
+            try {
+              $response = Invoke-WebRequest -Uri $urls[$name] -Method GET -TimeoutSec 15 -UseBasicParsing
+              Write-Host "$name -> HTTP $($response.StatusCode)"
+            }
+            catch {
+              if ($_.Exception.Response) {
+                Write-Host "$name -> HTTP $([int]$_.Exception.Response.StatusCode)"
+              }
+              else {
+                Write-Host "$name -> CONNECTION FAILED: $($_.Exception.Message)"
+              }
+            }
+          }
