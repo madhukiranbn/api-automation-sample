@@ -2,7 +2,7 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 # Notify Teams — API Automation Test Result
 # ═══════════════════════════════════════════════════════════════════════════════
-# Sends an Adaptive Card to Microsoft Teams with test execution summary.
+# Sends a MessageCard to Microsoft Teams with test execution summary.
 # Used by both the Smoke Tests and Regression Tests workflows.
 # Uses jq to build the JSON payload dynamically. No external schema URLs.
 #
@@ -12,6 +12,10 @@
 #   SUITE_NAME          - Human-readable suite label (e.g. "Smoke Tests")
 #   TEST_RESULT         - pytest step outcome: success | failure
 #   JUNIT_XML           - Path to the JUnit XML results file
+#
+# Environment Variables (optional):
+#   ARTIFACT_URL        - Direct URL to the uploaded test report artifact
+#                         (from actions/upload-artifact@v4 outputs.artifact-url)
 #
 # Usage:
 #   bash .github/scripts/notify_teams.sh
@@ -40,44 +44,51 @@ fi
 
 SUITE_NAME="${SUITE_NAME:-API Tests}"
 JUNIT_XML="${JUNIT_XML:-reports/results.xml}"
+ARTIFACT_URL="${ARTIFACT_URL:-}"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Parse JUnit XML to extract test metrics
+# Uses Python (always available in the runner) to robustly parse the XML
+# regardless of whether it is single-line or multi-line.
 # ─────────────────────────────────────────────────────────────────────────────
 
 parse_junit() {
     local xml_file="$1"
-    local total=0 failures=0 errors=0 skipped=0 duration=0
 
-    if [ -f "$xml_file" ]; then
-        # Read the first <testsuite ...> line (not <testsuites>) and extract attributes
-        local suite_line
-        suite_line=$(grep -m1 -E '<testsuite[^s]' "$xml_file" || true)
+    python3 - "$xml_file" <<'PYEOF'
+import sys, xml.etree.ElementTree as ET
 
-        if [ -n "$suite_line" ]; then
-            local t f e s d
-            t=$(echo "$suite_line" | grep -oP 'tests="\K[^"]+' || true)
-            f=$(echo "$suite_line" | grep -oP 'failures="\K[^"]+' || true)
-            e=$(echo "$suite_line" | grep -oP 'errors="\K[^"]+' || true)
-            s=$(echo "$suite_line" | grep -oP 'skipped="\K[^"]+' || true)
-            d=$(echo "$suite_line" | grep -oP 'time="\K[^"]+' || true)
+xml_file = sys.argv[1]
+total = failures = errors = skipped = duration = 0
 
-            # Only accept pure-numeric values; default to 0 otherwise
-            [[ "$t" =~ ^[0-9]+$ ]] && total=$t
-            [[ "$f" =~ ^[0-9]+$ ]] && failures=$f
-            [[ "$e" =~ ^[0-9]+$ ]] && errors=$e
-            [[ "$s" =~ ^[0-9]+$ ]] && skipped=$s
-            # duration may be a float — strip the decimal part for arithmetic
-            [[ "$d" =~ ^[0-9]+(\.[0-9]+)?$ ]] && duration=${d%.*}
-        fi
-    fi
+try:
+    tree = ET.parse(xml_file)
+    root = tree.getroot()
 
-    local passed=$(( total - failures - errors - skipped ))
-    [ "$passed" -lt 0 ] && passed=0
+    # Support both <testsuite> root and <testsuites><testsuite> wrapper
+    if root.tag == "testsuites":
+        suite = root.find("testsuite")
+    elif root.tag == "testsuite":
+        suite = root
+    else:
+        suite = None
 
-    # Use printf to guarantee valid JSON (no stray shell output)
-    printf '{"total":%d,"passed":%d,"failed":%d,"skipped":%d,"duration":%d}\n' \
-        "$total" "$passed" "$(( failures + errors ))" "$skipped" "$duration"
+    if suite is not None:
+        total    = int(suite.get("tests",    0))
+        failures = int(suite.get("failures", 0))
+        errors   = int(suite.get("errors",   0))
+        skipped  = int(suite.get("skipped",  0))
+        raw_dur  = suite.get("time", "0")
+        # Strip decimal part for integer arithmetic
+        duration = int(float(raw_dur))
+except Exception:
+    pass  # defaults stay 0 on any parse error
+
+passed = max(total - failures - errors - skipped, 0)
+failed = failures + errors
+
+print(f'{{"total":{total},"passed":{passed},"failed":{failed},"skipped":{skipped},"duration":{duration}}}')
+PYEOF
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -93,6 +104,7 @@ build_card() {
     local skipped="$6"
     local duration="$7"
     local run_url="$8"
+    local artifact_url="$9"
 
     # Pass rate (integer %)
     local pass_rate=0
@@ -112,22 +124,51 @@ build_card() {
 
     # Duration formatted as Xm Ys
     local duration_mins duration_secs formatted_duration
-    duration_mins=$(( ${duration%.*} / 60 ))
-    duration_secs=$(( ${duration%.*} % 60 ))
+    duration_mins=$(( duration / 60 ))
+    duration_secs=$(( duration % 60 ))
     formatted_duration="${duration_mins}m ${duration_secs}s"
 
+    # Build potentialAction array:
+    #   - "View Run and Coverage" → GitHub Actions run page (always present)
+    #   - "Download Test Reports" → artifact URL (only when available)
+    local actions_json
+    actions_json=$(jq -n \
+        --arg run_url      "$run_url"      \
+        --arg artifact_url "$artifact_url" \
+        '
+        [
+            {
+                "@type": "OpenUri",
+                "name":  "View Run and Coverage",
+                "targets": [ { "os": "default", "uri": $run_url } ]
+            }
+        ]
+        +
+        (
+            if ($artifact_url | length) > 0 then
+            [
+                {
+                    "@type": "OpenUri",
+                    "name":  "Download Test Reports",
+                    "targets": [ { "os": "default", "uri": $artifact_url } ]
+                }
+            ]
+            else [] end
+        )
+        ')
+
     jq -n \
-        --arg suite_name      "$suite_name"       \
-        --arg status_icon     "$status_icon"      \
-        --arg status_text     "$status_text"      \
-        --arg accent_color    "$accent_color"     \
-        --arg total           "$total"            \
-        --arg passed          "$passed"           \
-        --arg failed          "$failed"           \
-        --arg skipped         "$skipped"          \
-        --arg pass_rate       "$pass_rate"        \
+        --arg suite_name      "$suite_name"         \
+        --arg status_icon     "$status_icon"        \
+        --arg status_text     "$status_text"        \
+        --arg accent_color    "$accent_color"       \
+        --arg total           "$total"              \
+        --arg passed          "$passed"             \
+        --arg failed          "$failed"             \
+        --arg skipped         "$skipped"            \
+        --arg pass_rate       "$pass_rate"          \
         --arg duration        "$formatted_duration" \
-        --arg run_url         "$run_url"          \
+        --argjson actions     "$actions_json"       \
         '{
             "@type":    "MessageCard",
             "@context": "https://schema.org/extensions",
@@ -148,13 +189,7 @@ build_card() {
                     ]
                 }
             ],
-            "potentialAction": [
-                {
-                    "@type": "OpenUri",
-                    "name":  "View GitHub Actions Run",
-                    "targets": [ { "os": "default", "uri": $run_url } ]
-                }
-            ]
+            "potentialAction": $actions
         }'
 }
 
@@ -173,7 +208,13 @@ duration=$(echo "$metrics" | jq -r '.duration')
 
 echo "📈 Metrics — Total: $total | Passed: $passed | Failed: $failed | Skipped: $skipped | Duration: ${duration}s"
 
-payload=$(build_card "$SUITE_NAME" "$TEST_RESULT" "$total" "$passed" "$failed" "$skipped" "$duration" "$RUN_URL")
+if [ -n "$ARTIFACT_URL" ]; then
+    echo "📎 Artifact URL: $ARTIFACT_URL"
+else
+    echo "ℹ️  No artifact URL provided — 'Download Test Reports' button will be omitted."
+fi
+
+payload=$(build_card "$SUITE_NAME" "$TEST_RESULT" "$total" "$passed" "$failed" "$skipped" "$duration" "$RUN_URL" "$ARTIFACT_URL")
 
 echo "📤 Sending Teams notification for: $SUITE_NAME"
 response=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
