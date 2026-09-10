@@ -75,7 +75,7 @@ jobs:
   # -------------------------------------------------------------------------
   regression-tests:
     name: Regression Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, github-runner-api-automation]
     timeout-minutes: 60
 
     outputs:
