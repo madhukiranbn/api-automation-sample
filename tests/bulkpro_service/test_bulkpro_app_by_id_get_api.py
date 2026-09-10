@@ -4,10 +4,10 @@ Test cases for GET BulkPro Application by ID API.
 GET /settings/applications/{id}
 
 Base URL: config.base_url_bulkpro_qa
-  (https://bulkpro-frontend-qa.azurewebsites.net/settings-api)
+  (https://pickpro-settings-service-qa.azurewebsites.net)
 
 Swagger reference: GET /api/settings/applications/{id}
-  (ApplicationMaster controller — accessed via BulkPro proxy)
+  (ApplicationMaster controller - accessed via BulkPro proxy)
 
 Route verification:
   - The existing GET list (test_get_bulkpro_app_api.py) uses

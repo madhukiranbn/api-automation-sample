@@ -1,8 +1,8 @@
 """
 Test data constants and helpers for Employee Service API automation.
 
-Base URL: config.base_url_core_service_dev
-Swagger:  https://pickpro-core-service-dev.azurewebsites.net/swagger/v1/swagger.json
+Base URL: config.base_url_core_service_qa
+Swagger:  https://pickpro-core-service-qa.azurewebsites.net/swagger/v1/swagger.json
 Tags:     Employee.Profile, Employee.Applications, Employee.Menus, Employee.Group,
           Employee.Zone, Employee.Permissions, Employee.PickLevel,
           Employee.BulkPickRange, Employee.ColumnPreference, Group, Group.Permissions
@@ -290,5 +290,5 @@ class EmployeeTestData(APIStatusCodes):
         return {
             "id": group_id,
             "name": name,
-            "description": "Automation test group — updated",
+            "description": "Automation test group updated",
         }

@@ -1,45 +1,25 @@
 """
 Test cases for PUT BulkPro Config Params API.
-PUT /api/settings/bulkpro/config/params/{paramName}
 
-Base URL: config.base_url_bulkpro_qa
-  (https://bulkpro-frontend-qa.azurewebsites.net/settings-api)
+Endpoint:
+    PUT /api/settings/params/{paramName}
 
-Full URL resolved:
-  https://bulkpro-frontend-qa.azurewebsites.net/settings-api/settings/bulkpro/config/params/{paramName}
+Base URL:
+    config.base_url_settings_qa
 
-Replaces legacy PARAMUPD operation.
+Full API:
+    https://pickpro-settings-service-qa.azurewebsites.net/api/settings/params/{paramName}
 
-Request body (UpdateBulkProParamRequest — from cURL PARAMUPD):
-  {
-    "paramName":  "string",
-    "paramDescr": "string",
-    "paramValue": "string",
-    "appName":    "string"
-  }
-
-Response (BooleanApiResponse):
-  {
-    "success":   true,
-    "data":      true,
-    "message":   "string",
-    "errorCode": null
-  }
+This is the current Swagger route on Settings Service and replaces the
+legacy BulkPro proxy params route.
 
 Setup chain:
-  GET /api/settings/bulkpro/config/params → capture first param entry
-  PUT /api/settings/bulkpro/config/params/{paramName} → update / restore
+    GET /api/settings/params -> capture a BulkPro tenant param entry
+    PUT /api/settings/params/{paramName} -> update / restore
 
-Key behaviours:
-  - Returns 200 with data=true on success.
-  - Returns 404 if paramName does not exist.
-  - Returns 400/422 on invalid/empty payload.
-  - Returns 401/403 when unauthenticated.
-
-IMPORTANT — Data Integrity:
-  Any test that changes a field value MUST restore the original value
-  before the test ends, so QA environment data is never left in a
-  modified state.
+Important:
+    Any test that changes an existing value must restore the original value
+    before the test ends so QA environment data is not left modified.
 """
 
 from uuid import uuid4
@@ -61,9 +41,10 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def bulkpro_client() -> APIClient:
     """
-    Authenticated Settings Service API client.
-    ROUTE_MIGRATION: /api/settings/params is on base_url_settings_qa
-    (not base_url_bulkpro_qa which was the legacy proxy route).
+    Return an authenticated Settings Service QA API client.
+
+    The current /api/settings/params route is exposed by Settings Service QA,
+    not by the legacy BulkPro frontend/proxy.
     """
     client = APIClient(base_url=config.base_url_settings_qa)
 
@@ -80,16 +61,10 @@ def bulkpro_client() -> APIClient:
 @pytest.fixture(scope="function")
 def first_param_entry(bulkpro_client) -> dict:
     """
-    GET /api/settings/params and return the first BulkPro param entry.
-    Used as setup for PUT tests — captures paramName and all fields.
+    GET /api/settings/params and return a BulkPro tenant param entry.
 
-    ROUTE_MIGRATION: migrated from /api/settings/bulkpro/config/params to
-    /api/settings/params (current Swagger route on Settings Service).
-
-    CONTRACT_CLARIFICATION: PUT /api/settings/params/{paramName} only works
-    for tenant overrides (params created via POST). We must pick a BulkPro
-    param (appName=BulkPro) which has tenant overrides, not Admin/InductionManager
-    params which are global settings without tenant overrides.
+    PUT /api/settings/params/{paramName} requires an existing tenant override,
+    so this fixture selects an entry whose appName is BulkPro.
     """
     response = bulkpro_client.get(BulkProTestData.ENDPOINT_BULKPRO_PARAMS)
 
@@ -103,21 +78,22 @@ def first_param_entry(bulkpro_client) -> dict:
     assert json_data["success"] is True
     assert isinstance(json_data["data"], list)
     assert len(json_data["data"]) > 0, (
-        "No param entries found — cannot run PUT tests"
+        "No param entries found - cannot execute PUT test."
     )
 
-    # Filter for BulkPro params — these are tenant overrides that support PUT.
-    # Admin/InductionManager params are global settings without tenant overrides.
+    # Admin/InductionManager params may be global settings without
+    # tenant overrides, so use a BulkPro tenant param for PUT tests.
     bulkpro_params = [
-        p for p in json_data["data"]
-        if p.get("appName") == "BulkPro"
+        param
+        for param in json_data["data"]
+        if param.get("appName") == "BulkPro"
     ]
 
     if not bulkpro_params:
         pytest.skip(
             "No BulkPro tenant override params found. "
             "PUT /api/settings/params/{paramName} requires a pre-existing "
-            "tenant override. Run the POST tests first to create BulkPro params."
+            "tenant override."
         )
 
     return bulkpro_params[0]
@@ -132,12 +108,12 @@ def first_param_entry(bulkpro_client) -> dict:
 @pytest.mark.put
 @pytest.mark.regression
 @pytest.mark.service("BulkPro")
-@pytest.mark.endpoint("PUT /api/settings/bulkpro/config/params/{paramName}")
+@pytest.mark.endpoint("PUT /api/settings/params/{paramName}")
 class TestPutBulkProParamsAPI:
-    """Tests for PUT /api/settings/bulkpro/config/params/{paramName}."""
+    """Tests for PUT /api/settings/params/{paramName}."""
 
     # ----------------------------------------------------------------------- #
-    # Positive — happy path
+    # Positive
     # ----------------------------------------------------------------------- #
 
     @pytest.mark.api
@@ -152,11 +128,15 @@ class TestPutBulkProParamsAPI:
         performance_threshold_standard,
     ):
         """
-        Positive / Smoke: PUT with current values (no-op update) returns 200.
-        Uses values captured from GET so no real data is changed.
+        Positive / Smoke: PUT using the current values returns 200.
+
+        This is effectively a no-op update and does not intentionally change
+        existing QA data.
         """
         param_name = first_param_entry["paramName"]
-        payload = BulkProTestData.get_valid_update_param_payload(first_param_entry)
+        payload = BulkProTestData.get_valid_update_param_payload(
+            first_param_entry
+        )
         endpoint = BulkProTestData.get_bulkpro_param_endpoint(param_name)
 
         response = bulkpro_client.put(endpoint, json=payload)
@@ -187,11 +167,12 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Positive: Validate all expected top-level envelope fields are present
-        in the PUT response: success, data, message, errorCode.
+        Positive: Validate expected top-level response envelope fields.
         """
         param_name = first_param_entry["paramName"]
-        payload = BulkProTestData.get_valid_update_param_payload(first_param_entry)
+        payload = BulkProTestData.get_valid_update_param_payload(
+            first_param_entry
+        )
         endpoint = BulkProTestData.get_bulkpro_param_endpoint(param_name)
 
         response = bulkpro_client.put(endpoint, json=payload)
@@ -219,10 +200,15 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Positive: On a successful update the data field must be boolean True.
+        Positive: Validate the successful PUT response data field.
+
+        The current route may return the updated param object, while the
+        legacy contract returned boolean True.
         """
         param_name = first_param_entry["paramName"]
-        payload = BulkProTestData.get_valid_update_param_payload(first_param_entry)
+        payload = BulkProTestData.get_valid_update_param_payload(
+            first_param_entry
+        )
         endpoint = BulkProTestData.get_bulkpro_param_endpoint(param_name)
 
         response = bulkpro_client.put(endpoint, json=payload)
@@ -234,14 +220,16 @@ class TestPutBulkProParamsAPI:
 
         json_data = ResponseValidator.validate_json_response(response)
 
-        # STALE_CONTRACT_EXPECTATION fix: the new /api/settings/params route
-        # returns the updated param object in data (not True like the legacy route).
         assert json_data["data"] is not None, (
             f"Expected non-null data on success, got {json_data['data']!r}"
         )
-        # data is either True (legacy) or a dict with the updated param (new route)
-        assert json_data["data"] is True or isinstance(json_data["data"], dict), (
-            f"Expected data=True or dict on success, got {json_data['data']!r}"
+
+        assert (
+            json_data["data"] is True
+            or isinstance(json_data["data"], dict)
+        ), (
+            "Expected data=True or an updated param object on success, "
+            f"got {json_data['data']!r}"
         )
 
     @pytest.mark.api
@@ -255,23 +243,22 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Positive: Change paramDescr → verify GET reflects the update →
-        restore original value.
+        Positive: Change paramDescription, verify the change via GET,
+        and always restore the original value.
 
-        This test always restores the original paramDescr even if the
-        assertion fails, to keep QA data intact.
+        The finally block protects existing QA data even when verification
+        fails.
         """
         param_name = first_param_entry["paramName"]
-        # STALE_CONTRACT_EXPECTATION fix: field is now 'paramDescription' (not 'paramDescr')
-        # after migration from /api/settings/bulkpro/config/params to /api/settings/params
         original_descr = first_param_entry.get("paramDescription") or ""
         new_descr = f"{original_descr}_AUTO_TEST"
         endpoint = BulkProTestData.get_bulkpro_param_endpoint(param_name)
 
-        # --- Step 1: PUT with changed description ---
-        change_payload = BulkProTestData.get_update_param_payload_with_changed_descr(
-            first_param_entry,
-            new_descr,
+        change_payload = (
+            BulkProTestData.get_update_param_payload_with_changed_descr(
+                first_param_entry,
+                new_descr,
+            )
         )
 
         put_response = bulkpro_client.put(endpoint, json=change_payload)
@@ -285,8 +272,9 @@ class TestPutBulkProParamsAPI:
         assert put_json["success"] is True
 
         try:
-            # --- Step 2: GET and verify the change was persisted ---
-            get_response = bulkpro_client.get(BulkProTestData.ENDPOINT_BULKPRO_PARAMS)
+            get_response = bulkpro_client.get(
+                BulkProTestData.ENDPOINT_BULKPRO_PARAMS
+            )
 
             ResponseValidator.validate_status_code(
                 get_response,
@@ -297,23 +285,26 @@ class TestPutBulkProParamsAPI:
             params = get_json["data"]
 
             updated_param = next(
-                (p for p in params if p["paramName"] == param_name),
+                (
+                    param
+                    for param in params
+                    if param["paramName"] == param_name
+                ),
                 None,
             )
 
             assert updated_param is not None, (
                 f"Param '{param_name}' not found in GET response after PUT"
             )
-            # STALE_CONTRACT_EXPECTATION fix: field is now 'paramDescription'
+
             assert updated_param.get("paramDescription") == new_descr, (
                 f"Expected paramDescription='{new_descr}', "
                 f"got '{updated_param.get('paramDescription')}'"
             )
 
         finally:
-            # --- Step 3: Always restore original value ---
             restore_payload = BulkProTestData.get_valid_update_param_payload(
-                first_param_entry,
+                first_param_entry
             )
             bulkpro_client.put(endpoint, json=restore_payload)
 
@@ -332,12 +323,17 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Negative: Use a randomly generated string as paramName.
-        Expects 404 (not found) since no such param exists.
+        Negative: Use a randomly generated non-existing paramName.
         """
-        non_existing_param_name = f"NonExistingParam_{str(uuid4())[:8]}"
-        endpoint = BulkProTestData.get_bulkpro_param_endpoint(non_existing_param_name)
-        payload = BulkProTestData.get_valid_update_param_payload(first_param_entry)
+        non_existing_param_name = (
+            f"NonExistingParam_{str(uuid4())[:8]}"
+        )
+        endpoint = BulkProTestData.get_bulkpro_param_endpoint(
+            non_existing_param_name
+        )
+        payload = BulkProTestData.get_valid_update_param_payload(
+            first_param_entry
+        )
 
         response = bulkpro_client.put(endpoint, json=payload)
 
@@ -357,8 +353,7 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Negative: Send an empty JSON object {} as the request body.
-        Expects 400/422 — required fields are missing.
+        Negative: Send an empty JSON object as the request body.
         """
         param_name = first_param_entry["paramName"]
         endpoint = BulkProTestData.get_bulkpro_param_endpoint(param_name)
@@ -381,8 +376,7 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Negative: Send no request body at all.
-        Expects 400/415/422 — body is required.
+        Negative: Send no request body.
         """
         param_name = first_param_entry["paramName"]
         endpoint = BulkProTestData.get_bulkpro_param_endpoint(param_name)
@@ -408,16 +402,23 @@ class TestPutBulkProParamsAPI:
         first_param_entry,
     ):
         """
-        Security: Send PUT with no Authorization header.
-        Expects 401 Unauthorized or 403 Forbidden.
-        Uses a non-existing paramName to avoid accidentally modifying data.
+        Security: Send PUT without an Authorization header.
+
+        A non-existing paramName is used so the request cannot modify an
+        existing QA param if authentication enforcement behaves unexpectedly.
         """
-        client = APIClient(base_url=config.base_url_bulkpro_qa)
+        client = APIClient(base_url=config.base_url_settings_qa)
         client.session.headers.pop("Authorization", None)
 
-        non_existing_param_name = f"NonExistingParam_{str(uuid4())[:8]}"
-        endpoint = BulkProTestData.get_bulkpro_param_endpoint(non_existing_param_name)
-        payload = BulkProTestData.get_valid_update_param_payload(first_param_entry)
+        non_existing_param_name = (
+            f"NonExistingParam_{str(uuid4())[:8]}"
+        )
+        endpoint = BulkProTestData.get_bulkpro_param_endpoint(
+            non_existing_param_name
+        )
+        payload = BulkProTestData.get_valid_update_param_payload(
+            first_param_entry
+        )
 
         try:
             response = client.put(endpoint, json=payload)

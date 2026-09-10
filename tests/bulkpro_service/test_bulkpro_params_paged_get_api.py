@@ -392,6 +392,7 @@ class TestGetBulkProParamsPagedAPI:
         """
 
         created_param_id = None
+        cleanup_param_id = None
 
         try:
             # --------------------------------------------------------------
@@ -422,6 +423,7 @@ class TestGetBulkProParamsPagedAPI:
             assert create_json["success"] is True
             assert isinstance(create_json["data"], dict)
 
+            # POST id is used to validate the paged GET response.
             created_param_id = create_json["data"].get("id")
 
             assert created_param_id, (
@@ -431,6 +433,30 @@ class TestGetBulkProParamsPagedAPI:
             assert (
                 create_json["data"]["appName"]
                 == BulkProParamTestData.VALID_APP_NAME
+            )
+
+            # --------------------------------------------------------------
+            # Get persisted id required by DELETE
+            # --------------------------------------------------------------
+            get_response = settings_client.get(create_endpoint)
+
+            ResponseValidator.validate_status_code(
+                get_response,
+                BulkProParamTestData.STATUS_OK,
+            )
+
+            get_json = ResponseValidator.validate_json_response(
+                get_response,
+            )
+
+            assert get_json["success"] is True
+            assert isinstance(get_json["data"], dict)
+
+            cleanup_param_id = get_json["data"].get("id")
+
+            assert cleanup_param_id, (
+                f"GET /api/settings/params/{param_name} "
+                "did not return data.id required for cleanup."
             )
 
             # --------------------------------------------------------------
@@ -479,29 +505,37 @@ class TestGetBulkProParamsPagedAPI:
                     f"got '{item.get('appName')}'"
                 )
 
-            # Also prove that the record created by THIS test is returned.
+            # Prove that the record created by THIS test is returned.
             returned_ids = {
                 item.get("id")
                 for item in items
             }
 
-            assert created_param_id in returned_ids, (
-                f"Created BulkPro parameter '{created_param_id}' "
+            assert cleanup_param_id in returned_ids, (
+                f"Created BulkPro parameter '{cleanup_param_id}' "
                 "was not returned by the AppName filter."
             )
 
         finally:
             # --------------------------------------------------------------
-            # Cleanup: delete ONLY data created by this test
+            # Cleanup: delete ONLY data created by this test.
+            # DELETE requires the persisted id returned by GET-by-paramName.
             # --------------------------------------------------------------
-            if created_param_id:
+            if cleanup_param_id:
                 delete_endpoint = (
                     BulkProParamTestData.get_delete_param_endpoint(
-                        created_param_id,
+                        cleanup_param_id,
                     )
                 )
 
-                settings_client.delete(delete_endpoint)
+                delete_response = settings_client.delete(
+                    delete_endpoint,
+                )
+
+                ResponseValidator.validate_status_code(
+                    delete_response,
+                    BulkProParamTestData.STATUS_OK,
+                )
 
     @pytest.mark.positive
     @pytest.mark.validation

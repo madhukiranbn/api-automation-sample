@@ -1,14 +1,14 @@
 """
 Test cases for Group CRUD APIs.
 
-GET    /api/v1/group/GetAllGroups         â€” Get all groups
-GET    /api/v1/group/GetById/{id}         â€” Get group by ID
-GET    /api/v1/group/GetByName/{name}     â€” Get group by name
-POST   /api/v1/group/Create               â€” Create group
-PUT    /api/v1/group/Update               â€” Update group
-DELETE /api/v1/group/Delete/{id}          â€” Delete group
+GET    /api/v1/group/GetAllGroups         Get all groups
+GET    /api/v1/group/GetById/{id}         Get group by ID
+GET    /api/v1/group/GetByName/{name}     Get group by name
+POST   /api/v1/group/Create               Create group
+PUT    /api/v1/group/Update               Update group
+DELETE /api/v1/group/Delete/{id}          Delete group
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Mutation safety:
@@ -17,17 +17,17 @@ Mutation safety:
   - PUT restores original name in try/finally
 
 Developer xUnit scenarios (GroupEndpointsTests.cs, GroupServiceTests.cs):
-  H: GetAllGroups_ReturnsOkWithGroupList          â†’ COVERED
-  H: GetById_WithValidId_ReturnsOkWithGroup       â†’ COVERED
-  N: GetById_WithNonExistingId_Returns404         â†’ COVERED
-  H: GetByName_WithValidName_ReturnsOkWithGroup   â†’ COVERED
-  N: GetByName_WithNonExistingName_Returns404     â†’ COVERED
-  H: Create_WithValidRequest_ReturnsOkWithId      â†’ COVERED
-  N: Create_WithMissingName_Returns400            â†’ COVERED
-  H: Update_WithValidRequest_ReturnsOk            â†’ COVERED
-  N: Update_WithNonExistingGroup_Returns404       â†’ COVERED
-  H: Delete_WithValidId_ReturnsOk                â†’ COVERED
-  N: Delete_WithNonExistingId_Returns404         â†’ COVERED
+  H: GetAllGroups_ReturnsOkWithGroupList          COVERED
+  H: GetById_WithValidId_ReturnsOkWithGroup       COVERED
+  N: GetById_WithNonExistingId_Returns404         COVERED
+  H: GetByName_WithValidName_ReturnsOkWithGroup   COVERED
+  N: GetByName_WithNonExistingName_Returns404     COVERED
+  H: Create_WithValidRequest_ReturnsOkWithId      COVERED
+  N: Create_WithMissingName_Returns400            COVERED
+  H: Update_WithValidRequest_ReturnsOk            COVERED
+  N: Update_WithNonExistingGroup_Returns404       COVERED
+  H: Delete_WithValidId_ReturnsOk                 COVERED
+  N: Delete_WithNonExistingId_Returns404          COVERED
 """
 
 import uuid
@@ -44,7 +44,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -56,7 +56,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 

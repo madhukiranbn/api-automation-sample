@@ -3,7 +3,7 @@ Test cases for Query Audit Events API.
 
 GET /api/audit
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Response: PagedAuditEventResponse
@@ -14,13 +14,13 @@ TenantId is resolved from the JWT claim.
 PageSize default = 50, max = 200 (>200 returns 400).
 
 Developer xUnit scenarios (AuditEndpointsTests.cs):
-  H: QueryAsync_WithValidParameters_ReturnsOkWithPagedResults    â†’ COVERED
-  A: QueryAsync_WithMissingTenantId_Returns401Unauthorized       â†’ COVERED (auth test)
-  V: QueryAsync_WithPageSizeExceeding200_ReturnsBadRequest       â†’ COVERED
-  B: QueryAsync_WithNullPageSize_DefaultsTo50                    â†’ COVERED
-  B: QueryAsync_WithEmptyResults_ReturnsOkEmpty                  â†’ COVERED
-  B: QueryAsync_WithPageSizeAt200_Succeeds                       â†’ COVERED
-  S: QueryAsync_PreservesAllFilterParameters                     â†’ COVERED
+  H: QueryAsync_WithValidParameters_ReturnsOkWithPagedResults     COVERED
+  A: QueryAsync_WithMissingTenantId_Returns401Unauthorized        COVERED (auth test)
+  V: QueryAsync_WithPageSizeExceeding200_ReturnsBadRequest        COVERED
+  B: QueryAsync_WithNullPageSize_DefaultsTo50                     COVERED
+  B: QueryAsync_WithEmptyResults_ReturnsOkEmpty                   COVERED
+  B: QueryAsync_WithPageSizeAt200_Succeeds                        COVERED
+  S: QueryAsync_PreservesAllFilterParameters                      COVERED
 """
 
 import pytest
@@ -35,7 +35,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -47,7 +47,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -55,7 +55,7 @@ def anonymous_client() -> APIClient:
 @pytest.mark.endpoint("GET /api/audit")
 @pytest.mark.service("EventService")
 class TestQueryAuditEventsAPI:
-    """Tests for GET /api/audit â€” paged query with optional filters.
+    """Tests for GET /api/audit  paged query with optional filters.
 
     All tests are read-only. No mutations or cleanup required.
     TenantId is resolved from the JWT claim.
@@ -74,7 +74,7 @@ class TestQueryAuditEventsAPI:
         return ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------ #
-    # H â€” Happy path / Smoke
+    # H  Happy path / Smoke
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -102,7 +102,7 @@ class TestQueryAuditEventsAPI:
         assert isinstance(json_data, dict), "Response must be a JSON object"
 
     # ------------------------------------------------------------------ #
-    # S â€” Schema / contract validation
+    # S  Schema / contract validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -178,7 +178,7 @@ class TestQueryAuditEventsAPI:
         items = json_data["items"]
         if len(items) == 0:
             pytest.skip(
-                "No audit events in the tenant â€” cannot validate item fields"
+                "No audit events in the tenant  cannot validate item fields"
             )
         for item in items:
             for field in EventTestData.EXPECTED_AUDIT_EVENT_FIELDS:
@@ -205,7 +205,7 @@ class TestQueryAuditEventsAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # B â€” Boundary / filter / pagination
+    # B  Boundary / filter / pagination
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -247,7 +247,7 @@ class TestQueryAuditEventsAPI:
         )
         event_types = ResponseValidator.validate_json_response(event_types_response)
         if not event_types:
-            pytest.skip("No event types in catalog â€” cannot test TransType filter")
+            pytest.skip("No event types in catalog  cannot test TransType filter")
 
         trans_type = event_types[0]["name"]
         params = EventTestData.get_query_params_with_trans_type(trans_type)
@@ -261,7 +261,7 @@ class TestQueryAuditEventsAPI:
         assert "items" in json_data, "Response must contain items"
 
     # ------------------------------------------------------------------ #
-    # V â€” Validation
+    # V  Validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -275,7 +275,7 @@ class TestQueryAuditEventsAPI:
         """V: PageSize=201 exceeds maximum (200) returns 400 Bad Request.
 
         xUnit: QueryAsync_WithPageSizeExceeding200_ReturnsBadRequest
-        Backend guard: parameters.PageSize.Value > 200 â†’ Results.BadRequest
+        Backend guard: parameters.PageSize.Value > 200  Results.BadRequest
         """
         params = EventTestData.get_query_params_with_page_size(
             EventTestData.INVALID_PAGE_SIZE
@@ -288,7 +288,7 @@ class TestQueryAuditEventsAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # A â€” Authentication
+    # A  Authentication
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -302,7 +302,7 @@ class TestQueryAuditEventsAPI:
         """A: GET without Bearer token returns 401 or 403.
 
         xUnit: QueryAsync_WithMissingTenantId_Returns401Unauthorized
-        Backend guard: TenantId == Guid.Empty â†’ Results.Problem(401)
+        Backend guard: TenantId == Guid.Empty  Results.Problem(401)
         """
         response = anonymous_client.get(
             EventTestData.ENDPOINT_AUDIT_QUERY,

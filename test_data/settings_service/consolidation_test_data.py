@@ -16,7 +16,7 @@ Base URLs:
 
 # Proxy APIs:
 # config.base_url_bulkpro_qa
-# https://pickpro-frontend-qa.azurewebsites.net
+# https://pickpro-settings-service-qa.azurewebsites.net
 
 Direct Settings Service API:
 config.base_url_settings_qa

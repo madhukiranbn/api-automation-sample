@@ -1,4 +1,4 @@
-﻿"""
+"""
 Test cases for Employee Profile CRUD APIs.
 
 POST   /api/v1/employee                              — Create employee
@@ -7,7 +7,7 @@ GET    /api/v1/employee/details                      — Get work details by emp
 PUT    /api/v1/employee                              — Update employee by employeeProfileId
 POST   /api/v1/employee/deactivate                   — Deactivate employee by employeeProfileId
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via CoreServiceAuthService
 
 Employee creation response schema (confirmed from live API 2026-08-31):
@@ -47,7 +47,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -59,7 +59,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 

@@ -2,14 +2,14 @@
 Test cases for Group Permissions + Employee UserContext APIs.
 
 Group.Permissions:
-  GET /api/v1/group/permissions/permissions/{groupId}  â€” Get group permissions
-  PUT /api/v1/group/permissions/permissions            â€” Update group permissions
-  POST /api/v1/group/permissions/clone                 â€” Clone group permissions
+  GET /api/v1/group/permissions/permissions/{groupId}  Get group permissions
+  PUT /api/v1/group/permissions/permissions            Update group permissions
+  POST /api/v1/group/permissions/clone                 Clone group permissions
 
 Employee.Profile:
-  GET /api/v1/employee/usercontext/{userId}            â€” Get user context
+  GET /api/v1/employee/usercontext/{userId}            Get user context
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 """
 
@@ -26,7 +26,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -37,7 +37,7 @@ def core_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -205,7 +205,7 @@ class TestGetEmployeeUserContextAPI:
         """H: GET /api/v1/employee/usercontext/{userId} returns 200 or 404.
 
         Returns 404 if the employee has no associated AspNetUser (new employee without login context).
-        Both 200 and 404 are valid responses â€” the endpoint is reachable and authenticated.
+        Both 200 and 404 are valid responses the endpoint is reachable and authenticated.
         """
         endpoint = EmployeeTestData.get_employee_usercontext_endpoint(created_employee["employee_profile_id"])
         response = core_client.get(endpoint)

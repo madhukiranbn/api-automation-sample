@@ -1123,7 +1123,7 @@ class TestClearItemProductImageAPI:
 
             json_data = ResponseValidator.validate_json_response(response)
 
-            # S: response shape { message, itemNumber }
+            # S: Swagger documents a confirmation-message response.
             assert isinstance(json_data, dict), (
                 f"Expected dict response, got: {type(json_data).__name__}"
             )
@@ -1131,21 +1131,14 @@ class TestClearItemProductImageAPI:
                 f"Expected 'message' in ClearItemProductImage response. "
                 f"Keys: {list(json_data.keys())}"
             )
-            assert "itemNumber" in json_data, (
-                f"Expected 'itemNumber' in ClearItemProductImage response. "
-                f"Keys: {list(json_data.keys())}"
-            )
 
-            # S: message confirms successful clear
-            assert json_data["message"] == "Image cleared successfully", (
-                f"Expected message='Image cleared successfully', "
-                f"got: {json_data.get('message')!r}"
+            message = json_data["message"]
+            assert isinstance(message, str) and message.strip(), (
+                f"Expected a non-empty confirmation message, got: {message!r}"
             )
-
-            # S: itemNumber reflects the cleared item
-            assert json_data["itemNumber"] == item_number, (
-                f"Expected itemNumber={item_number!r}, "
-                f"got: {json_data.get('itemNumber')!r}"
+            assert item_number in message, (
+                f"Expected confirmation message to reference item {item_number!r}, "
+                f"got: {message!r}"
             )
 
         finally:

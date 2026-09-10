@@ -9,8 +9,15 @@ import pytest
 
 def make_config(env_vars: dict):
     """Create Config instance with mocked environment variables."""
+    test_env = dict(env_vars)
 
-    with patch.dict("os.environ", env_vars, clear=True):
+    if test_env.get("ENVIRONMENT") == "dev":
+        test_env.setdefault(
+            "BASE_URL_ORDER_DEV",
+            "https://dev.example.com",
+        )
+
+    with patch.dict("os.environ", test_env, clear=True):
         from config.settings import Config
 
         return Config()
@@ -23,25 +30,17 @@ class TestGetBaseUrl:
         cfg = make_config(
             {
                 "ENVIRONMENT": "dev",
-                "BASE_URL_DEV": "https://dev.example.com",
+                "BASE_URL_ORDER_DEV": "https://dev.example.com",
             }
         )
 
         assert cfg.base_url == "https://dev.example.com"
 
-    def test_dev_environment_uses_default_url(self):
-        cfg = make_config({"ENVIRONMENT": "dev"})
-
-        assert (
-            cfg.base_url
-            == "https://jsonplaceholder.typicode.com"
-        )
-
     def test_qa_environment_uses_qa_url(self):
         cfg = make_config(
             {
                 "ENVIRONMENT": "qa",
-                "BASE_URL_QA": "https://qa.example.com",
+                "BASE_URL_ORDER_QA": "https://qa.example.com",
             }
         )
 
@@ -51,7 +50,7 @@ class TestGetBaseUrl:
         cfg = make_config(
             {
                 "ENVIRONMENT": "staging",
-                "BASE_URL_STAGING": "https://staging.example.com",
+                "BASE_URL_ORDER_STAGING": "https://staging.example.com",
             }
         )
 
@@ -61,7 +60,7 @@ class TestGetBaseUrl:
         cfg = make_config(
             {
                 "ENVIRONMENT": "prod",
-                "BASE_URL_PROD": "https://prod.example.com",
+                "BASE_URL_ORDER_PROD": "https://prod.example.com",
             }
         )
 
@@ -70,14 +69,14 @@ class TestGetBaseUrl:
     def test_staging_environment_raises_error_when_missing_url(self):
         with pytest.raises(
             ValueError,
-            match="BASE_URL_STAGING must be set",
+            match="BASE_URL_ORDER_STAGING is not configured",
         ):
             make_config({"ENVIRONMENT": "staging"})
 
     def test_prod_environment_raises_error_when_missing_url(self):
         with pytest.raises(
             ValueError,
-            match="BASE_URL_PROD must be set",
+            match="BASE_URL_ORDER_PROD is not configured",
         ):
             make_config({"ENVIRONMENT": "prod"})
 
@@ -199,7 +198,7 @@ class TestConfigValidation:
         cfg = make_config(
             {
                 "ENVIRONMENT": "dev",
-                "BASE_URL_DEV": "https://dev.example.com",
+                "BASE_URL_ORDER_DEV": "https://dev.example.com",
             }
         )
 
@@ -213,7 +212,7 @@ class TestStringRepresentation:
         cfg = make_config(
             {
                 "ENVIRONMENT": "dev",
-                "BASE_URL_DEV": "https://dev.example.com",
+                "BASE_URL_ORDER_DEV": "https://dev.example.com",
             }
         )
 

@@ -3,7 +3,7 @@ Test cases for GET Printers List API.
 GET /api/settings/printers
 
 Base URL: config.base_url_bulkpro_qa
-  (https://pickpro-frontend-qa.azurewebsites.net)
+  (https://pickpro-settings-service-qa.azurewebsites.net)
 
 Returns a list of all printer objects in data[].
 Each item has: id, printerName, printerAddress, printerDisplayName,
@@ -103,7 +103,7 @@ class TestGetPrintersAPI:
         )
 
     # ------------------------------------------------------------------
-    # Positive — Response envelope
+    # Positive   Response envelope
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -157,7 +157,7 @@ class TestGetPrintersAPI:
         )
 
     # ------------------------------------------------------------------
-    # Positive — Data list
+    # Positive   Data list
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -334,7 +334,7 @@ class TestGetPrintersAPI:
                 f"(name='{printer_name}') not found in GET printers list"
             )
         finally:
-            # Cleanup — delete the created printer
+            # Cleanup   delete the created printer
             printers_client.delete(
                 PrintersTestData.get_delete_printer_endpoint(printer_id),
             )

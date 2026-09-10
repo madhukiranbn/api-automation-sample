@@ -1,13 +1,13 @@
 """
 Test cases for Employee Group Assignment APIs.
 
-GET  /api/v1/employee-group/user-roles/{employeeId}          â€” Get groups for employee
-GET  /api/v1/employee-group/employees-in-group/{groupId}     â€” Get employees in group
-POST /api/v1/employee-group/assign                           â€” Assign employee to group
-POST /api/v1/employee-group/remove                          â€” Remove employee from group
-PUT  /api/v1/employee-group/primary-role                    â€” Set primary role
+GET  /api/v1/employee-group/user-roles/{employeeId}         Get groups for employee
+GET  /api/v1/employee-group/employees-in-group/{groupId}    Get employees in group
+POST /api/v1/employee-group/assign                          Assign employee to group
+POST /api/v1/employee-group/remove                          Remove employee from group
+PUT  /api/v1/employee-group/primary-role                    Set primary role
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Mutation safety:
@@ -28,7 +28,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -39,7 +39,7 @@ def core_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -296,7 +296,7 @@ class TestSetPrimaryRoleAPI:
         """H: PUT /api/v1/employee-group/primary-role returns 200 (or 404 if not assigned).
 
         The API returns 404 if the employee is not assigned to the group.
-        We accept both 200 and 404 here â€” the primary test is that the endpoint responds correctly.
+        We accept both 200 and 404 here the primary test is that the endpoint responds correctly.
         """
         # SetUserPrimaryGroupReq DTO: EmployeeProfileId (Guid) + GroupId (Guid)
         payload = {
