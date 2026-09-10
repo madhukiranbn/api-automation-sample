@@ -1,22 +1,23 @@
 """
 Test data for Induction Settings APIs.
 
-GET /api/settings/induction
-PUT /api/settings/induction/system
-PUT /api/settings/induction/pick
-PUT /api/settings/induction/putaway
-PUT /api/settings/induction/print
-PUT /api/settings/induction/misc
-PUT /api/settings/induction/reel-tracking
-PUT /api/settings/induction/pick-tote-induction
-PUT /api/settings/induction/auto-print-putaway
+Endpoints:
+    GET /api/settings/induction
+    PUT /api/settings/induction/system
+    PUT /api/settings/induction/pick
+    PUT /api/settings/induction/putaway
+    PUT /api/settings/induction/print
+    PUT /api/settings/induction/misc
+    PUT /api/settings/induction/reel-tracking
+    PUT /api/settings/induction/pick-tote-induction
+    PUT /api/settings/induction/auto-print-putaway
 """
 
 from test_data.common.api_status_codes import APIStatusCodes
 
 
 class InductionSettingsTestData(APIStatusCodes):
-    """Induction Settings API test data."""
+    """Test data for Induction Settings APIs."""
 
     # ------------------------------------------------------------------ #
     # Endpoints
@@ -28,9 +29,15 @@ class InductionSettingsTestData(APIStatusCodes):
     ENDPOINT_INDUCTION_PUTAWAY = "/api/settings/induction/putaway"
     ENDPOINT_INDUCTION_PRINT = "/api/settings/induction/print"
     ENDPOINT_INDUCTION_MISC = "/api/settings/induction/misc"
-    ENDPOINT_INDUCTION_REEL_TRACKING = "/api/settings/induction/reel-tracking"
-    ENDPOINT_INDUCTION_PICK_TOTE = "/api/settings/induction/pick-tote-induction"
-    ENDPOINT_INDUCTION_AUTO_PRINT_PUTAWAY = "/api/settings/induction/auto-print-putaway"
+    ENDPOINT_INDUCTION_REEL_TRACKING = (
+        "/api/settings/induction/reel-tracking"
+    )
+    ENDPOINT_INDUCTION_PICK_TOTE = (
+        "/api/settings/induction/pick-tote-induction"
+    )
+    ENDPOINT_INDUCTION_AUTO_PRINT_PUTAWAY = (
+        "/api/settings/induction/auto-print-putaway"
+    )
 
     # ------------------------------------------------------------------ #
     # Expected response structure
@@ -43,7 +50,6 @@ class InductionSettingsTestData(APIStatusCodes):
         "errorCode",
     ]
 
-    # Top-level sections returned by GET /api/settings/induction
     EXPECTED_DATA_SECTIONS = [
         "systemSettings",
         "pickSettings",
@@ -56,7 +62,7 @@ class InductionSettingsTestData(APIStatusCodes):
     ]
 
     # ------------------------------------------------------------------ #
-    # Section field lists (for structure validation)
+    # Section fields
     # ------------------------------------------------------------------ #
 
     EXPECTED_SYSTEM_SETTINGS_FIELDS = [
@@ -159,24 +165,43 @@ class InductionSettingsTestData(APIStatusCodes):
     ]
 
     # ------------------------------------------------------------------ #
-    # PUT payload factory methods
-    # All PUT endpoints return: {"success": true, "data": true, ...}
+    # Expected PUT responses
     # ------------------------------------------------------------------ #
 
     PUT_SUCCESS_DATA = True
 
-    PUT_SYSTEM_SUCCESS_MESSAGE = "System settings updated successfully."
-    PUT_PICK_SUCCESS_MESSAGE = "Pick settings updated successfully."
-    PUT_PUTAWAY_SUCCESS_MESSAGE = "Put away settings updated successfully."
-    PUT_PRINT_SUCCESS_MESSAGE = "Print settings updated successfully."
-    PUT_MISC_SUCCESS_MESSAGE = "Misc settings updated successfully."
-    PUT_REEL_TRACKING_SUCCESS_MESSAGE = "Reel tracking settings updated successfully."
-    PUT_PICK_TOTE_SUCCESS_MESSAGE = "Pick tote induction settings updated successfully."
-    PUT_AUTO_PRINT_PUTAWAY_SUCCESS_MESSAGE = "Auto-print put-away settings updated successfully."
+    PUT_SYSTEM_SUCCESS_MESSAGE = (
+        "System settings updated successfully."
+    )
+    PUT_PICK_SUCCESS_MESSAGE = (
+        "Pick settings updated successfully."
+    )
+    PUT_PUTAWAY_SUCCESS_MESSAGE = (
+        "Put away settings updated successfully."
+    )
+    PUT_PRINT_SUCCESS_MESSAGE = (
+        "Print settings updated successfully."
+    )
+    PUT_MISC_SUCCESS_MESSAGE = (
+        "Misc settings updated successfully."
+    )
+    PUT_REEL_TRACKING_SUCCESS_MESSAGE = (
+        "Reel tracking settings updated successfully."
+    )
+    PUT_PICK_TOTE_SUCCESS_MESSAGE = (
+        "Pick tote induction settings updated successfully."
+    )
+    PUT_AUTO_PRINT_PUTAWAY_SUCCESS_MESSAGE = (
+        "Auto-print put-away settings updated successfully."
+    )
+
+    # ------------------------------------------------------------------ #
+    # Payload factory methods
+    # ------------------------------------------------------------------ #
 
     @staticmethod
     def get_valid_system_settings_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/system."""
+        """Return a valid System Settings PUT payload."""
         return {
             "useDefaultFilter": True,
             "useDefaultZone": True,
@@ -195,7 +220,7 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_pick_settings_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/pick."""
+        """Return a valid Pick Settings PUT payload."""
         return {
             "autoSelectPickOrders": True,
             "pickOrderSort": "1",
@@ -212,18 +237,25 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_putaway_settings_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/putaway."""
+        """
+        Return a schema-valid Put Away Settings PUT payload.
+
+        The Swagger schema defines putAwayInductionScreen and
+        defaultPutAwayScanType as nullable strings but does not provide
+        allowed enum values. Therefore, None is used instead of an
+        unsupported placeholder.
+        """
         return {
             "autoPutAwayToteIds": True,
             "defaultPutAwayPriority": 1,
             "defaultPutAwayQuantity": 1,
             "splitShortPutAway": True,
-            "defaultPutAwayShortQuantity": "default_PutAwayShortQuantity",
-            "putAwayInductionScreen": "string",
+            "defaultPutAwayShortQuantity": "1",
+            "putAwayInductionScreen": None,
             "carouselBatchIdsPutAways": True,
             "offCarouselBatchIdsPutAways": True,
             "createPutAwayAdjustments": True,
-            "defaultPutAwayScanType": "scan_type",
+            "defaultPutAwayScanType": None,
             "dontAllowOverReceipt": True,
             "autoAssignAllZones": True,
             "purchaseOrderRequired": True,
@@ -232,7 +264,7 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_print_settings_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/print."""
+        """Return a valid Print Settings PUT payload."""
         return {
             "autoPrintCrossDockLabel": True,
             "autoPrintPickLabels": True,
@@ -250,12 +282,12 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_misc_settings_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/misc."""
+        """Return a valid Misc Settings PUT payload."""
         return {
             "trackInductionLocation": True,
             "inductionLocation": "inductionLocation",
             "stageUsingBulkPro": True,
-            "stageVelocityCode": "stagVelocityCode",
+            "stageVelocityCode": "stageVelocityCode",
             "defaultSuperBatchSize": 1,
             "confirmSuperBatch": True,
             "superBatchFilter": "superBatchFilter",
@@ -263,7 +295,7 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_reel_tracking_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/reel-tracking."""
+        """Return a valid Reel Tracking PUT payload."""
         return {
             "userField1": "userField1",
             "userField2": "userField2",
@@ -280,7 +312,7 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_pick_tote_induction_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/pick-tote-induction."""
+        """Return a valid Pick Tote Induction PUT payload."""
         return {
             "maxQuantityPerToteNonSuperBatch": 1,
             "maxQuantityPerToteSuperBatch": 1,
@@ -290,9 +322,13 @@ class InductionSettingsTestData(APIStatusCodes):
 
     @staticmethod
     def get_valid_auto_print_putaway_payload() -> dict:
-        """Return a valid payload for PUT /api/settings/induction/auto-print-putaway."""
+        """Return a valid Auto-Print Put Away PUT payload."""
         return {
             "autoPrintPutAwayLabel": True,
-            "autoPrintPutAwayLabelsFilterField": "autoPrintPutAwayField",
-            "autoPrintPutAwayLabelsFilterValue": "autoPrintPutAwayValue",
+            "autoPrintPutAwayLabelsFilterField": (
+                "autoPrintPutAwayField"
+            ),
+            "autoPrintPutAwayLabelsFilterValue": (
+                "autoPrintPutAwayValue"
+            ),
         }

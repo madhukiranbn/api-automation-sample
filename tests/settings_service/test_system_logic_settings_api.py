@@ -40,6 +40,8 @@ class TestSystemLogicSettingsAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_update_system_logic_settings_returns_200(
         self,
         settings_client,
@@ -79,135 +81,138 @@ class TestSystemLogicSettingsAPI:
         )
         assert json_data["errorCode"] is None
 
-class TestSystemLogicSettingsAPI:
+class TestSystemLogicSettingsVerificationAPI:
     @pytest.mark.api
     @pytest.mark.put
     def test_update_system_logic_settings_and_verify_using_get(
         self,
         settings_client,
-):
+    ):
         payload = (
-        SystemLogicSettingsTestData
-        .VALID_SYSTEM_LOGIC_SETTINGS_PAYLOAD
-    )
+            SystemLogicSettingsTestData
+            .VALID_SYSTEM_LOGIC_SETTINGS_PAYLOAD
+        )
 
-    # PUT API
+        # PUT API
         put_response = settings_client.put(
-        SystemLogicSettingsTestData
-        .ENDPOINT_SYSTEM_LOGIC_SETTINGS,
-        json=payload,
-    )
+            SystemLogicSettingsTestData
+            .ENDPOINT_SYSTEM_LOGIC_SETTINGS,
+            json=payload,
+        )
 
         ResponseValidator.validate_status_code(
-        put_response,
-        SystemLogicSettingsTestData.STATUS_OK,
-    )
+            put_response,
+            SystemLogicSettingsTestData.STATUS_OK,
+        )
 
-    # GET API
+        # GET API
         get_response = settings_client.get(
-        SystemLogicSettingsTestData
-        .ENDPOINT_SYSTEM_LOGIC_SETTINGS,
-    )
+            SystemLogicSettingsTestData
+            .ENDPOINT_SYSTEM_LOGIC_SETTINGS,
+        )
 
         ResponseValidator.validate_status_code(
-        get_response,
-        SystemLogicSettingsTestData.STATUS_OK,
-    )
+            get_response,
+            SystemLogicSettingsTestData.STATUS_OK,
+        )
 
         get_json = (
-        ResponseValidator
-        .validate_json_response(get_response)
-    )
+            ResponseValidator
+            .validate_json_response(get_response)
+        )
 
         logic_settings = get_json["data"]
 
         assert (
-        logic_settings["fifoPickAcrossWarehouse"]
-        == payload["fifoPickAcrossWarehouse"]
-    )
+            logic_settings["fifoPickAcrossWarehouse"]
+            == payload["fifoPickAcrossWarehouse"]
+        )
 
         assert (
-        logic_settings["replenishDedicatedOnly"]
-        == payload["replenishDedicatedOnly"]
-    )
+            logic_settings["replenishDedicatedOnly"]
+            == payload["replenishDedicatedOnly"]
+        )
 
         assert (
-        logic_settings["otTempToOtPending"]
-        == payload["otTempToOtPending"]
-    )
+            logic_settings["otTempToOtPending"]
+            == payload["otTempToOtPending"]
+        )
 
         assert (
-        logic_settings["zeroLocationQuantityCheck"]
-        == payload["zeroLocationQuantityCheck"]
-    )
+            logic_settings["zeroLocationQuantityCheck"]
+            == payload["zeroLocationQuantityCheck"]
+        )
 
         assert (
-        logic_settings["requireHotReasons"]
-        == payload["requireHotReasons"]
-    )
+            logic_settings["requireHotReasons"]
+            == payload["requireHotReasons"]
+        )
 
         assert (
-        logic_settings["distinctKitOrders"]
-        == payload["distinctKitOrders"]
-    )
+            logic_settings["distinctKitOrders"]
+            == payload["distinctKitOrders"]
+        )
 
         assert (
-        logic_settings["bulkBatchId"]
-        == payload["bulkBatchId"]
-    )
+            logic_settings["bulkBatchId"]
+            == payload["bulkBatchId"]
+        )
 
         assert (
-        logic_settings["carouselBatchId"]
-        == payload["carouselBatchId"]
-    )
+            logic_settings["carouselBatchId"]
+            == payload["carouselBatchId"]
+        )
 
         assert (
-        logic_settings["printReplenPutLabels"]
-        == payload["printReplenPutLabels"]
-    )
+            logic_settings["printReplenPutLabels"]
+            == payload["printReplenPutLabels"]
+        )
 
         assert (
-        logic_settings["generateQuarantineTransactions"]
-        == payload["generateQuarantineTransactions"]
-    )
+            logic_settings["generateQuarantineTransactions"]
+            == payload["generateQuarantineTransactions"]
+        )
 
         assert (
-        logic_settings["shortPickFindNewLocation"]
-        == payload["shortPickFindNewLocation"]
-    )
+            logic_settings["shortPickFindNewLocation"]
+            == payload["shortPickFindNewLocation"]
+        )
 
         assert (
-        logic_settings["quickPicks"]
-        == payload["quickPicks"]
-    )
+            logic_settings["quickPicks"]
+            == payload["quickPicks"]
+        )
 
         assert (
-        logic_settings["defaultQuickPicks"]
-        == payload["defaultQuickPicks"]
-    )
+            logic_settings["defaultQuickPicks"]
+            == payload["defaultQuickPicks"]
+        )
 
         assert (
-        logic_settings["printReprocessReportAfterAllocation"]
-        == payload["printReprocessReportAfterAllocation"]
-    )
+            logic_settings["printReprocessReportAfterAllocation"]
+            == payload["printReprocessReportAfterAllocation"]
+        )
 
         assert (
-        logic_settings["pickType"]
-        == payload["pickType"]
-    )
+            logic_settings["pickType"]
+            == payload["pickType"]
+        )
 
         assert (
-        logic_settings["nextToteId"]
-        == payload["nextToteId"]
-    )
+            logic_settings["nextToteId"]
+            == payload["nextToteId"]
+        )
 
         assert (
-        logic_settings["nextSerialNumber"]
-        == payload["nextSerialNumber"]
-    )
+            logic_settings["nextSerialNumber"]
+            == payload["nextSerialNumber"]
+        )
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_update_system_logic_settings_response_structure(
         self,
         settings_client,
@@ -241,6 +246,9 @@ class TestSystemLogicSettingsAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_system_logic_settings_with_empty_payload_returns_expected_response(
         self,
         settings_client,
@@ -263,6 +271,9 @@ class TestSystemLogicSettingsAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_update_system_logic_settings_with_no_body_returns_expected_response(
         self,
         settings_client,
@@ -285,6 +296,7 @@ class TestSystemLogicSettingsAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.security
+    @pytest.mark.negative
     def test_update_system_logic_settings_without_auth_returns_401(
         self,
     ):

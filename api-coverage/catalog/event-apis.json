@@ -1,0 +1,236 @@
+{
+    "service": "event",
+    "swagger_url": "https://pickpro-core-service-dev.azurewebsites.net/swagger/v1/swagger.json",
+    "generated": "2026-08-31",
+    "total_operations": 5,
+    "operations": [
+        {
+            "key": "event|GET|/api/audit/event-types",
+            "method": "GET",
+            "path": "/api/audit/event-types",
+            "tag": "Audit",
+            "operation_id": "GetAllEventTypes",
+            "summary": "Get all event type names and descriptions from the database.",
+            "auth_required": true,
+            "parameters": [],
+            "request_body": null,
+            "responses": {
+                "200": "array of EventTypeDto"
+            },
+            "response_schema": {
+                "type": "array",
+                "items": "EventTypeDto { id: int, name: string, description: string, isActive: bool }"
+            }
+        },
+        {
+            "key": "event|GET|/api/audit/filter-typeahead",
+            "method": "GET",
+            "path": "/api/audit/filter-typeahead",
+            "tag": "Audit",
+            "operation_id": "GetAuditFilterTypeAhead",
+            "summary": "Get distinct key/value dropdown items for a single Event Log filter column. Supported columns: 'Message', 'Event Type', 'Username', 'Event Location'.",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "columnName",
+                    "in": "query",
+                    "required": true,
+                    "type": "string"
+                },
+                {
+                    "name": "from",
+                    "in": "query",
+                    "required": false,
+                    "type": "string (date-time)"
+                },
+                {
+                    "name": "to",
+                    "in": "query",
+                    "required": false,
+                    "type": "string (date-time)"
+                },
+                {
+                    "name": "ignoreDateRange",
+                    "in": "query",
+                    "required": true,
+                    "type": "boolean"
+                },
+                {
+                    "name": "message",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                }
+            ],
+            "request_body": null,
+            "responses": {
+                "200": "array of AuditFilterDropdownItem { id: string?, description: string? }",
+                "400": "Bad Request",
+                "401": "Unauthorized"
+            }
+        },
+        {
+            "key": "event|GET|/api/audit/{id}",
+            "method": "GET",
+            "path": "/api/audit/{id}",
+            "tag": "Audit",
+            "operation_id": "GetAuditEventById",
+            "summary": "Get a single audit event log by its Id. TenantId is resolved from the JWT claim.",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "request_body": null,
+            "responses": {
+                "200": "AuditEventResponse",
+                "400": "Bad Request (empty GUID)",
+                "401": "Unauthorized (missing/empty tenant claim)",
+                "404": "Not Found"
+            },
+            "response_schema": "AuditEventResponse { tenantId, id, eventName, eventDescription, userId, userName, workstationId?, workstationName?, correlationId, data, createdDate }"
+        },
+        {
+            "key": "event|GET|/api/audit/correlation/{correlationid}",
+            "method": "GET",
+            "path": "/api/audit/correlation/{correlationId}",
+            "tag": "Audit",
+            "operation_id": "GetAuditEventsByCorrelationId",
+            "summary": "Get all audit event logs for a given correlation ID. TenantId is resolved from the JWT claim.",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "correlationId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "request_body": null,
+            "responses": {
+                "200": "array of AuditEventResponse",
+                "400": "Bad Request (empty GUID)",
+                "401": "Unauthorized"
+            }
+        },
+        {
+            "key": "event|GET|/api/audit",
+            "method": "GET",
+            "path": "/api/audit",
+            "tag": "Audit",
+            "operation_id": "QueryAuditEvents",
+            "summary": "Query audit event logs with optional filters and pagination. TenantId is resolved from the JWT claim.",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "From",
+                    "in": "query",
+                    "required": false,
+                    "type": "string (date-time)"
+                },
+                {
+                    "name": "To",
+                    "in": "query",
+                    "required": false,
+                    "type": "string (date-time)"
+                },
+                {
+                    "name": "EventTypeId",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                },
+                {
+                    "name": "TransType",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                },
+                {
+                    "name": "MessageFilter",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                },
+                {
+                    "name": "UserId",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                },
+                {
+                    "name": "NameStamp",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                },
+                {
+                    "name": "EventLocation",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                },
+                {
+                    "name": "WorkstationId",
+                    "in": "query",
+                    "required": false,
+                    "type": "string (uuid)"
+                },
+                {
+                    "name": "CorrelationId",
+                    "in": "query",
+                    "required": false,
+                    "type": "string (uuid)"
+                },
+                {
+                    "name": "Start",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                },
+                {
+                    "name": "Length",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                },
+                {
+                    "name": "PageNumber",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                },
+                {
+                    "name": "PageSize",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer",
+                    "max": 200,
+                    "default": 50
+                },
+                {
+                    "name": "SortColumn",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                },
+                {
+                    "name": "SortOrder",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                }
+            ],
+            "request_body": null,
+            "responses": {
+                "200": "PagedAuditEventResponse { items: AuditEventResponse[], totalCount, pageNumber, pageSize, totalPages, hasNextPage, hasPreviousPage }",
+                "400": "Bad Request (PageSize > 200)",
+                "401": "Unauthorized"
+            }
+        }
+    ]
+}

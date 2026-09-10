@@ -29,7 +29,14 @@ def order_service_client() -> APIClient:
 
 
 def create_order_and_get_line(order_service_client) -> dict:
-    """Create order and return order ID and first order line ID."""
+    """Create order via POST ottemp and return order_id + first line_id.
+
+    NOTE_PP: POST /api/orders/OrderManager/ottemp returns
+    data = {'id': '<order_uuid>', 'lines': ['<line_uuid>', ...]}.
+    The line IDs are embedded in the creation response — no separate GET needed.
+    GET /api/orders/{id} is FLAGGED_FOR_DELETION (HTTP 405) and cannot be used.
+    Fix: AUTOMATION_DEFECT resolved 2026-08-19.
+    """
     payload = CreateOrderTestData.get_valid_create_order_payload()
     payload["sourceId"] = 2
 
@@ -47,24 +54,18 @@ def create_order_and_get_line(order_service_client) -> dict:
     )
 
     create_json = ResponseValidator.validate_json_response(create_response)
-    order_id = create_json["data"]
+    data = create_json["data"]
+    # data = {'id': '<order_uuid>', 'lines': ['<line_uuid>', ...]}
+    order_id = data["id"] if isinstance(data, dict) else data
+    line_ids = data.get("lines", []) if isinstance(data, dict) else []
 
-    get_response = order_service_client.get(
-        f"/api/orders/{order_id}",
+    assert len(line_ids) > 0, (
+        "Expected at least one line ID in ottemp response data.lines"
     )
-
-    ResponseValidator.validate_status_code(
-        get_response,
-        CreateOrderTestData.STATUS_OK,
-    )
-
-    get_json = ResponseValidator.validate_json_response(get_response)
-
-    assert len(get_json["data"]["lines"]) > 0, "Order line should be present"
 
     return {
         "order_id": order_id,
-        "order_line_id": get_json["data"]["lines"][0]["id"],
+        "order_line_id": line_ids[0],
     }
 
 
@@ -91,6 +92,8 @@ class TestBulkReleaseOrderAPI:
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_bulk_release_single_order_returns_success(
         self,
         order_service_client,
@@ -135,6 +138,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_bulk_release_two_orders_returns_success(
         self,
         order_service_client,
@@ -179,6 +185,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_bulk_release_response_structure(
         self,
         order_service_client,
@@ -265,6 +274,9 @@ class TestBulkReleaseOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_bulk_release_with_invalid_order_and_line_ids_returns_400_or_500(
         self,
         order_service_client,
@@ -285,17 +297,21 @@ class TestBulkReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_NOT_FOUND,
-                CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-                CreateOrderTestData.STATUS_OK,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["errorCode"] == "ORDER_ALREADY_RELEASED"
 
     @pytest.mark.api
     @pytest.mark.put
-    def test_bulk_release_with_empty_payload_returns_400_or_422(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_bulk_release_with_empty_payload_returns_400(
         self,
         order_service_client,
     ):
@@ -306,15 +322,21 @@ class TestBulkReleaseOrderAPI:
 
         ResponseValidator.validate_status_code(
             response,
-            [
-                CreateOrderTestData.STATUS_BAD_REQUEST,
-                CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-                422,
-            ],
+            CreateOrderTestData.STATUS_BAD_REQUEST,
         )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["data"] is None
+        assert json_data["errorCode"] == "INVALID_REQUEST"
+        assert json_data["message"] == "At least one OrderId or OrderLineId must be supplied."
 
     @pytest.mark.api
     @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_bulk_release_with_no_body_returns_400(
         self,
         order_service_client,
@@ -333,9 +355,17 @@ class TestBulkReleaseOrderAPI:
         ],
     )
 
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["status"] == 400
+        assert json_data["title"] == "One or more validation errors occurred."
+        assert "errors" in json_data
+        assert "request" in json_data["errors"]
+
     @pytest.mark.api
     @pytest.mark.put
     @pytest.mark.security
+    @pytest.mark.negative
     def test_bulk_release_without_auth_returns_401(
         self,
         created_order_with_line,

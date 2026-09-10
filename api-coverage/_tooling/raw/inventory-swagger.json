@@ -1,0 +1,4682 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Settings Service API",
+    "description": "LogixPro Settings/Preferences microservice — replaces all legacy Preferences APIs.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/Common/unitofmeasure": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns all active units of measure as a flat list of code strings.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Inserts a new unit of measure when OldValue is empty, or renames it when OldValue is set.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveUnitOfMeasureTypeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveUnitOfMeasureTypeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveUnitOfMeasureTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Soft-deletes a unit of measure identified by its code (NewValue query param).",
+        "parameters": [
+          {
+            "name": "NewValue",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/categories": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns all active inventory categories as a flat list of {Category, SubCategory} pairs.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/category": {
+      "put": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Inserts a new category when OldCategory is empty, or renames it when OldCategory is set.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Creates (upserts) a category and optional sub-category via the legacy POST contract.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryLegacyRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryLegacyRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryLegacyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/cellsize": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns all active cell sizes as a list of {Cells, CellTypes} pairs.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Inserts a new cell size when OldCell is empty, or updates it when OldCell is set.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCellSizeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCellSizeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCellSizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Soft-deletes a cell size identified by its code (Cell query param).",
+        "parameters": [
+          {
+            "name": "Cell",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/velocitycode": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns all active velocity codes as a flat list of code strings.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Inserts a new velocity code when OldVelocity is empty, or renames it when OldVelocity is set.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveVelocityCodeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveVelocityCodeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveVelocityCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Soft-deletes a velocity code identified by its code (Velocity query param).",
+        "parameters": [
+          {
+            "name": "Velocity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/scancodetypes": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns all active scan code types as a flat list of type strings.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/scancodetype": {
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Inserts a new scan code type when OldScanCodeType is empty, or renames it when set.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScanCodeTypeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScanCodeTypeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScanCodeTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/searchitem": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Typeahead item search by item number, begin item, or equality filter; supports anonymous access.",
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "BeginItem",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsEqual",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "ItemIds",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "TenantId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/warehouses": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns all active warehouses as a flat list of {Id, Code, Name} objects.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/lookup/warehouses": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns active warehouses optionally filtered by a comma-separated list of UUIDs.\nWhen ids is omitted or empty the full active list is returned.\nExample: GET /api/common/lookup/warehouses?ids=guid1,guid2,guid3",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/warehouse": {
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Inserts a new warehouse when OldWarehouse is empty, or renames it when OldWarehouse is set.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWarehouseRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWarehouseRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWarehouseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Soft-deletes the warehouse identified by WarehouseId (preferred) or by Warehouse name.",
+        "parameters": [
+          {
+            "name": "Warehouse",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "WarehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/AdjustQuantity": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns quantity-adjustment display data for a single inventory map row identified by MapID.",
+        "parameters": [
+          {
+            "name": "MapID",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/adjustquantityreason": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns up to 20 active adjustment reason strings, optionally filtered by substring search.",
+        "parameters": [
+          {
+            "name": "Reason",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Common/userfieldtypeahead": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Returns up to 20 distinct user-field values matching the given prefix for slot UFs (1 or 2).",
+        "parameters": [
+          {
+            "name": "Value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "UFs",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/internal/items/reel-tracked": {
+      "get": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Returns the ItemIds of all active reel-tracked items for the caller's tenant.\nTenantId is resolved from the JWT bearer token — not accepted as a query parameter.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/internal/items/availability": {
+      "post": {
+        "tags": [
+          "Internal"
+        ],
+        "summary": "Returns tenant-wide availability figures for the supplied item IDs.\nBoth quantityOnHand (all non-quarantined stock) and\nforwardPickZoneQuantityOnHand (FPZ stock only) are returned per item.\nItems with no qualifying stock rows are omitted from the response array.\nTenantId is resolved from the JWT bearer token never a query parameter.",
+        "description": "Validation:\n  • Empty items list -> 400 Bad Request.\n  • More than 200 items -> 400 Bad Request.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetItemAvailabilityRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetItemAvailabilityRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetItemAvailabilityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Inventory.API"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymap": {
+      "get": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "OQA",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchString",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchColumn",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortColumnIndex",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sRow",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "eRow",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortColumn",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertInventoryMapRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertInventoryMapRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertInventoryMapRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertInventoryMapRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertInventoryMapRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertInventoryMapRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "InventoryMapID",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/typeaheadinventorymap": {
+      "get": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "columnName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/locationzonetypeaheadinventorymap": {
+      "get": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/itemdetail": {
+      "get": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Zone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymap/location": {
+      "delete": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "summary": "Deletes a location-only row (no item/stock) identified by its LocationCode.\nReturns 404 when the location is not found or already inactive.\nReturns 400 when the location still has active stock (must delete stock rows first).",
+        "parameters": [
+          {
+            "name": "locationCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymap/storagebins/{binId}/zone/{zone}": {
+      "delete": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "summary": "Legacy: bin/zone bulk delete. Returns 200 with CommonResponse<int> on success,\n404 with a message when no rows match, or 400 with a bespoke\nInventory.Application.DTOs.Admin.InventoryMap.DeleteInventoryMapByBinPartialFailure shape on partial failure —\nexact shape preservation is required (see INVENTORY_ENDPOINT_MAP.md §4.2).",
+        "parameters": [
+          {
+            "name": "binId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/clearwholelocation": {
+      "put": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearWholeLocationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearWholeLocationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearWholeLocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymapotquarantine": {
+      "put": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryQuarantineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryQuarantineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryQuarantineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymapotUnquarantine": {
+      "put": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryQuarantineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryQuarantineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryQuarantineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/duplicateitem": {
+      "post": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateItemRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateItemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/clearinventorymap": {
+      "put": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateItemRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateItemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/itemquantity": {
+      "put": {
+        "tags": [
+          "InventoryMapAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemQuantity"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemQuantity"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemQuantity"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/itemnumber": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemNumberUpdateRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemNumberUpdateRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemNumberUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventory": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "App",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "NewItem",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymasterdata": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymasterlocation": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "Draw",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Start",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Length",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortColumnNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortOrder",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/location": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "StockCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/nextitemnumber": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "FirstItem",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/previousitemnumber": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "FirstItem",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/itemnumbercount": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "FirstItem",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/descriptionbyitem": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymaster": {
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryMasterDataRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryMasterDataRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryMasterDataRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/item": {
+      "post": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertItemNumber"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertItemNumber"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertItemNumber"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/itemdelete": {
+      "post": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymasterotquarantine": {
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/inventorymasterotunQuarantine": {
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInventoryMasterQuarantineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/kits": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/kit": {
+      "post": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitInventoryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitInventoryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitInventoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKitInventoryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKitInventoryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKitInventoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/kitdelete": {
+      "post": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitInventoryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitInventoryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitInventoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/validatekit": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "Kit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/scancodes": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCodesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCodesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCodesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScanCodesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScanCodesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScanCodesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/scancodedelete": {
+      "post": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCodesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCodesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCodesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/rts": {
+      "get": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "parameters": [
+          {
+            "name": "ItemNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/reelquantity": {
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReelQuantityRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReelQuantityRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReelQuantityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Admin/reelall": {
+      "put": {
+        "tags": [
+          "InventoryMasterAdmin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReelAllRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReelAllRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReelAllRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/items/{id}": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/layouts/container/{rowCode}/zone/{zoneCode}": {
+      "get": {
+        "tags": [
+          "Layouts"
+        ],
+        "summary": "Returns the layout definition for a storage container within a zone.\nAlways 200: { resource: null } when no container/layout exists (new container flow),\n{ resource: BinLayoutDefinitionResponse } when found.\nFE reads res?.body.resource to distinguish new vs existing container.",
+        "parameters": [
+          {
+            "name": "rowCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zoneCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/layouts/container/{rowCode}": {
+      "put": {
+        "tags": [
+          "Layouts"
+        ],
+        "summary": "Updates the bin layout assignment for a storage container identified by its row code.",
+        "parameters": [
+          {
+            "name": "rowCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContainerLayoutRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContainerLayoutRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContainerLayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/layouts": {
+      "get": {
+        "tags": [
+          "LegacyLayouts"
+        ],
+        "summary": "GET api/layouts — returns all bin layouts as a bare array.\nEach element exposes the legacy BinLayoutDTO field names so the FE\nrequires no changes.\nX-Pagination header is omitted (the FE ApiFuntions.ts does not read it\nfor this call; it was only used by the legacy pagination infrastructure).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/layouts/container/{containerId}": {
+      "put": {
+        "tags": [
+          "LegacyLayouts"
+        ],
+        "parameters": [
+          {
+            "name": "containerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContainerLayoutRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContainerLayoutRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContainerLayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/layouts/{layoutId}/binCells": {
+      "get": {
+        "tags": [
+          "LegacyLayouts"
+        ],
+        "summary": "GET api/layouts/{layoutId}/binCells — returns all bin cells for a layout as a bare array.\nEach element exposes the legacy BinCellLayoutDTO field names.\nlayoutId is int (matches legacy route constraint and BinLayout.Id column type).",
+        "parameters": [
+          {
+            "name": "layoutId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/zones/carouselZones": {
+      "get": {
+        "tags": [
+          "LegacyZones"
+        ],
+        "summary": "GET api/zones/carouselZones — returns all carousel zones as a bare list of\n`{ zone, zoneName }` objects, no envelope.\n            \nlegacy source (ZonesController.cs:268):\n  .Where(locationZone => locationZone.Carousel)\n  .Select(locationZone => new { zone = locationZone.Zone, zoneName = locationZone.LocationName })\n            \nNew mapping:\n  Zone.IsCarousel == true  →  Carousel zone\n  zone = Zone.Code         →  matches legacy locationZone.Zone\n  zoneName = Zone.Name     →  matches legacy locationZone.LocationName",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/location-names": {
+      "get": {
+        "tags": [
+          "LocationNames"
+        ],
+        "summary": "Get all active location names for the tenant, ordered by Name.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "LocationNames"
+        ],
+        "summary": "Create a new location name.\nValidates Name uniqueness within the tenant.\nReturns 409 Conflict when the name already exists.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationNameRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationNameRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationNameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/location-names/{id}": {
+      "get": {
+        "tags": [
+          "LocationNames"
+        ],
+        "summary": "Get an active location name by GUID. Returns 404 if not found or soft-deleted.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "LocationNames"
+        ],
+        "summary": "Update all mutable location name fields (including Name rename and IsActive toggle).\nReturns 409 Conflict when the new name conflicts with another active location name.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationNameRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationNameRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationNameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "LocationNames"
+        ],
+        "summary": "Soft-delete a location name (sets IsActive = false).\nReturns 404 if the record does not exist or is already soft-deleted.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/locations": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Get all active locations for the tenant.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Create a new location.\nValidates LocationCode uniqueness within (TenantId, ZoneId).\nReturns 409 Conflict when the code already exists in the zone.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/locations/by-zone/{zoneId}": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Get all active locations within a specific zone.",
+        "parameters": [
+          {
+            "name": "zoneId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/locations/{id}": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Get a location by GUID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Update all mutable location fields (including code rename).\nReturns 409 Conflict when the new code conflicts with another location in the zone.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Delete a location.\nReturns 409 Conflict when stock exists at the location (mirrors delLocation SP guard).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/locations/by-code/{code}": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Get a location by location code string.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/locations/locationbegin": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unique",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/locations/locationend": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "beginLocation",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "unique",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/lookups/lookup/{listName}": {
+      "get": {
+        "tags": [
+          "Lookups"
+        ],
+        "parameters": [
+          {
+            "name": "listName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueItemIReadOnlyListApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueItemIReadOnlyListApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueItemIReadOnlyListApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lookups"
+        ],
+        "parameters": [
+          {
+            "name": "listName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupValueRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupValueRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupValueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/lookups/lookup/{listName}/{id}": {
+      "put": {
+        "tags": [
+          "Lookups"
+        ],
+        "parameters": [
+          {
+            "name": "listName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupValueRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupValueRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupValueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StringApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueResponseApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/lookups/lookup/{id}": {
+      "delete": {
+        "tags": [
+          "Lookups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueDeleteResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueDeleteResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueDeleteResponseApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueDeleteResponseApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueDeleteResponseApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupValueDeleteResponseApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ProductImages/GetProductImageById/{id}": {
+      "get": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "GET api/ProductImages/GetProductImageById/{id}\nReturns { id, mimeType } for a specific image ID, or null if not found.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/GetProductImageByItemNumber/{itemNumber}": {
+      "get": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "GET api/ProductImages/GetProductImageByItemNumber/{itemNumber}\nReturns { id, mimeType } for the item's primary image, or null if none.\nLegacy: UrlDecode applied — FE sends encodeURIComponent(itemNumber).",
+        "parameters": [
+          {
+            "name": "itemNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/FindProductImageItems/{itemNumberSearchStr}": {
+      "get": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "GET api/ProductImages/FindProductImageItems/{itemNumberSearchStr}\nTypeahead: returns items whose ItemNumber contains the search string\nAND have at least one active image assigned.",
+        "parameters": [
+          {
+            "name": "itemNumberSearchStr",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/GetItemNumbersUsingSameImage/{itemNumber}": {
+      "get": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "GET api/ProductImages/GetItemNumbersUsingSameImage/{itemNumber}\nReturns all item numbers that share the same primary image as the given item.",
+        "parameters": [
+          {
+            "name": "itemNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/GetImageData/{id}": {
+      "get": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "GET api/ProductImages/GetImageData/{id}\nReturns the raw image bytes for a specific image ID as the appropriate MIME type.\nUsed by the frontend to fetch image binary data for base64 display.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/SetItemProductImage/{itemNumber}/{productImageId}/{updateAll}": {
+      "post": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "POST api/ProductImages/SetItemProductImage/{itemNumber}/{productImageId}/{updateAll}\nAssigns an existing image (by productImageId) to an item.\nIf updateAll=true, also reassigns all items sharing the same current image.",
+        "parameters": [
+          {
+            "name": "itemNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productImageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "updateAll",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/UploadProductImage/{itemNumber}/{updateAll}": {
+      "post": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "POST api/ProductImages/UploadProductImage/{itemNumber}/{updateAll}\nUploads a new image file (multipart/form-data) and assigns it to an item.\nIf updateAll=true, also reassigns all items sharing the same current image.\nSupported MIME types: image/jpeg, image/png, image/gif, image/bmp, image/webp.\nMax file size: 30 MB.",
+        "parameters": [
+          {
+            "name": "itemNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updateAll",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "Image file to upload (JPEG, JPG, PNG). Max 30 MB.",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ProductImages/ClearItemProductImage/{itemNumber}": {
+      "delete": {
+        "tags": [
+          "ProductImages"
+        ],
+        "summary": "DELETE api/ProductImages/ClearItemProductImage/{itemNumber}\nRemoves all image assignments from an item.\nReturns 200 OK with a confirmation message (idempotent — 200 even if no images existed).",
+        "parameters": [
+          {
+            "name": "itemNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/storage-containers/validate/{rowCode}/zone/{zoneCode}": {
+      "get": {
+        "tags": [
+          "StorageContainers"
+        ],
+        "summary": "Validates a storage container: checks layout assignment, dedicated locations,\nitem quantity, and item assignment.\nReturns { resource: ContainerValidationResponse, _links: [...] } to match the\nlegacy LinkedResource envelope. The FE adapter unwraps resource before the\ncomponent reads body.hasError.\nReplaces legacy GET /StorageContainer/validate/{containerId}/zone/{zone}.",
+        "parameters": [
+          {
+            "name": "rowCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zoneCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/zones": {
+      "get": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Get all active zones for the tenant.\nReplaces legacy GET /api/Admin/locationzone.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Create a new zone.\nReplaces legacy POST /api/Admin/locationzonenew (LocationZoneNewSave).\nValidates zone code uniqueness within the tenant.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateZoneRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateZoneRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateZoneRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/zones/{id}": {
+      "get": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Get a zone by GUID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Update all zone fields (including zone code rename).\nReplaces legacy POST /api/Admin/locationzone (LocationZoneSave).\nValidates new code uniqueness when renaming.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateZoneRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateZoneRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateZoneRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Delete a zone.\nReplaces legacy POST /api/Admin/locationzonedelete (LocationZoneDelete).\nReturns 409 Conflict when stock exists in the zone (mirrors delLocationZone SP guard).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/zones/by-code/{code}": {
+      "get": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Get a zone by code string.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/zones/locationnamezone": {
+      "get": {
+        "tags": [
+          "Zones"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inventory/zones/carousel-zones": {
+      "get": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Returns all carousel zones for the tenant.\nReplaces legacy GET /zones/carouselZones from PickProApi.\nNew route: GET /api/inventory/zones/carousel-zones\nUsed by StorageContainerManagement dialog to populate the Zone dropdown.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ClearWholeLocationRequest": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string",
+            "nullable": true
+          },
+          "carousel": {
+            "type": "string",
+            "nullable": true
+          },
+          "row": {
+            "type": "string",
+            "nullable": true
+          },
+          "shelf": {
+            "type": "string",
+            "nullable": true
+          },
+          "bin": {
+            "type": "string",
+            "nullable": true
+          },
+          "quant": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "user": {
+            "type": "string",
+            "nullable": true
+          },
+          "wsid": {
+            "type": "string",
+            "nullable": true
+          },
+          "dedicated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateCategoryLegacyRequest": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "subCategory": {
+            "type": "string",
+            "nullable": true
+          },
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "wsid": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateLocationNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateLocationRequest": {
+        "required": [
+          "locationNumber",
+          "zone"
+        ],
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "location": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "warehouse": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "locationNumber": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "locationAddressTemplateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "cell": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "velocity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "masterLocationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "dedicatedItemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "masterLocation": {
+            "type": "boolean"
+          },
+          "dedicated": {
+            "type": "boolean"
+          },
+          "dateSensitive": {
+            "type": "boolean"
+          },
+          "laserX": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "laserY": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "altLight": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "userField1": {
+            "type": "string",
+            "nullable": true
+          },
+          "userField2": {
+            "type": "string",
+            "nullable": true
+          },
+          "carousel": {
+            "type": "string",
+            "nullable": true
+          },
+          "row": {
+            "type": "string",
+            "nullable": true
+          },
+          "shelf": {
+            "type": "string",
+            "nullable": true
+          },
+          "bin": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "minQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "putAwayDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "item": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lotNumber": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "revision": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "unitOfMeasure": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "serialNumber": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateZoneRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "storageZoneTypeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DuplicateItemRequest": {
+        "type": "object",
+        "properties": {
+          "inventoryMapID": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetItemAvailabilityRequest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemAvailabilityRequestItem"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "InsertInventoryMapRequest": {
+        "type": "object",
+        "properties": {
+          "inventoryMapID": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "masterInventoryMapID": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "altLight": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouse": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "zone": {
+            "type": "string",
+            "nullable": true
+          },
+          "carousel": {
+            "type": "string",
+            "nullable": true
+          },
+          "row": {
+            "type": "string",
+            "nullable": true
+          },
+          "shelf": {
+            "type": "string",
+            "nullable": true
+          },
+          "bin": {
+            "type": "string",
+            "nullable": true
+          },
+          "item": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cell": {
+            "type": "string",
+            "nullable": true
+          },
+          "velocity": {
+            "type": "string",
+            "nullable": true
+          },
+          "userField1": {
+            "type": "string",
+            "nullable": true
+          },
+          "userField2": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateSensitive": {
+            "type": "boolean"
+          },
+          "dedicated": {
+            "type": "boolean"
+          },
+          "laserX": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "laserY": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "masterLocation": {
+            "type": "boolean"
+          },
+          "itemQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "serialNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "lotNumber": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "InsertItemNumber": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "InventoryMasterDataRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplierItemID": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "subCategory": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitOfMeasure": {
+            "type": "string",
+            "nullable": true
+          },
+          "replenishmentPoint": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "replenishmentLevel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reorderPoint": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reorderQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dateSensitive": {
+            "type": "boolean"
+          },
+          "warehouseSensitive": {
+            "type": "boolean"
+          },
+          "fifo": {
+            "type": "boolean"
+          },
+          "primaryPickZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "secondaryPickZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "pickFenceQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "splitCase": {
+            "type": "boolean"
+          },
+          "caseQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pickSequence": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "cellSize": {
+            "type": "string",
+            "nullable": true
+          },
+          "goldenZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "minimumQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maximumQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bulkCellSize": {
+            "type": "string",
+            "nullable": true
+          },
+          "bulkVelocity": {
+            "type": "string",
+            "nullable": true
+          },
+          "bulkGoldZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "bulkMinimumQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bulkMaximumQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kanbanReplenishmentPoint": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kanbanReplenishmentLevel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cfCellSize": {
+            "type": "string",
+            "nullable": true
+          },
+          "cfGoldZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "cfVelocity": {
+            "type": "string",
+            "nullable": true
+          },
+          "cfMinimumQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cfMaximumQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unitCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "supplierName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturer": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialFeatures": {
+            "type": "string",
+            "nullable": true
+          },
+          "minimumRTSReelQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "includeInAutoRTSUpdate": {
+            "type": "boolean"
+          },
+          "useScale": {
+            "type": "boolean"
+          },
+          "avgPieceWeight": {
+            "type": "number",
+            "format": "double"
+          },
+          "sampleQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minimumUseScaleQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fifoDate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ItemAvailabilityRequestItem": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ItemNumberUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "oldItemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "newItemNumber": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "KitInventoryRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "kitItem": {
+            "type": "string",
+            "nullable": true
+          },
+          "kitQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "specialFeatures": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueDeleteResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LookupValueDeleteResponse"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codeValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueItemIReadOnlyListApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookupValueItem"
+            },
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueRequest": {
+        "required": [
+          "newValue",
+          "oldValue"
+        ],
+        "type": "object",
+        "properties": {
+          "oldValue": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "newValue": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueResponse": {
+        "type": "object",
+        "properties": {
+          "oldValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "newValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupValueResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LookupValueResponse"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldCategory": {
+            "type": "string",
+            "nullable": true
+          },
+          "subCategory": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldSubCategory": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveCellSizeRequest": {
+        "type": "object",
+        "properties": {
+          "oldCell": {
+            "type": "string",
+            "nullable": true
+          },
+          "newCell": {
+            "type": "string",
+            "nullable": true
+          },
+          "cellType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveScanCodeTypeRequest": {
+        "type": "object",
+        "properties": {
+          "oldScanCodeType": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanCodeType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveUnitOfMeasureTypeRequest": {
+        "type": "object",
+        "properties": {
+          "oldValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "newValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveVelocityCodeRequest": {
+        "type": "object",
+        "properties": {
+          "oldVelocity": {
+            "type": "string",
+            "nullable": true
+          },
+          "velocity": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveWarehouseRequest": {
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "oldWarehouse": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouse": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScanCodesRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanType": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanRange": {
+            "type": "string",
+            "nullable": true
+          },
+          "startPosition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codeLength": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StringApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateContainerLayoutRequest": {
+        "required": [
+          "binLayoutId",
+          "zone"
+        ],
+        "type": "object",
+        "properties": {
+          "binLayoutId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "zone": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateInventoryMasterQuarantineRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "append": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateInventoryQuarantineRequest": {
+        "type": "object",
+        "properties": {
+          "mapID": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateItemQuantity": {
+        "type": "object",
+        "properties": {
+          "mapID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "dedicated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateKitInventoryRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldKitItem": {
+            "type": "string",
+            "nullable": true
+          },
+          "newKitItem": {
+            "type": "string",
+            "nullable": true
+          },
+          "kitQuantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "specialFeatures": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateLocationNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateLocationRequest": {
+        "required": [
+          "locationCode",
+          "zoneId"
+        ],
+        "type": "object",
+        "properties": {
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationCode": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "locationAddressTemplateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "cellSizeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "velocityCodeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "masterLocationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "dedicatedItemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "isMasterLocation": {
+            "type": "boolean"
+          },
+          "isDedicated": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isDateSensitive": {
+            "type": "boolean"
+          },
+          "laserX": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "laserY": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "alternateLight": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "carousel": {
+            "type": "string",
+            "nullable": true
+          },
+          "row": {
+            "type": "string",
+            "nullable": true
+          },
+          "shelf": {
+            "type": "string",
+            "nullable": true
+          },
+          "bin": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "minQuantity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "putAwayDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "itemQuantity": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "lotNumber": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "revision": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "uoMId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateReelAllRequest": {
+        "type": "object",
+        "properties": {
+          "rtsAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "rtsQuantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateReelQuantityRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "minimumRTS": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "includeAutoRTS": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateScanCodesRequest": {
+        "type": "object",
+        "properties": {
+          "itemNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldScanCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanType": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldScanRange": {
+            "type": "string",
+            "nullable": true
+          },
+          "scanRange": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldStartPosition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newStartPosition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "oldCodeLength": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newCodeLength": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateZoneRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "parentZoneId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "parentZone": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "storageZoneTypeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "locationAddressTemplateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "carousel": {
+            "type": "boolean"
+          },
+          "cartonFlow": {
+            "type": "boolean"
+          },
+          "includeCfCarouselPick": {
+            "type": "boolean"
+          },
+          "includeInTransactions": {
+            "type": "boolean"
+          },
+          "includeInAutoBatch": {
+            "type": "boolean"
+          },
+          "replenishmentZone": {
+            "type": "boolean"
+          },
+          "stagingZone": {
+            "type": "boolean"
+          },
+          "dynamicWarehouse": {
+            "type": "boolean"
+          },
+          "allocable": {
+            "type": "boolean"
+          },
+          "kanbanZone": {
+            "type": "boolean"
+          },
+          "kanbanReplenishmentZone": {
+            "type": "boolean"
+          },
+          "keepMasterLocation": {
+            "type": "boolean"
+          },
+          "allowWholeClearLocation": {
+            "type": "boolean"
+          },
+          "locationName": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "label1": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "label2": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "label3": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "label4": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "caseLabel": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Enter JWT Bearer token: Bearer {token}",
+        "scheme": "Bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": [ ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "Common",
+      "description": "Manages reference-data lookups including units of measure, categories, cell sizes,\nvelocity codes, scan code types, warehouses, and quantity adjustments."
+    },
+    {
+      "name": "Internal",
+      "description": "Internal inter-service endpoints consumed only by other microservices, not the FE.\nAll routes require a valid JWT so the caller's tenant context is propagated correctly."
+    },
+    {
+      "name": "Inventory.API"
+    },
+    {
+      "name": "InventoryMapAdmin",
+      "description": "Legacy-compat controller for the /admin/inventoryMap page.\nRoute base: `/api/Admin/*` (legacy). Envelope: Shared.Infrastructure.Http.Legacy.CommonModel`1\n(legacy PascalCase), NOT the microservice's default `ApiResponse<T>`.\nByte-for-byte contract equivalence with LegacyPickProApi/PickProApi/Controllers/AdminController.cs\nfor the 15 in-scope actions listed in INVENTORY_ENDPOINT_MAP.md §2.1."
+    },
+    {
+      "name": "InventoryMasterAdmin",
+      "description": "Legacy-compat controller for the /admin/inventoryMaster page.\nRoute base: `/api/Admin/*` (legacy). Envelope: Shared.Infrastructure.Http.Legacy.CommonModel`1.\nByte-for-byte contract equivalence with LegacyPickProApi/PickProApi/Controllers/AdminController.cs\nfor the 27 in-scope actions listed in INVENTORY_ENDPOINT_MAP.md §2.2."
+    },
+    {
+      "name": "Items",
+      "description": "Manages inventory item master data including CRUD, navigation, kits, scan codes,\nreel tracking, and quarantine operations."
+    },
+    {
+      "name": "Layouts",
+      "description": "Manages bin layout assignments for storage containers.\nRoute: PUT api/inventory/layouts/container/{rowCode}"
+    },
+    {
+      "name": "LegacyLayouts"
+    },
+    {
+      "name": "LegacyZones",
+      "description": "Legacy-compat zones controller mounted at the original legacy route `api/zones`.\n            \nThis is a thin shim that exposes only the one carousel-zones endpoint the FE\ncalls from the legacy path, preserving the bare-list response shape exactly.\nAll other Zone CRUD continues to be served by\nInventory.API.Controllers.ZonesController at `api/inventory/zones`.\n            \nEndpoint 5 — GET api/zones/carouselZones\nMirrors LegacyPickProApi/Controllers/Zones/ZonesController.cs lines 267-280:\n  [HttpGet(\"/api/zones/carouselZones\")]\n  public async Task<IActionResult> GetCarouselZonesAsync()\n  {\n      var carouselZones = await context.LocationZones\n          .Where(locationZone => locationZone.Carousel)\n          .Select(locationZone => new { zone = locationZone.Zone, zoneName = locationZone.LocationName })\n          .ToListAsync();\n      return Ok(carouselZones);\n  }\n            \nResponse shape: bare JSON array — no CommonModel envelope.\nEach element: { zone: string, zoneName: string? }\nThe FE call-site (ApiFuntions.ts line 2470):\n  return await this.ApiBase.GetAsync(`/zones/carouselZones`);"
+    },
+    {
+      "name": "LocationNames",
+      "description": "LocationName CRUD endpoints.\nRoutes:\n  GET    /api/inventory/location-names\n  GET    /api/inventory/location-names/{id}\n  POST   /api/inventory/location-names\n  PUT    /api/inventory/location-names/{id}\n  DELETE /api/inventory/location-names/{id}"
+    },
+    {
+      "name": "Locations",
+      "description": "Location CRUD endpoints.\nReplaces legacy:\n  GET  /api/Admin/location          → ST_selLocation SP\n  POST /api/Admin/locationnew       → insLocation SP\n  POST /api/Admin/location          → updateLocation SP\n  POST /api/Admin/locationdelete    → delLocation SP\nNew routes:\n  GET    /api/inventory/locations\n  GET    /api/inventory/locations/{id}\n  GET    /api/inventory/locations/by-code/{code}\n  GET    /api/inventory/locations/by-zone/{zoneId}\n  POST   /api/inventory/locations\n  PUT    /api/inventory/locations/{id}\n  DELETE /api/inventory/locations/{id}"
+    },
+    {
+      "name": "Lookups",
+      "description": "Lookup entity CRUD endpoints.\nReplaces legacy selCellSize/insCelllSize/updCellSize/delCellSize,\nselGoldZone/insGoldenZone/updGoldZone/delGoldZone,\nselInvCategories/insInvCategories/updInvCategories/delInvCategories,\nselUoM/updUnitOfMeasure/delUoM,\nselScanCodeTypes/updScanCodeTypes/delScanCodeTypes SPs."
+    },
+    {
+      "name": "ProductImages",
+      "description": "Legacy-compat controller for /api/ProductImages/*.\nAll 7 endpoints match the legacy Swagger contract exactly:\n  GET  GetProductImageById/{id}\n  GET  GetProductImageByItemNumber/{itemNumber}\n  GET  FindProductImageItems/{itemNumberSearchStr}\n  POST SetItemProductImage/{itemNumber}/{productImageId}/{updateAll}\n  POST UploadProductImage/{itemNumber}/{updateAll}\n  GET  GetItemNumbersUsingSameImage/{itemNumber}\n  DELETE ClearItemProductImage/{itemNumber}\n            \nDirect responses (no CommonModel wrapper) — matches legacy contract."
+    },
+    {
+      "name": "StorageContainers",
+      "description": "Storage Container endpoints.\nMigrated from legacy PickProApi StorageContainerController.\nRoute: GET api/inventory/storage-containers/validate/{rowCode}/zone/{zoneCode}"
+    },
+    {
+      "name": "Zones",
+      "description": "Zone CRUD endpoints.\nReplaces legacy:\n  GET  /api/Admin/locationzone          → ST_selLocationZone SP\n  POST /api/Admin/locationzonenew       → insLocationZone SP\n  POST /api/Admin/locationzone          → updateLocationZone SP\n  POST /api/Admin/locationzonedelete    → delLocationZone SP\nNew routes (only URL changes needed in admin-api.service.ts):\n  GET    /api/inventory/zones\n  GET    /api/inventory/zones/{id}\n  GET    /api/inventory/zones/by-code/{code}\n  POST   /api/inventory/zones\n  PUT    /api/inventory/zones/{id}\n  DELETE /api/inventory/zones/{id}"
+    }
+  ]
+}

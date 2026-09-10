@@ -1,0 +1,3033 @@
+{
+  "operations": [
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/Admin/transactiontypecounts",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_transaction_type_counts_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/Admin/locasscounttable",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_locass_count_table_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/Admin/locationassignmentpick",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_location_assignment_pick_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/Admin/locassputawaytable",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_locass_putaway_table_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/lookups/order-states",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_states_lookup_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/lookups/order-line-statuses",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_line_statuses_lookup_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/lookups/order-sources",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_sources_lookup_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/lookups/order-types",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_types_lookup_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/lookups/wave-statuses",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_wave_statuses_lookup_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_service_root_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "DELETE",
+      "path": "/api/orders/{orderId}/lines/{lineId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_order_line_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "DELETE",
+      "path": "/api/orders/{orderId}/lines/bulk",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_delete_order_lines_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/orders/OrderManager/menuindex",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_manager_menu_index_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/orders/OrderManager/userfielddata",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_manager_userfielddata_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "PUT",
+      "path": "/api/orders/OrderManager/userfielddata",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_order_manager_userfielddata_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "POST",
+      "path": "/api/orders/OrderManager/tempdata",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_post_order_manager_tempdata_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "DELETE",
+      "path": "/api/orders/OrderManager/temp",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_order_manager_temp_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "PUT",
+      "path": "/api/orders/OrderManager/order",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "partial_reason": "BACKEND_API_DEFECT: PUT returns isExecuted=false for valid PENDING orders"
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/orders/ManualTransaction/locations",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_manual_transaction_locations_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/v2/orders",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_orders_filter_api.py",
+        "test_order_filters_smoke.py",
+        "test_order_filters_regression.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/orders/OrderManager/tempdtnew",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_manager_tempdtnew_api.py"
+      ],
+      "partial_reason": "BACKEND_API_DEFECT: GET accepts OrderNumber filter but returns unfiltered results; happy-path, schema, and auth scenarios are automated."
+    },
+    {
+      "service": "Order Service",
+      "method": "GET",
+      "path": "/api/orders/by-number/{orderNumber}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_by_number_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "POST",
+      "path": "/api/orders/OrderManager/ottemp",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_create_order_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "PATCH",
+      "path": "/api/orders/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_patch_order_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "POST",
+      "path": "/api/orders/release",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_release_order_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "DELETE",
+      "path": "/api/orders/bulk-delete",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_delete_orders_api.py"
+      ]
+    },
+    {
+      "service": "Order Service",
+      "method": "PUT",
+      "path": "/api/orders/bulk-release",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_release_order_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/consolidation",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_consolidation_settings_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/consolidation",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_consolidation_settings_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/consolidation/shipping",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_consolidation_shipping_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/consolidation/markout",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_consolidation_markout_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/consolidation/markout",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_consolidation_markout_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/devices",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_deviceSettings_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/devices",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_deviceSettings_post_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "DELETE",
+      "path": "/api/settings/devices/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_deviceSettings_delete_by_id_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/devices/information",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_deviceSettings_by_id_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/devices/zone-update-all",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_deviceSettings_zone_update_all_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/carton-flow/zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_flowrack_carton_flow_zones_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/carton-flow",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_flowrack_carton_flow_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/workstations/carton-flow",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_flowrack_carton_flow_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/global-config/menu",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_global_config_menu_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/global-config/workstations/{workstationId}/apps",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_global_config_workstation_apps_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/global-config/workstations/{workstationId}/apps",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_post_global_config_workstation_apps_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "DELETE",
+      "path": "/api/global-config/workstations/{workstationId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_global_config_workstation_app_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/global-config/workstations/{workstationId}/default-app",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_global_config_workstation_default_app_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/global-config/workstations/{workstationId}/default-app",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_post_global_config_workstation_default_app_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/GlobalConfig/menu",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/GlobalConfig/applicense",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/GlobalConfig/workstationapp",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/GlobalConfig/workstationapp",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_post_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/GlobalConfig/workstationdefaultapp",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/GlobalConfig/workstationdefaultapp",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_post_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/GlobalConfig/workstationdefaultapp/delete",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_post_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/GlobalConfig/appnamebyworkstation",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_legacy_globalconfig_aliases_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/gridviews/{viewName}/columns",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_gridview_columns_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/induction",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_settings_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/system",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_system_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/pick",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_pick_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/putaway",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_putaway_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/print",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_print_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/misc",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_misc_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/reel-tracking",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_reel_tracking_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/pick-tote-induction",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_pick_tote_induction_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/induction/auto-print-putaway",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_induction_auto_print_putaway_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/lookup/{listName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/lookup/{listName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_post_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/lookup/{listName}/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "DELETE",
+      "path": "/api/settings/lookup/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_delete_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/lookup/entry/{listKey}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_entry_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/lookup/entry/{listKey}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_entry_post_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/lookup/entry/{listKey}/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_entry_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "DELETE",
+      "path": "/api/settings/lookup/entry/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_lookup_entry_delete_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/order-manager",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_order_manager_settings_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/order-manager",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_order_manager_settings_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/printers",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printers_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/printers",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printers_post_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/printers/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printer_by_id_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/printers/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printer_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "DELETE",
+      "path": "/api/settings/printers/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printers_delete_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/printers/service/status",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printer_service_status_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/printers/service/start",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printer_service_control_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/printers/service/stop",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printer_service_control_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/settings/printers/service/restart",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_printer_service_control_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/audit",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_settings_audit_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_settings_root_logixpro_context_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/system/field-name-mapping",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_field_name_mapping_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/system/field-name-mapping",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_field_name_mapping_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/system/field-name-mapping/reset-to-default",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_field_name_mapping_reset_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/system/company-info",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_system_company_info_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/system/company-info",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_system_company_info_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/system/system-logic-settings",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_system_logic_settings_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/system/system-logic-settings",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_system_logic_settings_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/system/pod-setup",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_pod_setup_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/system/pod-setup",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_pod_setup_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PATCH",
+      "path": "/api/settings/system/pod-setup",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_pod_setup_patch_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/system/order-sort-options",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_order_sort_options_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/setup",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_preferences_setup_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/printers",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_workstation_printers_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/workstations",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_preferences_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/workstations/tote-management",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_preferences_tote_management_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/settings/workstations/location-assignment",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_preferences_location_assignment_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/workstations",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "POST",
+      "path": "/api/workstations",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_post_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/workstations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PUT",
+      "path": "/api/workstations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_by_id_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "PATCH",
+      "path": "/api/workstations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_by_id_put_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "DELETE",
+      "path": "/api/workstations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_delete_by_id_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/workstations/by-code/{workstationCode}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstations_get_api.py"
+      ]
+    },
+    {
+      "service": "Settings Service",
+      "method": "GET",
+      "path": "/api/workstations/by-code/{workstationCode}/logixpro-context",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_settings_root_logixpro_context_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/applications",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_bulkpro_app_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/applications/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulkpro_application_master_by_id_get_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PUT",
+      "path": "/api/settings/applications/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_bulkpro_app_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/bulkpro/App",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_bulkpro_app_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PUT",
+      "path": "/api/settings/bulkpro/App/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_bulkpro_app_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/bulkpro/App/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_bulkpro_app_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/bulkpro/config/menus",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_bulkpro_menus_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PUT",
+      "path": "/api/settings/bulkpro/config/menus/{menuName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_bulkpro_menus_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/bulkpro/config/menus/{menuName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_bulkpro_menus_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/bulk-zone/available",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulkzone_available_get_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/bulk-zone",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulkzone_saved_get_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "POST",
+      "path": "/api/settings/workstations/bulk-zone",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulkzone_post_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PUT",
+      "path": "/api/settings/workstations/bulk-zone",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulkzone_put_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/workstations/bulk-zone",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulkzone_delete_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "POST",
+      "path": "/api/settings/workstations/bulk-zone/bulk",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_zone_bulk_post_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/workstations/bulk-zone/bulk",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_zone_bulk_delete_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/bulk-zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_zones_settings_get_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "POST",
+      "path": "/api/settings/workstations/bulk-zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_bulk_zones_settings_post_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/params",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_bulkpro_params_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/params",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_lookup_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/params/paged",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_bulkpro_params_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/params/{paramName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_bulkpro_params_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "POST",
+      "path": "/api/settings/params/{paramName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_post_bulkpro_params_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PUT",
+      "path": "/api/settings/params/{paramName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_put_params_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PATCH",
+      "path": "/api/settings/params/{paramName}/value",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_patch_bulkpro_params_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/params/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_lookup_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "GET",
+      "path": "/api/settings/workstations/apps",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_apps_get_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "PUT",
+      "path": "/api/settings/workstations/apps",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_apps_put_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "POST",
+      "path": "/api/settings/workstations/apps/{appId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_apps_post_api.py"
+      ]
+    },
+    {
+      "service": "BulkPro Service",
+      "method": "DELETE",
+      "path": "/api/settings/workstations/apps/{appId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_workstation_apps_delete_api.py"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/unitofmeasure",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Common/unitofmeasure",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Common/unitofmeasure",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/categories",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Common/category",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Common/category",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/cellsize",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Common/cellsize",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Common/cellsize",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/velocitycode",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Common/velocitycode",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Common/velocitycode",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/scancodetypes",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Common/scancodetype",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/searchitem",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/warehouses",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/lookup/warehouses",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Common/warehouse",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Common/warehouse",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/AdjustQuantity",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/adjustquantityreason",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Common/userfieldtypeahead",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/internal/items/reel-tracked",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/inventory/internal/items/availability",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/inventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/inventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/inventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Admin/inventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/typeaheadinventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/locationzonetypeaheadinventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/itemdetail",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Admin/inventorymap/location",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/Admin/inventorymap/storagebins/{binId}/zone/{zone}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/clearwholelocation",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/inventorymapotquarantine",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/inventorymapotUnquarantine",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/duplicateitem",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/clearinventorymap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/itemquantity",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/itemnumber",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/itemnumber",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/inventory",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/inventorymasterdata",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/inventorymasterlocation",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/location",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/nextitemnumber",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/previousitemnumber",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/itemnumbercount",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/descriptionbyitem",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/inventorymaster",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/item",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/itemdelete",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/inventorymasterotquarantine",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/inventorymasterotunQuarantine",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/kits",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/kit",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/kit",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/kitdelete",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/validatekit",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/scancodes",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/scancodes",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/scancodes",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/Admin/scancodedelete",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/Admin/rts",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/reelquantity",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/Admin/reelall",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/items/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/layouts/container/{rowCode}/zone/{zoneCode}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/inventory/layouts/container/{rowCode}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/layouts",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/layouts/container/{containerId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/layouts/{layoutId}/binCells",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/zones/carouselZones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/location-names",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/inventory/location-names",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/location-names/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/inventory/location-names/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/inventory/location-names/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/locations",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_inventory_locations_get_api.py"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/inventory/locations",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/locations/by-zone/{zoneId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/locations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/inventory/locations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/inventory/locations/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/locations/by-code/{code}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/locations/locationbegin",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/locations/locationend",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/lookups/lookup/{listName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/inventory/lookups/lookup/{listName}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/inventory/lookups/lookup/{listName}/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/inventory/lookups/lookup/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/ProductImages/GetProductImageById/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/ProductImages/GetProductImageByItemNumber/{itemNumber}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/ProductImages/FindProductImageItems/{itemNumberSearchStr}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/ProductImages/GetItemNumbersUsingSameImage/{itemNumber}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/ProductImages/GetImageData/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/ProductImages/SetItemProductImage/{itemNumber}/{productImageId}/{updateAll}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/ProductImages/UploadProductImage/{itemNumber}/{updateAll}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/ProductImages/ClearItemProductImage/{itemNumber}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/storage-containers/validate/{rowCode}/zone/{zoneCode}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "POST",
+      "path": "/api/inventory/zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/zones/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "PUT",
+      "path": "/api/inventory/zones/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "DELETE",
+      "path": "/api/inventory/zones/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/zones/by-code/{code}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/zones/locationnamezone",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Inventory Service",
+      "method": "GET",
+      "path": "/api/inventory/zones/carousel-zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "tests/inventory_service/"
+      ]
+    },
+    {
+      "service": "Event Service",
+      "method": "GET",
+      "path": "/api/audit/event-types",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_event_types_api.py"
+      ]
+    },
+    {
+      "service": "Event Service",
+      "method": "GET",
+      "path": "/api/audit/filter-typeahead",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_audit_filter_typeahead_api.py"
+      ]
+    },
+    {
+      "service": "Event Service",
+      "method": "GET",
+      "path": "/api/audit/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_audit_event_by_id_api.py"
+      ]
+    },
+    {
+      "service": "Event Service",
+      "method": "GET",
+      "path": "/api/audit/correlation/{correlationId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_audit_events_by_correlation_id_api.py"
+      ]
+    },
+    {
+      "service": "Event Service",
+      "method": "GET",
+      "path": "/api/audit",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_query_audit_events_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/applications/by-userid/{employeeProfileId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_applications_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/applications/by-application/{appId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_applications_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/applications",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_applications_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/applications/remove",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_applications_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/bulk-pick-ranges/by-username/{username}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/bulk-pick-ranges",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/employee/bulk-pick-ranges",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/bulk-pick-ranges/delete",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/column-preferences/by-user/{employeeProfileId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "DELETE",
+      "path": "/api/v1/column-preferences/by-user/{employeeProfileId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/column-preferences/save",
+      "state": "BLOCKED",
+      "swagger_present": true,
+      "blocked_reason": "TEST_DATA_PREREQUISITE: requires real GridViewColumnId from GridView catalog"
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee-group/user-roles/{employeeId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_group_assignments_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee-group/employees-in-group/{groupId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_group_assignments_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee-group/assign",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_group_assignments_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee-group/remove",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_group_assignments_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/employee-group/primary-role",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_group_assignments_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/menus/by-userid/{employeeProfileId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_menus_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/menus/by-menu/{menuId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_menus_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/menus",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_menus_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/menus/remove",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_menus_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/permission",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/permission/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/permission/by-name/{name}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/permission/admin-flag",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/picklevels/by-username/{username}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/picklevels",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/picklevels",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "DELETE",
+      "path": "/api/v1/picklevels/{levelId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_picklevel_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/bootstrap",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_zone_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/lookup",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_lookup_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/usercontext/{userId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/details",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_profile_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/by-employeeid/{employeeId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_profile_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_profile_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/employee",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_profile_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/deactivate",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_profile_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/change-password",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_profile_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_zone_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/employee/zones/by-employeeProfileId/{employeeProfileId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_zone_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/zones",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_zone_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/employee/zones/remove",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_employee_zone_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/group/GetById/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/group/GetByName/{name}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/group/GetAllGroups",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/group/Create",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/group/Update",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "DELETE",
+      "path": "/api/v1/group/Delete/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_crud_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "GET",
+      "path": "/api/v1/group/permissions/permissions/{groupId}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "PUT",
+      "path": "/api/v1/group/permissions/permissions",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_permissions_api.py"
+      ]
+    },
+    {
+      "service": "Employee Service",
+      "method": "POST",
+      "path": "/api/v1/group/permissions/clone",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_group_permissions_api.py"
+      ]
+    }
+  ]
+}

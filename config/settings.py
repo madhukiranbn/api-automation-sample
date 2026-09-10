@@ -15,40 +15,142 @@ class Config:
     def __init__(self):
         self.environment = os.getenv("ENVIRONMENT", "qa").lower()
 
-        # Frontend Authentication URLs
+        # ------------------------------------------------------------------
+        # PickPro Frontend Authentication URLs
+        # ------------------------------------------------------------------
         self.base_url_frontend_qa = os.getenv(
             "BASE_URL_FRONTEND_QA",
-            "http://pickpro-frontend-qa.azurewebsites.net",
-        )
+            "https://peaklogix-logixpro-qa.azurewebsites.net",
+        ).rstrip("/")
 
-
-
-        # Workstation Cookie Details
+        # ------------------------------------------------------------------
+        # PickPro Workstation Details
+        # ------------------------------------------------------------------
         self.workstation_id = os.getenv("WORKSTATION_ID")
         self.ws_name = os.getenv("WS_NAME")
 
+        # Future-friendly aliases for PickPro only
+        self.pickpro_workstation_id = self.workstation_id
+
+        self.pickpro_ws_name = self.ws_name
+
+        # ------------------------------------------------------------------
         # Base URLs
+        # ------------------------------------------------------------------
+        # Existing generic base_url is retained for backward compatibility.
+        # It is resolved from BASE_URL_ORDER_<ENVIRONMENT>, for example BASE_URL_ORDER_QA.
         self.base_url = self._get_base_url()
 
         self.base_url_settings_qa = os.getenv(
             "BASE_URL_SETTINGS_QA",
             "https://pickpro-settings-service-qa.azurewebsites.net",
+        ).rstrip("/")
+
+        self.base_url_inventory_qa = os.getenv(
+            "BASE_URL_INVENTORY_QA",
+            "https://pickpro-inventory-service-qa.azurewebsites.net",
+        ).rstrip("/")
+
+        # ------------------------------------------------------------------
+        # Core Service QA (Event + Employee APIs)
+        # ------------------------------------------------------------------
+        self.base_url_core_service_qa = os.getenv(
+            "BASE_URL_CORE_SERVICE_QA",
+            "https://pickpro-core-service-qa.azurewebsites.net",
+        ).rstrip("/")
+
+        # Core Service authentication through PickPro Frontend QA / BFF.
+        # The exact token flow is implemented by CoreServiceAuthService.
+        self.base_url_core_service_auth = self.base_url_frontend_qa
+
+        # Core Service OAuth client
+        self.core_service_client_id = os.getenv(
+            "CORE_SERVICE_CLIENT_ID",
+            "pickpro.peaklogix",
         )
 
-        # BulkPro Settings API (proxied through BulkPro frontend)
+        self.core_service_scope = os.getenv(
+            "CORE_SERVICE_SCOPE",
+            "app1-api openid profile email roles offline_access",
+        )
+
+        # Core Service QA workstation context.
+        # Environment-specific values must come from .env / CI secrets.
+        self.core_service_wsid = self.workstation_id
+        self.core_service_wsname = self.ws_name
+
+        # ------------------------------------------------------------------
+        # BulkPro Settings Service (Swagger APIs)
+        # ------------------------------------------------------------------
+        # BulkPro APIs are exposed through Settings Service.
         self.base_url_bulkpro_qa = os.getenv(
             "BASE_URL_BULKPRO_QA",
-            "https://bulkpro-frontend-qa.azurewebsites.net/settings-api",
-        )
+            self.base_url_settings_qa,
+        ).rstrip("/")
 
-        # BulkPro Frontend URL — used for token generation for BulkPro APIs
+        # ------------------------------------------------------------------
+        # BulkPro Frontend (UI only - not for API automation)
+        # ------------------------------------------------------------------
         self.base_url_bulkpro_frontend_qa = os.getenv(
             "BASE_URL_BULKPRO_FRONTEND_QA",
-            "https://bulkpro-frontend-qa.azurewebsites.net",
+            "https://peaklogix-bulkpro-qa.azurewebsites.net",
+        ).rstrip("/")
+
+        # ------------------------------------------------------------------
+        # BulkPro Authentication Configuration
+        # ------------------------------------------------------------------
+        self.bulkpro_auth_url = os.getenv(
+            "BULKPRO_AUTH_URL",
+            self.base_url_frontend_qa,
+        ).rstrip("/")
+
+        self.bulkpro_client_id = os.getenv(
+            "BULKPRO_CLIENT_ID",
+            "portal-bff",
         )
 
+        # Secrets must never have hard-coded fallback values.
+        self.bulkpro_client_secret = os.getenv(
+            "BULKPRO_CLIENT_SECRET"
+        )
 
+        self.bulkpro_scope = os.getenv(
+            "BULKPRO_SCOPE",
+            "app1-api openid profile email roles",
+        )
+
+        self.bulkpro_username = os.getenv("BULKPRO_USERNAME")
+        self.bulkpro_password = os.getenv("BULKPRO_PASSWORD")
+
+        # Workstation IDs are environment-specific.
+        self.bulkpro_wsid = os.getenv("BULKPRO_WSID")
+
+        # ------------------------------------------------------------------
+        # PickPro OAuth Authentication Configuration
+        # ------------------------------------------------------------------
+        self.pickpro_auth_url = os.getenv(
+            "PICKPRO_AUTH_URL",
+            self.base_url_frontend_qa,
+        ).rstrip("/")
+
+        self.pickpro_client_id = os.getenv(
+            "PICKPRO_CLIENT_ID",
+            self.bulkpro_client_id,
+        )
+
+        self.pickpro_client_secret = os.getenv(
+            "PICKPRO_CLIENT_SECRET",
+            self.bulkpro_client_secret,
+        )
+
+        self.pickpro_scope = os.getenv(
+            "PICKPRO_SCOPE",
+            self.bulkpro_scope,
+        )
+
+        # ------------------------------------------------------------------
         # Authentication
+        # ------------------------------------------------------------------
         self.api_key = os.getenv("API_KEY")
         self.auth_token = os.getenv("AUTH_TOKEN")
 
@@ -62,46 +164,93 @@ class Config:
             self.auth_token,
         )
 
-        # Credentials
+        # ------------------------------------------------------------------
+        # PickPro Credentials
+        # ------------------------------------------------------------------
         self.username = os.getenv("PICKPRO_USERNAME")
         self.password = os.getenv("PICKPRO_PASSWORD")
 
-        # Timeout settings
-        self.request_timeout = int(os.getenv("REQUEST_TIMEOUT", "30"))
-        self.connection_timeout = int(os.getenv("CONNECTION_TIMEOUT", "10"))
+        # ------------------------------------------------------------------
+        # Timeout Settings
+        # ------------------------------------------------------------------
+        self.request_timeout = int(
+            os.getenv("REQUEST_TIMEOUT", "30")
+        )
 
-        # Retry settings
-        self.retry_total = int(os.getenv("RETRY_TOTAL", "3"))
-        self.retry_backoff_factor = float(os.getenv("RETRY_BACKOFF_FACTOR", "1.0"))
+        self.connection_timeout = int(
+            os.getenv("CONNECTION_TIMEOUT", "10")
+        )
 
+        # ------------------------------------------------------------------
+        # Retry Settings
+        # ------------------------------------------------------------------
+        self.retry_total = int(
+            os.getenv("RETRY_TOTAL", "3")
+        )
+
+        self.retry_backoff_factor = float(
+            os.getenv("RETRY_BACKOFF_FACTOR", "1.0")
+        )
+
+        # ------------------------------------------------------------------
         # Logging
-        self.log_level = os.getenv("LOG_LEVEL", "INFO").upper()
-        self.log_to_file = os.getenv("LOG_TO_FILE", "true").lower() == "true"
+        # ------------------------------------------------------------------
+        self.log_level = os.getenv(
+            "LOG_LEVEL",
+            "INFO",
+        ).upper()
 
-        # Performance thresholds
-        self.response_time_fast = float(os.getenv("RESPONSE_TIME_FAST", "5"))
-        self.response_time_standard = float(os.getenv("RESPONSE_TIME_STANDARD", "10"))
-        self.response_time_slow = float(os.getenv("RESPONSE_TIME_SLOW", "30"))
+        self.log_to_file = (
+            os.getenv("LOG_TO_FILE", "true").lower() == "true"
+        )
 
-        # Parallel execution
-        self.parallel_tests = os.getenv("PARALLEL_TESTS", "false").lower() == "true"
-        self.max_workers = int(os.getenv("MAX_WORKERS", "4"))
+        # ------------------------------------------------------------------
+        # Performance Thresholds
+        # ------------------------------------------------------------------
+        self.response_time_fast = float(
+            os.getenv("RESPONSE_TIME_FAST", "5")
+        )
 
-        # Database / cache
+        self.response_time_standard = float(
+            os.getenv("RESPONSE_TIME_STANDARD", "10")
+        )
+
+        self.response_time_slow = float(
+            os.getenv("RESPONSE_TIME_SLOW", "30")
+        )
+
+        # ------------------------------------------------------------------
+        # Parallel Execution
+        # ------------------------------------------------------------------
+        self.parallel_tests = (
+            os.getenv("PARALLEL_TESTS", "false").lower() == "true"
+        )
+
+        self.max_workers = int(
+            os.getenv("MAX_WORKERS", "4")
+        )
+
+        # ------------------------------------------------------------------
+        # Database / Cache
+        # ------------------------------------------------------------------
         self.database_url = os.getenv("DATABASE_URL")
         self.redis_url = os.getenv("REDIS_URL")
 
-        # SQL Server connection string for QA DB reference data lookups
-        self.db_connection_string = os.getenv("DB_CONNECTION_STRING")
+        # SQL Server connection string
+        self.db_connection_string = os.getenv(
+            "DB_CONNECTION_STRING"
+        )
 
     def _get_base_url(self) -> str:
         """Return environment-specific base URL."""
-        env_key = f"BASE_URL_{self.environment.upper()}"
+        env_key = f"BASE_URL_ORDER_{self.environment.upper()}"
         base_url = os.getenv(env_key)
 
         if not base_url:
             raise ValueError(
-            f"{env_key} is not configured in environment variables or .env file.")
+                f"{env_key} is not configured in environment variables "
+                "or .env file."
+            )
 
         return base_url.rstrip("/")
 
@@ -117,13 +266,18 @@ class Config:
             headers["X-API-Key"] = self.api_key
 
         if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
+            headers["Authorization"] = (
+                f"Bearer {self.auth_token}"
+            )
 
         return headers
 
     def get_timeout(self) -> tuple:
         """Return timeout configuration."""
-        return self.connection_timeout, self.request_timeout
+        return (
+            self.connection_timeout,
+            self.request_timeout,
+        )
 
     def is_valid_config(self) -> bool:
         """Validate configuration."""

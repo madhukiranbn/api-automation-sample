@@ -6,10 +6,12 @@ on:
       - main
       - Development
       - QA
-      - PLN-8559
   schedule:
-    - cron: "0 9 * * 1"  # Every Monday at 9:00 AM IST
-      timezone: "Asia/Kolkata"
+    # Thursday 8:00 PM IST
+    - cron: "30 14 * * 4"
+
+    # Friday 8:00 AM IST
+    - cron: "30 2 * * 5"
   workflow_dispatch:
     inputs:
       python-version:
@@ -26,14 +28,35 @@ permissions:
 
 env:
   PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
+
   ENVIRONMENT: qa
-  BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+
+  # Order Service
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
+
+  # Settings Service
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+
+  # Inventory Service
+  BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+
+  # BulkPro API (served through Settings/BulkPro configuration)
+  BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
+
+  # Common QA authentication
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+  PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
+
+  # Event + Employee Core Service
+  BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
+
+  # Common QA credentials/workstation
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  PICKPRO_CLIENT_SECRET: ${{ secrets.PICKPRO_CLIENT_SECRET }}
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
+
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 
@@ -43,7 +66,7 @@ jobs:
   # -------------------------------------------------------------------------
   regression-tests:
     name: Regression Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, github-runner-api-automation]
     timeout-minutes: 60
 
     outputs:

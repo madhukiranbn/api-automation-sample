@@ -1,0 +1,13 @@
+{
+  "generated": "2026-08-10",
+  "flagged": [],
+  "auth_excluded": [
+    "auth|POST|/api/users/login",
+    "auth|POST|/auth-api/connect/token",
+    "auth|POST|/connect/token",
+    "bulkpro|POST|/api/login/loginapi"
+  ],
+  "dropped_literals": [
+    "order|GET|/api/orders/by-number/invalid_order_number"
+  ]
+}

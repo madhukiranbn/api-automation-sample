@@ -70,13 +70,26 @@ def _parse_junit(path: Path) -> Optional[dict]:
 def _list_custom_reports(reports_dir: Path) -> list[str]:
     """Return the basenames of any auto-generated custom summary HTMLs.
 
-    The repo's ``conftest.py`` writes ``custom_summary_report_<timestamp>.html``
-    on session finish; surfacing the actual filename in the summary makes it
-    obvious to reviewers what's bundled inside the downloaded artifact.
+    The repo's ``conftest.py`` writes several timestamped HTML reports on
+    session finish:
+      - ``custom_summary_report_<timestamp>.html``       — per-run HTML summary
+      - ``pickpro_smoke_automation_metrics_<ts>.html``   — smoke metrics dashboard
+      - ``pickpro_regression_automation_metrics_<ts>.html`` — regression metrics dashboard
+
+    Surfacing the actual filenames in the summary makes it obvious to reviewers
+    what's bundled inside the downloaded artifact.
     """
     if not reports_dir.is_dir():
         return []
-    return sorted(p.name for p in reports_dir.glob("custom_summary_report_*.html"))
+    patterns = [
+        "custom_summary_report_*.html",
+        "pickpro_smoke_automation_metrics_*.html",
+        "pickpro_regression_automation_metrics_*.html",
+    ]
+    found: list[str] = []
+    for pattern in patterns:
+        found.extend(p.name for p in reports_dir.glob(pattern))
+    return sorted(found)
 
 
 def _render(

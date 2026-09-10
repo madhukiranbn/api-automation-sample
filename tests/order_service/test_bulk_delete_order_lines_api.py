@@ -33,7 +33,15 @@ def order_service_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def created_order_id(order_service_client):
-    """Create order and return order ID."""
+    """Create order and return order ID (UUID string).
+
+    NOTE_PP: POST /api/orders/OrderManager/ottemp returns
+    data = {'id': '<uuid>', 'lines': ['<line_uuid>']}.
+    We extract data['id'] here so the fixture yields a plain UUID string
+    suitable for URL construction. Previously this returned the whole dict,
+    causing malformed URLs like /api/orders/{...dict...}/lines/bulk.
+    Fix: AUTOMATION_DEFECT resolved 2026-08-19.
+    """
     payload = CreateOrderTestData.get_valid_create_order_payload()
 
     response = order_service_client.post(
@@ -50,36 +58,69 @@ def created_order_id(order_service_client):
     )
 
     json_data = ResponseValidator.validate_json_response(response)
+    data = json_data["data"]
+    # data is {'id': '<uuid>', 'lines': ['<line_uuid>']} — extract the id.
+    order_id = data["id"] if isinstance(data, dict) else data
 
-    return json_data["data"]
+    yield order_id
+
+    # Cleanup: bulk-delete the automation-owned order after test.
+    try:
+        order_service_client.delete(
+            "/api/orders/bulk-delete",
+            json={"items": [{"orderId": order_id, "orderLineIds": []}]},
+        )
+    except Exception:
+        pass  # NOTE_PP: cleanup is best-effort.
 
 
 @pytest.fixture(scope="function")
-def created_bulk_order_lines(order_service_client, created_order_id):
-    """Create bulk order lines and return order ID with line IDs."""
-    endpoint = BulkOrderLinesTestData.get_bulk_lines_endpoint(created_order_id)
+def created_bulk_order_lines(order_service_client):
+    """Create an order and return {order_id, line_ids} using the line IDs
+    already embedded in the POST /api/orders/OrderManager/ottemp response.
 
-    payload = BulkOrderLinesTestData.get_bulk_lines_payload(line_count=2)
+    NOTE_PP: POST /api/orders/{orderId}/lines/bulk (bulk-add lines) is
+    FLAGGED_FOR_DELETION — the endpoint is commented out in the backend
+    OrderLinesController and returns HTTP 405. We cannot use it as a
+    prerequisite. Instead, POST ottemp already creates the order WITH one
+    line and returns data = {'id': '<order_uuid>', 'lines': ['<line_uuid>']}.
+    We use those embedded line IDs directly.
+    Fix: TEST_DATA_PREREQUISITE resolved 2026-08-19 by using ottemp line IDs.
+    """
+    payload = CreateOrderTestData.get_valid_create_order_payload()
 
     response = order_service_client.post(
-        endpoint,
+        CreateOrderTestData.ENDPOINT_CREATE_ORDER,
         json=payload,
     )
 
     ResponseValidator.validate_status_code(
         response,
         [
-            BulkOrderLinesTestData.STATUS_CREATED,
-            BulkOrderLinesTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED,
+            CreateOrderTestData.STATUS_OK,
         ],
     )
 
     json_data = ResponseValidator.validate_json_response(response)
+    data = json_data["data"]
+    # data = {'id': '<order_uuid>', 'lines': ['<line_uuid>', ...]}
+    order_id = data["id"] if isinstance(data, dict) else data
+    line_ids = data.get("lines", []) if isinstance(data, dict) else []
 
-    return {
-        "order_id": created_order_id,
-        "line_ids": json_data["data"],
+    yield {
+        "order_id": order_id,
+        "line_ids": line_ids,
     }
+
+    # Cleanup: bulk-delete the automation-owned order after test.
+    try:
+        order_service_client.delete(
+            "/api/orders/bulk-delete",
+            json={"items": [{"orderId": order_id, "orderLineIds": []}]},
+        )
+    except Exception:
+        pass  # NOTE_PP: cleanup is best-effort.
 
 
 class TestBulkDeleteOrderLinesAPI:
@@ -88,6 +129,8 @@ class TestBulkDeleteOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.delete
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_single_bulk_order_line_returns_200(
         self,
         order_service_client,
@@ -129,6 +172,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_multiple_bulk_order_lines_returns_200(
         self,
         order_service_client,
@@ -165,6 +211,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_response_structure(
         self,
         order_service_client,
@@ -194,6 +243,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_same_bulk_order_line_again_returns_404(
         self,
         order_service_client,
@@ -239,6 +291,9 @@ class TestBulkDeleteOrderLinesAPI:
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_with_invalid_line_id_returns_404(
         self,
         order_service_client,
@@ -262,13 +317,15 @@ class TestBulkDeleteOrderLinesAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                BulkOrderLinesTestData.STATUS_NOT_FOUND,
-                BulkOrderLinesTestData.STATUS_BAD_REQUEST,
+                BulkOrderLinesTestData.STATUS_NOT_FOUND
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_with_empty_payload_returns_expected_response(
         self,
         order_service_client,
@@ -287,13 +344,15 @@ class TestBulkDeleteOrderLinesAPI:
             response,
             [
                 BulkOrderLinesTestData.STATUS_BAD_REQUEST,
-                422,
-                BulkOrderLinesTestData.STATUS_INTERNAL_SERVER_ERROR,
+                422
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.delete
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_delete_bulk_order_lines_with_no_body_returns_400(
         self,
         order_service_client,
@@ -320,6 +379,7 @@ class TestBulkDeleteOrderLinesAPI:
     @pytest.mark.api
     @pytest.mark.delete
     @pytest.mark.security
+    @pytest.mark.negative
     def test_delete_bulk_order_lines_without_auth_returns_401(
         self,
     ):

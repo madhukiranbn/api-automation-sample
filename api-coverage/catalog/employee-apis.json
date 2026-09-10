@@ -1,0 +1,717 @@
+{
+    "service": "employee",
+    "swagger_url": "https://pickpro-core-service-dev.azurewebsites.net/swagger/v1/swagger.json",
+    "generated": "2026-08-31",
+    "total_operations": 38,
+    "tags": [
+        "Employee.Applications",
+        "Employee.BulkPickRange",
+        "Employee.ColumnPreference",
+        "Employee.Group",
+        "Employee.Menus",
+        "Employee.Permissions",
+        "Employee.PickLevel",
+        "Employee.Profile",
+        "Employee.Zone",
+        "Group",
+        "Group.Permissions"
+    ],
+    "operations": [
+        {
+            "key": "employee|GET|/api/v1/employee/applications/by-userid/{employeeprofileid}",
+            "method": "GET",
+            "path": "/api/v1/employee/applications/by-userid/{employeeProfileId}",
+            "tag": "Employee.Applications",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeProfileId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeeApplicationDto>>"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/applications/by-application/{appid}",
+            "method": "GET",
+            "path": "/api/v1/employee/applications/by-application/{appId}",
+            "tag": "Employee.Applications",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "appId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeeApplicationDto>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/applications",
+            "method": "POST",
+            "path": "/api/v1/employee/applications",
+            "tag": "Employee.Applications",
+            "auth_required": true,
+            "request_body": "AssignApplicationReq { tenantId, employeeProfileId, appIds[], createdBy? }",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/applications/remove",
+            "method": "POST",
+            "path": "/api/v1/employee/applications/remove",
+            "tag": "Employee.Applications",
+            "auth_required": true,
+            "request_body": "AssignApplicationReq { tenantId, employeeProfileId, appIds[], createdBy? }",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/bulk-pick-ranges/by-username/{username}",
+            "method": "GET",
+            "path": "/api/v1/employee/bulk-pick-ranges/by-username/{username}",
+            "tag": "Employee.BulkPickRange",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "username",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                },
+                {
+                    "name": "employeeProfileId",
+                    "in": "query",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<BulkPickRangeDto>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/bulk-pick-ranges",
+            "method": "POST",
+            "path": "/api/v1/employee/bulk-pick-ranges",
+            "tag": "Employee.BulkPickRange",
+            "auth_required": true,
+            "request_body": "BulkPickRangeReq",
+            "response_200": "ApiResponse<Guid>"
+        },
+        {
+            "key": "employee|PUT|/api/v1/employee/bulk-pick-ranges",
+            "method": "PUT",
+            "path": "/api/v1/employee/bulk-pick-ranges",
+            "tag": "Employee.BulkPickRange",
+            "auth_required": true,
+            "request_body": "UpdateBulkPickRangeReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/bulk-pick-ranges/delete",
+            "method": "POST",
+            "path": "/api/v1/employee/bulk-pick-ranges/delete",
+            "tag": "Employee.BulkPickRange",
+            "auth_required": true,
+            "request_body": "BulkPickRangeReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/column-preferences/by-user/{employeeprofileid}",
+            "method": "GET",
+            "path": "/api/v1/column-preferences/by-user/{employeeProfileId}",
+            "tag": "Employee.ColumnPreference",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeProfileId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<IReadOnlyList<ColumnPreferenceDto>>",
+                "400": "Bad Request"
+            }
+        },
+        {
+            "key": "employee|DELETE|/api/v1/column-preferences/by-user/{employeeprofileid}",
+            "method": "DELETE",
+            "path": "/api/v1/column-preferences/by-user/{employeeProfileId}",
+            "tag": "Employee.ColumnPreference",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeProfileId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse",
+                "400": "Bad Request",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|POST|/api/v1/column-preferences/save",
+            "method": "POST",
+            "path": "/api/v1/column-preferences/save",
+            "tag": "Employee.ColumnPreference",
+            "auth_required": true,
+            "request_body": "SaveColumnPreferenceReq",
+            "responses": {
+                "200": "ApiResponse",
+                "400": "Bad Request"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/employee-group/user-roles/{employeeid}",
+            "method": "GET",
+            "path": "/api/v1/employee-group/user-roles/{employeeId}",
+            "tag": "Employee.Group",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<GroupDto>>"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee-group/employees-in-group/{groupid}",
+            "method": "GET",
+            "path": "/api/v1/employee-group/employees-in-group/{groupId}",
+            "tag": "Employee.Group",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "groupId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<Guid>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee-group/assign",
+            "method": "POST",
+            "path": "/api/v1/employee-group/assign",
+            "tag": "Employee.Group",
+            "auth_required": true,
+            "request_body": "UserRoleReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee-group/remove",
+            "method": "POST",
+            "path": "/api/v1/employee-group/remove",
+            "tag": "Employee.Group",
+            "auth_required": true,
+            "request_body": "UserRoleReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|PUT|/api/v1/employee-group/primary-role",
+            "method": "PUT",
+            "path": "/api/v1/employee-group/primary-role",
+            "tag": "Employee.Group",
+            "auth_required": true,
+            "request_body": "SetUserPrimaryGroupReq",
+            "responses": {
+                "200": "ApiResponse",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/menus/by-userid/{employeeprofileid}",
+            "method": "GET",
+            "path": "/api/v1/employee/menus/by-userid/{employeeProfileId}",
+            "tag": "Employee.Menus",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeProfileId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeeMenuDto>>"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/menus/by-menu/{menuid}",
+            "method": "GET",
+            "path": "/api/v1/employee/menus/by-menu/{menuId}",
+            "tag": "Employee.Menus",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "menuId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeeMenuDto>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/menus",
+            "method": "POST",
+            "path": "/api/v1/employee/menus",
+            "tag": "Employee.Menus",
+            "auth_required": true,
+            "request_body": "AssignMenuReq { tenantId, employeeProfileId, menuIds[], createdBy? }",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/menus/remove",
+            "method": "POST",
+            "path": "/api/v1/employee/menus/remove",
+            "tag": "Employee.Menus",
+            "auth_required": true,
+            "request_body": "AssignMenuReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/permission",
+            "method": "GET",
+            "path": "/api/v1/permission",
+            "tag": "Employee.Permissions",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "filter",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<PermissionDto>>"
+        },
+        {
+            "key": "employee|GET|/api/v1/permission/{id}",
+            "method": "GET",
+            "path": "/api/v1/permission/{id}",
+            "tag": "Employee.Permissions",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<PermissionDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/permission/by-name/{name}",
+            "method": "GET",
+            "path": "/api/v1/permission/by-name/{name}",
+            "tag": "Employee.Permissions",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "name",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<PermissionDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|PUT|/api/v1/permission/admin-flag",
+            "method": "PUT",
+            "path": "/api/v1/permission/admin-flag",
+            "tag": "Employee.Permissions",
+            "auth_required": true,
+            "request_body": "PermissionAdminFlagDto { permissionId: uuid, isAdminOnly: bool }",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/picklevels/by-username/{username}",
+            "method": "GET",
+            "path": "/api/v1/picklevels/by-username/{username}",
+            "tag": "Employee.PickLevel",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "username",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                },
+                {
+                    "name": "employeeProfileId",
+                    "in": "query",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeePickLevelDto>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/picklevels",
+            "method": "POST",
+            "path": "/api/v1/picklevels",
+            "tag": "Employee.PickLevel",
+            "auth_required": true,
+            "request_body": "PickLevelReq",
+            "response_200": "ApiResponse<int>"
+        },
+        {
+            "key": "employee|PUT|/api/v1/picklevels",
+            "method": "PUT",
+            "path": "/api/v1/picklevels",
+            "tag": "Employee.PickLevel",
+            "auth_required": true,
+            "request_body": "PickLevelReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|DELETE|/api/v1/picklevels/{levelid}",
+            "method": "DELETE",
+            "path": "/api/v1/picklevels/{levelId}",
+            "tag": "Employee.PickLevel",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "levelId",
+                    "in": "path",
+                    "required": true,
+                    "type": "integer"
+                }
+            ],
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/bootstrap",
+            "method": "GET",
+            "path": "/api/v1/employee/bootstrap",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [],
+            "response_200": "ApiResponse<EmployeeAllAccessDto>"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/lookup",
+            "method": "GET",
+            "path": "/api/v1/employee/lookup",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "LastName",
+                    "in": "query",
+                    "required": false,
+                    "type": "string"
+                },
+                {
+                    "name": "Skip",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                },
+                {
+                    "name": "Take",
+                    "in": "query",
+                    "required": false,
+                    "type": "integer"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeeListItemDto>>"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/usercontext/{userid}",
+            "method": "GET",
+            "path": "/api/v1/employee/usercontext/{userId}",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "userId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<EmployeeContextDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/details",
+            "method": "GET",
+            "path": "/api/v1/employee/details",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeId",
+                    "in": "query",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<EmployeeWrokDetailsDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/by-employeeid/{employeeid}",
+            "method": "GET",
+            "path": "/api/v1/employee/by-employeeid/{employeeId}",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<EmployeeProfileDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|POST|/api/v1/employee",
+            "method": "POST",
+            "path": "/api/v1/employee",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "request_body": "EmployeeDetailsRequest { userName, email?, phoneNumber?, password, firstName?, lastName?, MI?, accessLevel, maximumOrders, maximumOrdersPutAway, groupName?, isActive, active }",
+            "responses": {
+                "200": "ApiResponse<EmployeeProfileDto>",
+                "400": "Bad Request"
+            }
+        },
+        {
+            "key": "employee|PUT|/api/v1/employee",
+            "method": "PUT",
+            "path": "/api/v1/employee",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeId",
+                    "in": "query",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "request_body": "EmployeeDetailsRequest",
+            "response_200": "ApiResponse<EmployeeProfileDto>"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/deactivate",
+            "method": "POST",
+            "path": "/api/v1/employee/deactivate",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeId",
+                    "in": "query",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/change-password",
+            "method": "POST",
+            "path": "/api/v1/employee/change-password",
+            "tag": "Employee.Profile",
+            "auth_required": true,
+            "request_body": "ChangePasswordReq { userName, oldPassword, newPassword }",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/zones",
+            "method": "GET",
+            "path": "/api/v1/zones",
+            "tag": "Employee.Zone",
+            "auth_required": true,
+            "parameters": [],
+            "response_200": "ApiResponse<IReadOnlyList<string>>"
+        },
+        {
+            "key": "employee|GET|/api/v1/employee/zones/by-employeeprofileid/{employeeprofileid}",
+            "method": "GET",
+            "path": "/api/v1/employee/zones/by-employeeProfileId/{employeeProfileId}",
+            "tag": "Employee.Zone",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "employeeProfileId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse<IReadOnlyList<EmployeeZoneDto>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/zones",
+            "method": "POST",
+            "path": "/api/v1/employee/zones",
+            "tag": "Employee.Zone",
+            "auth_required": true,
+            "request_body": "AssignZoneReq { employeeProfileId, userName?, zoneName?, zoneId? }",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/employee/zones/remove",
+            "method": "POST",
+            "path": "/api/v1/employee/zones/remove",
+            "tag": "Employee.Zone",
+            "auth_required": true,
+            "request_body": "AssignZoneReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|GET|/api/v1/group/getbyid/{id}",
+            "method": "GET",
+            "path": "/api/v1/group/GetById/{id}",
+            "tag": "Group",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<GroupDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/group/getbyname/{name}",
+            "method": "GET",
+            "path": "/api/v1/group/GetByName/{name}",
+            "tag": "Group",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "name",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse<GroupDto>",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/group/getallgroups",
+            "method": "GET",
+            "path": "/api/v1/group/GetAllGroups",
+            "tag": "Group",
+            "auth_required": true,
+            "parameters": [],
+            "response_200": "ApiResponse<IReadOnlyList<GroupDto>>"
+        },
+        {
+            "key": "employee|POST|/api/v1/group/create",
+            "method": "POST",
+            "path": "/api/v1/group/Create",
+            "tag": "Group",
+            "auth_required": true,
+            "request_body": "CreateGroupReq",
+            "responses": {
+                "200": "ApiResponse<string>",
+                "400": "Bad Request"
+            }
+        },
+        {
+            "key": "employee|PUT|/api/v1/group/update",
+            "method": "PUT",
+            "path": "/api/v1/group/Update",
+            "tag": "Group",
+            "auth_required": true,
+            "request_body": "UpdateGroupReq",
+            "responses": {
+                "200": "ApiResponse",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|DELETE|/api/v1/group/delete/{id}",
+            "method": "DELETE",
+            "path": "/api/v1/group/Delete/{id}",
+            "tag": "Group",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "type": "string"
+                }
+            ],
+            "responses": {
+                "200": "ApiResponse",
+                "404": "Not Found"
+            }
+        },
+        {
+            "key": "employee|GET|/api/v1/group/permissions/permissions/{groupid}",
+            "method": "GET",
+            "path": "/api/v1/group/permissions/permissions/{groupId}",
+            "tag": "Group.Permissions",
+            "auth_required": true,
+            "parameters": [
+                {
+                    "name": "groupId",
+                    "in": "path",
+                    "required": true,
+                    "type": "string (uuid)"
+                }
+            ],
+            "response_200": "ApiResponse<GroupFunctionsDto>"
+        },
+        {
+            "key": "employee|PUT|/api/v1/group/permissions/permissions",
+            "method": "PUT",
+            "path": "/api/v1/group/permissions/permissions",
+            "tag": "Group.Permissions",
+            "auth_required": true,
+            "request_body": "GroupPermissionsReq",
+            "response_200": "ApiResponse"
+        },
+        {
+            "key": "employee|POST|/api/v1/group/permissions/clone",
+            "method": "POST",
+            "path": "/api/v1/group/permissions/clone",
+            "tag": "Group.Permissions",
+            "auth_required": true,
+            "request_body": "CloneGroupReq",
+            "response_200": "ApiResponse"
+        }
+    ]
+}

@@ -29,6 +29,8 @@ class TestLoginAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_login_returns_success(
         self,
         auth_client,
@@ -60,7 +62,10 @@ class TestLoginAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
     @pytest.mark.security
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_login_with_invalid_credentials_returns_error(
     self,
     auth_client,

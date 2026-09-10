@@ -19,8 +19,21 @@ class OrdersFilterTestData:
     # ------------------------------------------------------------------ #
 
     ENDPOINT_GET_ORDERS_V2 = "/api/v2/orders"
-    ENDPOINT_CREATE_ORDER = "/api/orders"
-    ENDPOINT_DELETE_ORDER = "/api/orders"  # DELETE /api/orders/{id}
+
+    # NOTE_PP: Migrated from legacy POST /api/orders → POST /api/orders/OrderManager/ottemp (2026-08-19).
+    # The old POST /api/orders route does not exist in the current Swagger or backend.
+    # OrdersController.cs: CreateOrder() is decorated with [Route("/api/orders/OrderManager/ottemp")].
+    # Swagger KEY: order|POST|/api/orders/ordermanager/ottemp — CONTRACT_UNCHANGED.
+    ENDPOINT_CREATE_ORDER = "/api/orders/OrderManager/ottemp"
+
+    # TODO_PP: ENDPOINT_DELETE_ORDER uses legacy DELETE /api/orders/{id} which is commented out
+    # in OrdersController.cs and absent from Swagger (2026-08-19).
+    # The current Swagger exposes DELETE /api/orders/bulk-delete instead.
+    # This constant is kept for reference but tests using it are NO_CURRENT_SWAGGER_MATCH candidates.
+    # Human confirmation required before removal. See ORDER ROUTE MIGRATION SUMMARY.
+    ENDPOINT_DELETE_ORDER = "/api/orders"  # DELETE /api/orders/{id} — LEGACY/NO_CURRENT_SWAGGER_MATCH
+
+    ENDPOINT_BULK_DELETE_ORDERS = "/api/orders/bulk-delete"
 
     # ------------------------------------------------------------------ #
     # Status codes
@@ -111,11 +124,15 @@ class OrdersFilterTestData:
         "errorCode",
     ]
 
+    # NOTE_PP: Response contract for /api/v2/orders (2026-08-19 migration):
+    #   data.transactions  (replaces old data.items)
+    #   data.totalRecords  (replaces old data.totalCount)
+    #   data.recordsFiltered (replaces old data.filteredCount)
+    #   startRow / endRow are NOT present in the /api/v2/orders data envelope.
     EXPECTED_DATA_FIELDS = [
-        "items",
-        "filteredCount",
-        "startRow",
-        "endRow",
+        "transactions",
+        "totalRecords",
+        "recordsFiltered",
     ]
 
     # ------------------------------------------------------------------ #

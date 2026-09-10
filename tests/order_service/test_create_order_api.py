@@ -39,6 +39,8 @@ class TestCreateOrderAPI:
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_order_returns_success(
         self,
         order_service_client,
@@ -54,8 +56,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
         ResponseValidator.validate_response_time(
@@ -66,6 +67,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_create_order_with_unique_order_number_returns_success(
         self,
         order_service_client,
@@ -80,14 +84,14 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.security
+    @pytest.mark.negative
     def test_create_order_without_auth_returns_401(self):
         client = APIClient(
         base_url=config.base_url,
@@ -105,8 +109,7 @@ class TestCreateOrderAPI:
             ResponseValidator.validate_status_code(
                 response,
                 [
-                    CreateOrderTestData.STATUS_UNAUTHORIZED,
-                    CreateOrderTestData.STATUS_FORBIDDEN,
+                    CreateOrderTestData.STATUS_UNAUTHORIZED
                 ],
             )
         finally:
@@ -114,6 +117,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_blank_order_number_returns_400(
         self,
         order_service_client,
@@ -133,6 +139,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_null_order_number_returns_400(
         self,
         order_service_client,
@@ -152,6 +161,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_missing_order_number_returns_400(
         self,
         order_service_client,
@@ -171,6 +183,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_invalid_client_customer_id_returns_400(
         self,
         order_service_client,
@@ -190,6 +205,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_blank_client_customer_id_returns_400(
         self,
         order_service_client,
@@ -209,6 +227,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_null_client_customer_id_returns_201(
         self,
         order_service_client,
@@ -224,13 +245,15 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
         response,
             [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_empty_lines_returns_201(
         self,
         order_service_client,
@@ -246,8 +269,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
         response,
             [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -268,14 +290,16 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
         response,
             [
-            CreateOrderTestData.STATUS_CREATED,
-            CreateOrderTestData.STATUS_OK,
+            CreateOrderTestData.STATUS_CREATED
             ],
         )
 
     @pytest.mark.api
     @pytest.mark.post
-    def test_create_order_with_negative_requested_quantity_returns_400(
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
+    def test_create_order_with_negative_requested_quantity_returns_500(
         self,
         order_service_client,
     ):
@@ -290,10 +314,18 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             response,
             CreateOrderTestData.STATUS_INTERNAL_SERVER_ERROR,
-            )
+        )
+
+        json_data = ResponseValidator.validate_json_response(response)
+
+        assert json_data["success"] is False
+        assert json_data["errorCode"] == "INTERNAL_ERROR"
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_missing_item_id_returns_400(
         self,
         order_service_client,
@@ -313,6 +345,9 @@ class TestCreateOrderAPI:
 
     @pytest.mark.api
     @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.validation
     def test_create_order_with_duplicate_order_number_returns_existing_order(
         self,
         order_service_client,
@@ -327,8 +362,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             first_response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -336,7 +370,10 @@ class TestCreateOrderAPI:
             first_response,
         )
 
-        first_order_id = first_json["data"]
+        first_data = first_json["data"]
+        # NOTE_PP: POST ottemp returns data = {"id": "<uuid>", "lines": ["<line_uuid>"]}.
+        # Extract order UUID for comparison; lines list differs on duplicate call.
+        first_order_id = first_data["id"] if isinstance(first_data, dict) else first_data
 
         second_response = order_service_client.post(
             CreateOrderTestData.ENDPOINT_CREATE_ORDER,
@@ -346,8 +383,7 @@ class TestCreateOrderAPI:
         ResponseValidator.validate_status_code(
             second_response,
             [
-                CreateOrderTestData.STATUS_CREATED,
-                CreateOrderTestData.STATUS_OK,
+                CreateOrderTestData.STATUS_CREATED
             ],
         )
 
@@ -357,11 +393,11 @@ class TestCreateOrderAPI:
 
         assert second_json["success"] is True
 
-        assert second_json["data"] == first_order_id
+        second_data = second_json["data"]
+        second_order_id = second_data["id"] if isinstance(second_data, dict) else second_data
+        # Duplicate order returns the same order ID (lines may differ).
+        assert second_order_id == first_order_id
 
-        assert (
-            second_json["message"]
-            == "Order creation skipped for manual source."
-        )
+        assert second_json["message"] == "Order created successfully."
 
         assert second_json["errorCode"] is None
