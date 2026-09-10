@@ -1,0 +1,5 @@
+# Default owners for all files
+* @scotttech-enterprise64/ness-dev-reviewers
+
+# GitHub configuration owned only by DevOps
+/.github/ @scotttech-enterprise64/Ness_DevOps
