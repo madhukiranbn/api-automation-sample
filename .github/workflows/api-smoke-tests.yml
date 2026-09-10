@@ -132,6 +132,19 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
 
+      # ── Teams — build & send notification (success or failure) ───────────────
+      # Builds the Adaptive Card JSON with jq so per-package rows are dynamic.
+      # No external schema URLs - Power Automate rejects them.
+      - name: Notify Teams — Smoke test result
+        if: always()
+        env:
+          SUITE_NAME: Smoke Tests
+          TEST_RESULT: ${{ steps.smoke.outcome }}
+          JUNIT_XML: reports/smoke_results.xml
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
+        run: bash .github/scripts/notify_teams.sh
+
       - name: Fail job if smoke tests failed
         if: always() && steps.smoke.outcome == 'failure'
         run: |
