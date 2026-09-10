@@ -2,12 +2,17 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 # Notify Teams — API Automation Test Result
 # ═══════════════════════════════════════════════════════════════════════════════
-# Sends a MessageCard to Microsoft Teams with test execution summary.
+# Sends an Adaptive Card to Microsoft Teams with test execution summary.
 # Used by both the Smoke Tests and Regression Tests workflows.
 # Uses jq to build the JSON payload dynamically. No external schema URLs.
 #
+# Card design (matches peaklogix-order-service reference):
+#   • Colour-coded header container  (green = pass, red = fail)
+#   • FactSet: Status, Total, Passed, Failed, Skipped, Pass Rate, Duration
+#   • Action buttons: "View Run" (always) + "Download Test Reports" (when available)
+#
 # Environment Variables (required):
-#   TEAMS_WEBHOOK_URL   - Microsoft Teams incoming webhook URL
+#   TEAMS_WEBHOOK_URL   - Microsoft Teams / Power Automate incoming webhook URL
 #   RUN_URL             - GitHub Actions run URL
 #   SUITE_NAME          - Human-readable suite label (e.g. "Smoke Tests")
 #   TEST_RESULT         - pytest step outcome: success | failure
@@ -81,7 +86,6 @@ try:
         errors   = int(suite.get("errors",   0))
         skipped  = int(suite.get("skipped",  0))
         raw_dur  = suite.get("time", "0")
-        # Strip decimal part for integer arithmetic
         duration = int(float(raw_dur))
 except Exception:
     pass  # defaults stay 0 on any parse error
@@ -94,7 +98,10 @@ PYEOF
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Build MessageCard JSON payload
+# Build Adaptive Card JSON payload
+# Matches the reference format used in peaklogix-order-service:
+#   type: "message" + attachments wrapper (Power Automate compatible)
+#   Adaptive Card v1.2 — no external $schema URLs
 # ─────────────────────────────────────────────────────────────────────────────
 
 build_card() {
@@ -113,17 +120,21 @@ build_card() {
     local pass_rate=0
     [ "$total" -gt 0 ] && pass_rate=$(( (passed * 100) / total ))
 
-    # Status icon, label, and card colour
-    local status_icon status_text accent_color
+    # Status icon, label, and Adaptive Card container style
+    local status_icon status_text header_color status_color
     if [ "$failed" -gt 0 ] || [ "$test_result" != "success" ]; then
         status_icon="❌"
-        status_text="Failed"
-        accent_color="dc3545"   # Red — smoke tests are blocking
+        status_text="FAILED"
+        header_color="attention"
+        status_color="Attention"
     else
         status_icon="✅"
-        status_text="Passed"
-        accent_color="28a745"   # Green
+        status_text="PASSED"
+        header_color="good"
+        status_color="Good"
     fi
+
+    local title="${status_icon} ${suite_name} — ${status_text}"
 
     # Duration formatted as Xm Ys
     local duration_mins duration_secs formatted_duration
@@ -131,19 +142,24 @@ build_card() {
     duration_secs=$(( duration % 60 ))
     formatted_duration="${duration_mins}m ${duration_secs}s"
 
-    # Build potentialAction array:
+    # Run timestamp (UTC)
+    local run_timestamp
+    run_timestamp=$(date -u +"%d %b %Y, %H:%M UTC")
+
+    # Build actions array:
     #   - "View Run" → GitHub Actions run page (always present)
-    #   - "Download Test Reports" → artifact URL (only when available)
+    #   - "Download Test Reports" → artifact URL (only when ARTIFACT_URL is set)
     local actions_json
     actions_json=$(jq -n \
         --arg run_url      "$run_url"      \
         --arg artifact_url "$artifact_url" \
+        --arg artifact_name "$artifact_name" \
         '
         [
             {
-                "@type": "OpenUri",
-                "name":  "View Run",
-                "targets": [ { "os": "default", "uri": $run_url } ]
+                "type":  "Action.OpenUrl",
+                "title": "View Run",
+                "url":   $run_url
             }
         ]
         +
@@ -151,54 +167,82 @@ build_card() {
             if ($artifact_url | length) > 0 then
             [
                 {
-                    "@type": "OpenUri",
-                    "name":  "Download Test Reports",
-                    "targets": [ { "os": "default", "uri": $artifact_url } ]
+                    "type":  "Action.OpenUrl",
+                    "title": (if ($artifact_name | length) > 0 then ("Download " + $artifact_name) else "Download Test Reports" end),
+                    "url":   $artifact_url
                 }
             ]
             else [] end
         )
         ')
 
+    # Build FactSet facts array — append Artifact row only when name is provided
+    local facts_json
+    facts_json=$(jq -n \
+        --arg status_icon    "$status_icon"        \
+        --arg status_text    "$status_text"        \
+        --arg total          "$total"              \
+        --arg passed         "$passed"             \
+        --arg failed         "$failed"             \
+        --arg skipped        "$skipped"            \
+        --arg pass_rate      "${pass_rate}%"       \
+        --arg duration       "$formatted_duration" \
+        --arg run_timestamp  "$run_timestamp"      \
+        --arg artifact_name  "$artifact_name"      \
+        '
+        [
+            { "title": "Status:",     "value": ($status_icon + " " + $status_text) },
+            { "title": "Total:",      "value": $total    },
+            { "title": "Passed:",     "value": $passed   },
+            { "title": "Failed:",     "value": $failed   },
+            { "title": "Skipped:",    "value": $skipped  },
+            { "title": "Pass Rate:",  "value": $pass_rate },
+            { "title": "Duration:",   "value": $duration },
+            { "title": "Run Time:",   "value": $run_timestamp }
+        ]
+        +
+        (if ($artifact_name | length) > 0 then
+            [{ "title": "Artifact:", "value": $artifact_name }]
+         else [] end)
+        ')
+
+    # Assemble the full Adaptive Card payload
+    # Uses "type": "message" + attachments wrapper — required by Power Automate
     jq -n \
-        --arg suite_name      "$suite_name"         \
-        --arg status_icon     "$status_icon"        \
-        --arg status_text     "$status_text"        \
-        --arg accent_color    "$accent_color"       \
-        --arg total           "$total"              \
-        --arg passed          "$passed"             \
-        --arg failed          "$failed"             \
-        --arg skipped         "$skipped"            \
-        --arg pass_rate       "$pass_rate"          \
-        --arg duration        "$formatted_duration" \
-        --arg artifact_name   "$artifact_name"      \
-        --argjson actions     "$actions_json"       \
+        --arg  title         "$title"        \
+        --arg  header_color  "$header_color" \
+        --arg  status_color  "$status_color" \
+        --argjson facts      "$facts_json"   \
+        --argjson actions    "$actions_json" \
         '{
-            "@type":    "MessageCard",
-            "@context": "https://schema.org/extensions",
-            "summary":  ($suite_name + " – Execution Summary"),
-            "themeColor": $accent_color,
-            "sections": [
-                {
-                    "activityTitle":    ($status_icon + " " + $suite_name + " – Execution Summary"),
-                    "activitySubtitle": $status_text,
-                    "facts": (
-                        [
-                            { "name": "Status:",    "value": ($status_icon + " " + $status_text) },
-                            { "name": "Total:",     "value": $total    },
-                            { "name": "Passed:",    "value": $passed   },
-                            { "name": "Failed:",    "value": $failed   },
-                            { "name": "Skipped:",   "value": $skipped  },
-                            { "name": "Pass Rate:", "value": ($pass_rate + "%") },
-                            { "name": "Duration:",  "value": $duration }
-                        ]
-                        + (if ($artifact_name | length) > 0 then
-                            [{ "name": "Artifact:", "value": $artifact_name }]
-                           else [] end)
-                    )
+            "type": "message",
+            "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "contentUrl":  null,
+                "content": {
+                    "type":    "AdaptiveCard",
+                    "version": "1.2",
+                    "body": [
+                        {
+                            "type":  "Container",
+                            "style": $header_color,
+                            "items": [{
+                                "type":   "TextBlock",
+                                "text":   $title,
+                                "weight": "Bolder",
+                                "size":   "Large",
+                                "wrap":   true
+                            }]
+                        },
+                        {
+                            "type":    "FactSet",
+                            "spacing": "Medium",
+                            "facts":   $facts
+                        }
+                    ],
+                    "actions": $actions
                 }
-            ],
-            "potentialAction": $actions
+            }]
         }'
 }
 
@@ -219,6 +263,7 @@ echo "📈 Metrics — Total: $total | Passed: $passed | Failed: $failed | Skipp
 
 if [ -n "$ARTIFACT_URL" ]; then
     echo "📎 Artifact URL: $ARTIFACT_URL"
+    echo "📦 Artifact Name: ${ARTIFACT_NAME:-not set}"
 else
     echo "ℹ️  No artifact URL provided — 'Download Test Reports' button will be omitted."
 fi
