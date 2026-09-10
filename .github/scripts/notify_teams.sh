@@ -47,33 +47,37 @@ JUNIT_XML="${JUNIT_XML:-reports/results.xml}"
 
 parse_junit() {
     local xml_file="$1"
-
-    if [ ! -f "$xml_file" ]; then
-        echo '{"total":0,"passed":0,"failed":0,"skipped":0,"duration":0}'
-        return
-    fi
-
     local total=0 failures=0 errors=0 skipped=0 duration=0
 
-    while IFS= read -r line; do
-        total=$(echo    "$line" | grep -oP 'tests="\K[^"]+' || true)
-        failures=$(echo "$line" | grep -oP 'failures="\K[^"]+' || true)
-        errors=$(echo   "$line" | grep -oP 'errors="\K[^"]+' || true)
-        skipped=$(echo  "$line" | grep -oP 'skipped="\K[^"]+' || true)
-        duration=$(echo "$line" | grep -oP 'time="\K[^"]+' || true)
-        [ -n "${total:-}" ] && break
-    done < <(grep -E '<testsuite' "$xml_file" || true)
+    if [ -f "$xml_file" ]; then
+        # Read the first <testsuite ...> line (not <testsuites>) and extract attributes
+        local suite_line
+        suite_line=$(grep -m1 -E '<testsuite[^s]' "$xml_file" || true)
 
-    total=${total:-0}
-    failures=${failures:-0}
-    errors=${errors:-0}
-    skipped=${skipped:-0}
-    duration=${duration:-0}
+        if [ -n "$suite_line" ]; then
+            local t f e s d
+            t=$(echo "$suite_line" | grep -oP 'tests="\K[^"]+' || true)
+            f=$(echo "$suite_line" | grep -oP 'failures="\K[^"]+' || true)
+            e=$(echo "$suite_line" | grep -oP 'errors="\K[^"]+' || true)
+            s=$(echo "$suite_line" | grep -oP 'skipped="\K[^"]+' || true)
+            d=$(echo "$suite_line" | grep -oP 'time="\K[^"]+' || true)
+
+            # Only accept pure-numeric values; default to 0 otherwise
+            [[ "$t" =~ ^[0-9]+$ ]] && total=$t
+            [[ "$f" =~ ^[0-9]+$ ]] && failures=$f
+            [[ "$e" =~ ^[0-9]+$ ]] && errors=$e
+            [[ "$s" =~ ^[0-9]+$ ]] && skipped=$s
+            # duration may be a float — strip the decimal part for arithmetic
+            [[ "$d" =~ ^[0-9]+(\.[0-9]+)?$ ]] && duration=${d%.*}
+        fi
+    fi
 
     local passed=$(( total - failures - errors - skipped ))
     [ "$passed" -lt 0 ] && passed=0
 
-    echo "{\"total\":$total,\"passed\":$passed,\"failed\":$((failures + errors)),\"skipped\":$skipped,\"duration\":$duration}"
+    # Use printf to guarantee valid JSON (no stray shell output)
+    printf '{"total":%d,"passed":%d,"failed":%d,"skipped":%d,"duration":%d}\n' \
+        "$total" "$passed" "$(( failures + errors ))" "$skipped" "$duration"
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -180,7 +184,8 @@ response=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
 http_code=$(echo "$response" | tail -n1)
 body=$(echo "$response" | head -n-1)
 
-if [ "$http_code" = "200" ]; then
+# Power Automate webhooks return 202 Accepted; standard webhooks return 200 OK
+if [ "$http_code" = "200" ] || [ "$http_code" = "202" ]; then
     echo "✅ Teams notification sent successfully (HTTP $http_code)"
 else
     echo "⚠️  Teams notification may have failed (HTTP $http_code) — Response: $body"
