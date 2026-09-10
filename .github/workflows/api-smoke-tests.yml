@@ -142,6 +142,7 @@ jobs:
           TEST_RESULT: ${{ steps.smoke.outcome }}
           JUNIT_XML: reports/smoke_results.xml
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
 
