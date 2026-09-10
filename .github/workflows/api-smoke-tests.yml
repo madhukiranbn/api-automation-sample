@@ -8,8 +8,12 @@ on:
       - QA
 
   schedule:
-    - cron: "0 9 * * 1"  # Every Monday at 9:00 AM IST
-      timezone: "Asia/Kolkata"
+    # Thursday 8:00 PM IST
+    - cron: "30 14 * * 4"
+
+    # Friday 8:00 AM IST
+    - cron: "30 2 * * 5"
+    
   workflow_dispatch:
     inputs:
       python-version:
