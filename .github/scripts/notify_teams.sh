@@ -16,6 +16,7 @@
 # Environment Variables (optional):
 #   ARTIFACT_URL        - Direct URL to the uploaded test report artifact
 #                         (from actions/upload-artifact@v4 outputs.artifact-url)
+#   ARTIFACT_NAME       - Human-readable artifact name (e.g. "smoke-test-report")
 #
 # Usage:
 #   bash .github/scripts/notify_teams.sh
@@ -45,6 +46,7 @@ fi
 SUITE_NAME="${SUITE_NAME:-API Tests}"
 JUNIT_XML="${JUNIT_XML:-reports/results.xml}"
 ARTIFACT_URL="${ARTIFACT_URL:-}"
+ARTIFACT_NAME="${ARTIFACT_NAME:-}"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Parse JUnit XML to extract test metrics
@@ -105,6 +107,7 @@ build_card() {
     local duration="$7"
     local run_url="$8"
     local artifact_url="$9"
+    local artifact_name="${10:-}"
 
     # Pass rate (integer %)
     local pass_rate=0
@@ -129,7 +132,7 @@ build_card() {
     formatted_duration="${duration_mins}m ${duration_secs}s"
 
     # Build potentialAction array:
-    #   - "View Run and Coverage" → GitHub Actions run page (always present)
+    #   - "View Run" → GitHub Actions run page (always present)
     #   - "Download Test Reports" → artifact URL (only when available)
     local actions_json
     actions_json=$(jq -n \
@@ -139,7 +142,7 @@ build_card() {
         [
             {
                 "@type": "OpenUri",
-                "name":  "View Run and Coverage",
+                "name":  "View Run",
                 "targets": [ { "os": "default", "uri": $run_url } ]
             }
         ]
@@ -168,6 +171,7 @@ build_card() {
         --arg skipped         "$skipped"            \
         --arg pass_rate       "$pass_rate"          \
         --arg duration        "$formatted_duration" \
+        --arg artifact_name   "$artifact_name"      \
         --argjson actions     "$actions_json"       \
         '{
             "@type":    "MessageCard",
@@ -178,15 +182,20 @@ build_card() {
                 {
                     "activityTitle":    ($status_icon + " " + $suite_name + " – Execution Summary"),
                     "activitySubtitle": $status_text,
-                    "facts": [
-                        { "name": "Status:",    "value": ($status_icon + " " + $status_text) },
-                        { "name": "Total:",     "value": $total    },
-                        { "name": "Passed:",    "value": $passed   },
-                        { "name": "Failed:",    "value": $failed   },
-                        { "name": "Skipped:",   "value": $skipped  },
-                        { "name": "Pass Rate:", "value": ($pass_rate + "%") },
-                        { "name": "Duration:",  "value": $duration }
-                    ]
+                    "facts": (
+                        [
+                            { "name": "Status:",    "value": ($status_icon + " " + $status_text) },
+                            { "name": "Total:",     "value": $total    },
+                            { "name": "Passed:",    "value": $passed   },
+                            { "name": "Failed:",    "value": $failed   },
+                            { "name": "Skipped:",   "value": $skipped  },
+                            { "name": "Pass Rate:", "value": ($pass_rate + "%") },
+                            { "name": "Duration:",  "value": $duration }
+                        ]
+                        + (if ($artifact_name | length) > 0 then
+                            [{ "name": "Artifact:", "value": $artifact_name }]
+                           else [] end)
+                    )
                 }
             ],
             "potentialAction": $actions
@@ -214,7 +223,7 @@ else
     echo "ℹ️  No artifact URL provided — 'Download Test Reports' button will be omitted."
 fi
 
-payload=$(build_card "$SUITE_NAME" "$TEST_RESULT" "$total" "$passed" "$failed" "$skipped" "$duration" "$RUN_URL" "$ARTIFACT_URL")
+payload=$(build_card "$SUITE_NAME" "$TEST_RESULT" "$total" "$passed" "$failed" "$skipped" "$duration" "$RUN_URL" "$ARTIFACT_URL" "$ARTIFACT_NAME")
 
 echo "📤 Sending Teams notification for: $SUITE_NAME"
 response=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
