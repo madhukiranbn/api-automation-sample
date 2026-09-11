@@ -142,10 +142,6 @@ build_card() {
     duration_secs=$(( duration % 60 ))
     formatted_duration="${duration_mins}m ${duration_secs}s"
 
-    # Run timestamp (UTC)
-    local run_timestamp
-    run_timestamp=$(date -u +"%d %b %Y, %H:%M UTC")
-
     # Build actions array:
     #   - "View Run" → GitHub Actions run page (always present)
     #   - "Download Test Reports" → artifact URL (only when ARTIFACT_URL is set)
@@ -176,7 +172,7 @@ build_card() {
         )
         ')
 
-    # Build FactSet facts array — append Artifact row only when name is provided
+    # Build FactSet facts array
     local facts_json
     facts_json=$(jq -n \
         --arg status_icon    "$status_icon"        \
@@ -187,8 +183,6 @@ build_card() {
         --arg skipped        "$skipped"            \
         --arg pass_rate      "${pass_rate}%"       \
         --arg duration       "$formatted_duration" \
-        --arg run_timestamp  "$run_timestamp"      \
-        --arg artifact_name  "$artifact_name"      \
         '
         [
             { "title": "Status:",     "value": ($status_icon + " " + $status_text) },
@@ -197,13 +191,8 @@ build_card() {
             { "title": "Failed:",     "value": $failed   },
             { "title": "Skipped:",    "value": $skipped  },
             { "title": "Pass Rate:",  "value": $pass_rate },
-            { "title": "Duration:",   "value": $duration },
-            { "title": "Run Time:",   "value": $run_timestamp }
+            { "title": "Duration:",   "value": $duration }
         ]
-        +
-        (if ($artifact_name | length) > 0 then
-            [{ "title": "Artifact:", "value": $artifact_name }]
-         else [] end)
         ')
 
     # Assemble the full Adaptive Card payload
