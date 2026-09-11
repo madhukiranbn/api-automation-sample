@@ -124,7 +124,6 @@ jobs:
           SUITE_NAME: Regression Tests
           JUNIT_XML: reports/regression_results.xml
           HTML_REPORT: reports/regression_report.html
-          ARTIFACT_NAME: regression-test-report
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
@@ -140,7 +139,6 @@ jobs:
           JUNIT_XML: reports/regression_results.xml
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
-          ARTIFACT_NAME: regression-test-report
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
 
