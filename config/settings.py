@@ -58,6 +58,14 @@ class Config:
         ).rstrip("/")
 
         # ------------------------------------------------------------------
+        # Tenant Onboarding Service - QA
+        # ------------------------------------------------------------------
+        self.base_url_tenant_qa = os.getenv(
+            "BASE_URL_TENANT_QA",
+            "https://pickpro-tenant-onboarding-service-qa.azurewebsites.net",
+        ).rstrip("/")
+
+        # ------------------------------------------------------------------
         # Core Service DEV (Event + Employee APIs)
         # ------------------------------------------------------------------
         self.base_url_core_service_dev = os.getenv(

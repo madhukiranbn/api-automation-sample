@@ -1998,6 +1998,69 @@ python -m pytest tests/settings_service -v
 
 ---
 
+### Task N — Tenant Onboarding Service Automation — Batch 1 (GET /api/tenants)
+
+**Summary:**
+Tenant Onboarding Service was onboarded into the pytest automation framework from scratch. All catalog artifacts were created, all 26 Tenants-controller Swagger operations were resolved into canonical KEYs and claimed by Gourav Babu, and Batch 1 (tenant|GET|/api/tenants) was fully implemented, executed, and verified.
+
+**Batch 1 — KEY:** `tenant|GET|/api/tenants`  
+**Owner:** Gourav Babu  
+**Branch:** tenant/tenants-gourav  
+**Status:** DONE  
+**Execution result:** 10 PASSED, 0 FAILED (2026-09-10)
+
+**CONTRACT_DRIFT recorded:**
+The deployed QA API for GET /api/tenants returns a flat paged result object — NOT the standard `{success, data, message, errorCode}` ApiResponse envelope used by other PickPro services. Observed shape: `{data: [...], total: int, page: int, pageSize: int, totalPages: int, statusCounts: {...}}`. Assertions use the observed deployed contract. Recorded in tenant-enriched.md and test file header.
+
+**Catalog Artifacts Created:**
+- `api-coverage/catalog/tenant-swagger-raw.json` — exact harvested QA Swagger (2026-09-10)
+- `api-coverage/catalog/tenant-apis.json` — canonical machine-readable catalog (26 Tenants-tagged ops)
+- `api-coverage/catalog/tenant-apis.md` — human-readable catalog with full contracts
+- `api-coverage/catalog/tenant-enriched.md` — backend/DTO/xUnit enrichment + developer scenario dispositions
+
+**Ownership Register:**
+- `tenant-ownership.md` — all 26 Tenants-controller KEYs claimed; KEY #1 DONE; KEYs #12-26 BLOCKED (lifecycle/provisioning/destructive operations)
+
+**Shared Framework Changes:**
+- `config/settings.py` — added `base_url_tenant_qa` property (reads `BASE_URL_TENANT_QA` env var; defaults to QA host)
+- `pytest.ini` — `tenant_service` marker NOT yet added (reported to Integration Owner; do not add independently during parallel work)
+
+**Tenant Auth:**
+Tenant QA uses the same PickPro frontend auth service as Settings/Order/Inventory. `AuthService(config.base_url_frontend_qa)` with existing `.env` credentials generates a valid Bearer JWT accepted by the Tenant QA service.
+
+**Test Files Created:**
+- `tests/tenant_service/__init__.py`
+- `tests/tenant_service/test_tenant_get_requests_api.py` — 10 tests (H×2, S×2, B×5, A×1)
+- `test_data/tenant_service/__init__.py`
+- `test_data/tenant_service/tenant_get_requests_test_data.py` — `TenantGetRequestsTestData`
+
+**Test Coverage for Batch 1:**
+
+| # | Test | Case | Result |
+|---|------|------|--------|
+| 1 | `test_get_tenant_requests_returns_200` | H | PASSED |
+| 2 | `test_get_tenant_requests_response_schema_structure` | S | PASSED |
+| 3 | `test_get_tenant_requests_item_schema` | S | PASSED |
+| 4 | `test_get_tenant_requests_returns_200_when_empty` | H | PASSED |
+| 5 | `test_get_tenant_requests_pagination_respects_page_size` | B | PASSED |
+| 6 | `test_get_tenant_requests_with_sort_params` | B | PASSED |
+| 7 | `test_get_tenant_requests_with_column_filters` | B | PASSED |
+| 8 | `test_get_tenant_requests_on_hold_status_filter` | B | PASSED |
+| 9 | `test_get_tenant_requests_with_status_filter_draft` | B | PASSED |
+| 10 | `test_get_tenant_requests_without_auth_returns_401` | A | PASSED |
+
+**BLOCKED KEYs (all lifecycle/provisioning — per data-safety rules):**
+KEYs #12-26 are BLOCKED because they require tenants in specific lifecycle states (Draft, Submitted, OnHold, Provisioning, Ready, Live), involve irreversible state changes, or provision external infrastructure with no safe inverse. Concrete reason documented per KEY in tenant-ownership.md.
+
+**REGISTRY CHANGED: NO** — Operation registry must only be updated by Integration Owner after full Tenant reconciliation.
+
+**Run Command:**
+```bash
+python -m pytest tests/tenant_service/test_tenant_get_requests_api.py -v
+```
+
+---
+
 ### Task — Inventory Service Batch 13 — SetItemProductImage (Final NOT_AUTOMATED, 2026-08-17)
 
 **Summary:**

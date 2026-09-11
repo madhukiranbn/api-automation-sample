@@ -1,0 +1,403 @@
+You are working on PickPro Tenant Onboarding Service API automation.
+
+MANDATORY RULEBOOK
+Read and follow completely:
+
+api-automation-coverage-playbook-backend-unit-cases-logic-v4-final.md
+
+The rulebook is authoritative for this task. Do not bypass its source-of-truth hierarchy, safety rules, coverage rules, cleanup requirements, or reconciliation process.
+
+============================================================
+OBJECTIVE
+============================================================
+
+Automate ONLY the Tenant API operations assigned to me, converting backend/xUnit scenario intelligence into independent real HTTP pytest API automation.
+
+Tenant automation is being developed from scratch.
+
+Do NOT assume another team member's endpoints are available or completed.
+Do NOT automate endpoints outside ASSIGNED_SCOPE.
+
+============================================================
+OWNER / ASSIGNED SCOPE
+============================================================
+
+OWNER:
+Gourav Babu
+
+ASSIGNED_SCOPE:
+ImportDefinitions controller/tag only.
+Use tenant-ownership.md as the authoritative ownership assignment.
+Automate ONLY canonical Tenant KEYs assigned to Gourav.
+Do not work on Madhu's or Piyush's KEYs.
+
+Examples:
+
+Person A:
+Tenant controller / tag only.
+
+Person B:
+ImportDefinitions controller / tag only.
+
+Person C:
+Lookups
+AuditLogs
+ProvisioningStatus
+AutoProvisioning
+TenantOnboarding.API root operation
+
+Before writing tests, resolve the assigned controller/tag into the exact
+canonical Swagger endpoint KEYs.
+
+Every endpoint must use:
+
+tenant|<HTTP_METHOD>|<normalized_path>
+
+An endpoint KEY must have exactly ONE active owner.
+
+If an assigned endpoint appears to overlap another person's ownership,
+STOP and report:
+
+OWNERSHIP_CONFLICT: <KEY>
+
+Do not implement it until ownership is resolved.
+
+============================================================
+SOURCE OF TRUTH
+============================================================
+
+Use this hierarchy without exception:
+
+1. Current Tenant QA Swagger/OpenAPI - PRIMARY
+2. Tenant backend source - read-only supporting implementation evidence
+3. Tenant developer/xUnit tests - scenario intelligence only
+4. Pytest tests - only these count as API automation coverage
+
+Tenant QA:
+
+Base URL:
+https://pickpro-tenant-onboarding-service-qa.azurewebsites.net
+
+Swagger UI:
+https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/index.html
+
+Swagger JSON:
+https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json
+
+Current onboarding snapshot:
+
+58 provisional Swagger operations
+50 Swagger paths
+
+Do NOT treat 58 as a permanent expected count.
+Reconcile assigned operations against the current Swagger.
+
+If Swagger and backend routes differ, Swagger wins.
+
+Record the difference as CONTRACT_DRIFT/MISMATCH where appropriate.
+Never silently change the Swagger route to match backend source.
+
+============================================================
+BACKEND EVIDENCE
+============================================================
+
+Backend repository:
+
+peaklogix-tenant-onboarding-service
+
+Relevant locations:
+
+src/TenantOnboarding.API/Controllers
+src/TenantOnboarding.Application/DTOs/Requests
+src/TenantOnboarding.Application/DTOs/Responses
+src/TenantOnboarding.Application/Services
+src/TenantOnboarding.Application/Enums
+src/TenantOnboarding.Tests/Controllers
+src/TenantOnboarding.Tests/Services
+src/TenantOnboarding.Tests/Repositories
+
+Treat ALL backend files as READ-ONLY.
+
+Never modify backend source or xUnit tests.
+
+For each assigned Swagger KEY establish:
+
+Swagger operation
+-> controller/action
+-> request DTO
+-> response DTO
+-> validation/enums
+-> relevant service/business rule
+-> developer/xUnit scenarios
+-> required pytest scenarios
+
+If backend/xUnit contains an endpoint absent from current Swagger:
+mark BE_ONLY and DO NOT automate it.
+
+============================================================
+PYTEST TARGET
+============================================================
+
+Automation must be implemented under:
+
+tests/tenant_service/
+test_data/tenant_service/
+
+Follow the existing pytest framework conventions.
+
+Reuse existing:
+
+APIClient
+configuration model
+auth/token helpers where technically applicable
+fixtures
+response validation conventions
+test-data conventions
+reporting conventions
+
+Do NOT introduce a new framework pattern or dependency unless necessary.
+
+Do NOT assume Tenant authentication is identical to another service.
+Verify it from Swagger/backend/current framework evidence first.
+
+Never hardcode credentials, tokens, workstation IDs, tenant IDs,
+client secrets, or environment-specific secrets.
+
+============================================================
+ANTI-DUPLICATION RULE
+============================================================
+
+Before implementing ANY endpoint:
+
+1. Determine its canonical KEY.
+2. Verify that KEY belongs to ASSIGNED_SCOPE.
+3. Search tests/tenant_service for an existing implementation.
+4. Search the active Tenant ownership/backlog artifact.
+5. If another owner has CLAIMED, IN_PROGRESS, DONE, or BLOCKED ownership,
+   do not implement it.
+6. Claim the KEY before modifying/creating its test implementation.
+7. Work only on claimed KEYs.
+
+Never create duplicate pytest coverage for the same endpoint merely
+because multiple xUnit scenarios exist.
+
+Multiple scenarios for one Swagger operation belong to the SAME
+canonical KEY and should be reconciled by its owner.
+
+============================================================
+TEST DESIGN
+============================================================
+
+For every assigned operation, derive API scenarios from:
+
+- Swagger contract
+- DTO constraints
+- validators/enums
+- controller behavior
+- externally observable business rules
+- developer/xUnit scenario intent
+
+Developer tests must NOT be mechanically translated.
+
+For every developer-derived scenario assign one final disposition:
+
+COVERED
+ALREADY_COVERED
+NOT_APPLICABLE
+BLOCKED
+CONTRACT_DRIFT
+
+No applicable developer scenario may silently disappear.
+
+Use exact documented contracts.
+
+Do NOT weaken assertions to make tests pass.
+
+Examples of forbidden patterns:
+
+assert response.status_code in [200, 400]
+assert response.status_code in [200, 500]
+accepting 403 because the environment blocked the request
+accepting 500 because the backend currently fails
+
+A backend 500 where Swagger documents success is a defect/blocker,
+not a new expected result.
+
+============================================================
+DATA / DESTRUCTIVE SAFETY
+============================================================
+
+Tenant onboarding APIs may have significant provisioning side effects.
+
+Never modify or delete pre-existing/shared Tenant data merely to
+exercise an endpoint.
+
+Created resources must use unique automation-owned identifiers such as:
+
+AUTO_<run-id>_<resource>
+
+For DELETE:
+delete ONLY resources proven to have been created by the current
+automation lifecycle.
+
+For PUT/PATCH against pre-existing resources:
+capture original state and restore it in finally/fixture teardown
+where safe and supported.
+
+If an endpoint could provision infrastructure, tenants, users,
+databases, configuration, or another persistent external resource
+and safe cleanup cannot be proven:
+
+DO NOT execute destructive automation blindly.
+
+Mark it BLOCKED or request prerequisite/environment confirmation.
+
+Never perform broad cleanup.
+
+============================================================
+EXECUTION
+============================================================
+
+Work in small batches.
+
+Gourav   
+Tenants = 20      
+    ├── Batch 1 = 7 KEYs      
+    ├── Batch 2 = 7 KEYs      
+    ├── Batch 3 = 6 KEYs      
+    
+For each batch:
+
+1. Claim assigned KEYs.
+2. Read Swagger contract.
+3. Reconcile backend/xUnit evidence.
+4. Design scenarios.
+5. Implement pytest/test_data.
+6. Validate collection/import.
+7. Run only changed/affected tests first.
+8. Fix only evidence-based failures.
+9. Run final targeted batch.
+10. Record actual results.
+11. Reconcile developer-derived scenarios.
+12. Mark endpoint DONE only when coverage requirements and execution
+    requirements are satisfied.
+
+Do not run the entire regression suite after every small batch.
+
+============================================================
+COVERAGE
+============================================================
+
+Coverage denominator is UNIQUE canonical Swagger operations.
+
+It is NOT:
+
+number of pytest functions
+number of parameterized cases
+number of xUnit tests
+number of assertions
+
+Five pytest scenarios for:
+
+tenant|POST|/api/example
+
+still represent ONE automated API operation.
+
+Only actual pytest implementation counts toward automation coverage.
+
+Code existing without successful/relevant verification must not
+automatically become VERIFIED.
+
+============================================================
+REGISTRY RULE
+============================================================
+
+DO NOT independently edit the two operation registries during
+parallel endpoint implementation.
+
+Canonical registry maintenance happens only after reconciliation.
+
+Canonical source:
+
+pickpro-2.0-api-automation-dev-backend/
+api-coverage/current/operation-registry.json
+
+Controlled synchronized copy:
+
+pickpro-2.0-api-automation-framework/
+api-coverage/current/operation-registry.json
+
+Both must ultimately be structurally identical.
+
+Do not create an absolute runtime dependency between repositories.
+
+Do NOT independently add your assigned Tenant operations to one
+registry while another team member is working.
+
+Registry merge/reconciliation is a coordinator/final-integration task.
+
+Current pre-Tenant canonical inventory is 303 operations.
+
+303 + 58 = 361 is only an expected arithmetic validation value.
+Do not declare 361 authoritative until all Tenant Swagger operations
+have been reconciled.
+
+============================================================
+GIT / PARALLEL WORK SAFETY
+============================================================
+
+Work on a dedicated branch for the assigned scope.
+
+Recommended branch names:
+
+tenant/tenants-<name>
+tenant/import-definitions-<name>
+tenant/supporting-apis-<name>
+
+Do not use git add .
+
+Stage only files belonging to your assigned scope.
+
+Do not commit:
+.env
+tokens
+credentials
+temporary logs
+debug output
+unrelated files
+
+Avoid modifying shared framework/config/reporting files unless the
+change is required for Tenant onboarding and ownership of that shared
+change has been assigned to you.
+
+If a shared file must change, report it to the coordinator instead of
+having multiple developers modify the same shared file independently.
+
+============================================================
+FINAL OUTPUT REQUIRED
+============================================================
+
+At the end of each batch report:
+
+OWNER:
+ASSIGNED KEYS:
+COMPLETED KEYS:
+PARTIAL KEYS:
+BLOCKED KEYS:
+CONTRACT DRIFT:
+PYTEST FILES CREATED/MODIFIED:
+TEST DATA FILES CREATED/MODIFIED:
+TESTS COLLECTED:
+PASSED:
+FAILED:
+SKIPPED:
+ERRORS:
+CLEANUP RESULT:
+DEVELOPER SCENARIOS RECONCILED:
+SHARED FILE CHANGES REQUIRED:
+REGISTRY CHANGED: NO
+NEXT UNCLAIMED KEYS IN MY ASSIGNED SCOPE:
+
+Do not work outside ASSIGNED_SCOPE.
+Do not claim another developer's work.
+Do not modify the operation registry during parallel implementation.
