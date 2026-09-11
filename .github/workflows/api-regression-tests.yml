@@ -144,10 +144,6 @@ jobs:
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
 
-      - name: Annotate regression failures (non-blocking)
-        if: always() && steps.regression.outcome == 'failure'
-        run: |
-          echo "::warning::Regression tests reported failures. See the job summary and uploaded HTML report. Pipeline is intentionally not failed."
 
   # -------------------------------------------------------------------------
   # Aggregate summary — always runs, even if the regression job fails.
