@@ -29,7 +29,7 @@ env:
   ENVIRONMENT: qa
 
   # Order Service QA
-  BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
 
   # Settings Service QA
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
@@ -52,8 +52,8 @@ env:
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
 
-  # Event + Employee Core Service DEV
-  BASE_URL_CORE_SERVICE_DEV: ${{ secrets.BASE_URL_CORE_SERVICE_DEV }}
+  # Event + Employee Core Service QA
+  BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
 
   # Core Service authentication / LogixPro DEV
   BASE_URL_CORE_SERVICE_AUTH: ${{ secrets.BASE_URL_CORE_SERVICE_AUTH }}
