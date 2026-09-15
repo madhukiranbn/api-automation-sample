@@ -1,0 +1,526 @@
+{
+  "service": "tenant",
+  "display_name": "Tenant Onboarding Service",
+  "environment": "QA",
+  "base_url": "https://pickpro-tenant-onboarding-service-qa.azurewebsites.net",
+  "swagger_url": "https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json",
+  "harvested_date": "2026-09-11",
+  "total_operations": 58,
+  "total_paths": 50,
+  "tag_distribution": {
+    "Tenants": 26,
+    "ImportDefinitions": 20,
+    "Lookups": 6,
+    "AuditLogs": 2,
+    "ProvisioningStatus": 2,
+    "AutoProvisioning": 1,
+    "TenantOnboarding.API": 1
+  },
+  "operations": [
+    {
+      "key": "tenant|GET|/api/tenants",
+      "method": "GET",
+      "path": "/api/tenants",
+      "tag": "Tenants",
+      "summary": "Returns a paged list of onboarding requests for the current tenant.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "page", "in": "query", "required": false, "type": "integer", "default": 1},
+        {"name": "pageSize", "in": "query", "required": false, "type": "integer", "default": 10},
+        {"name": "status", "in": "query", "required": false, "type": "string"},
+        {"name": "search", "in": "query", "required": false, "type": "string"},
+        {"name": "sortBy", "in": "query", "required": false, "type": "string"},
+        {"name": "sortDir", "in": "query", "required": false, "type": "string"},
+        {"name": "subscription", "in": "query", "required": false, "type": "string"},
+        {"name": "filterTenantName", "in": "query", "required": false, "type": "string"},
+        {"name": "filterTenantCode", "in": "query", "required": false, "type": "string"},
+        {"name": "filterSubscription", "in": "query", "required": false, "type": "string"},
+        {"name": "filterCreatedDate", "in": "query", "required": false, "type": "string"},
+        {"name": "filterLastModifiedDate", "in": "query", "required": false, "type": "string"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "object{data: array, total: integer, page: integer, pageSize: integer, totalPages: integer, statusCounts: object}"
+      },
+      "inverse_operation": "NONE - read-only",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants",
+      "method": "POST",
+      "path": "/api/tenants",
+      "tag": "Tenants",
+      "summary": "Creates a new onboarding request.",
+      "auth": "Bearer",
+      "parameters": [],
+      "request_body": "CreateTenantOnboardingRequest",
+      "responses": {
+        "201": "echo payload (BuildCreateEchoPayload)",
+        "400": "{message: string}"
+      },
+      "inverse_operation": "tenant|DELETE|/api/tenants/{id}",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/draft",
+      "method": "POST",
+      "path": "/api/tenants/draft",
+      "tag": "Tenants",
+      "summary": "Creates a new draft onboarding request (UI-compatible).",
+      "auth": "Bearer",
+      "parameters": [],
+      "request_body": "CreateTenantOnboardingRequest",
+      "responses": {
+        "201": "echo payload (BuildCreateEchoPayload)",
+        "400": "{message: string}"
+      },
+      "inverse_operation": "tenant|DELETE|/api/tenants/{id}",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|PUT|/api/tenants/draft/{id}",
+      "method": "PUT",
+      "path": "/api/tenants/draft/{id}",
+      "tag": "Tenants",
+      "summary": "Updates an existing draft onboarding request (UI-compatible).",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "id", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "CreateTenantOnboardingRequest",
+      "responses": {
+        "200": "echo payload (BuildUpdateEchoPayload)",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - updates existing draft",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/validate-code",
+      "method": "POST",
+      "path": "/api/tenants/validate-code",
+      "tag": "Tenants",
+      "summary": "Validates whether a tenant code is available.",
+      "auth": "AllowAnonymous (CONTRACT_DRIFT CD-001: Swagger shows global Bearer)",
+      "parameters": [],
+      "request_body": "CheckTenantCodeRequest { code: string }",
+      "responses": {
+        "200": "ApiResponse<TenantCodeAvailabilityResponse> envelope (SWAGGER_GAP SG-001: no schema in Swagger)"
+      },
+      "inverse_operation": "NONE - read-only",
+      "coverage_status": "AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|GET|/api/tenants/{id}",
+      "method": "GET",
+      "path": "/api/tenants/{id}",
+      "tag": "Tenants",
+      "summary": "Returns a single onboarding request by GUID ID.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "id", "in": "path", "required": true, "type": "string (guid)"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "ApiResponse<TenantOnboardingResponse>",
+        "404": "ApiResponse"
+      },
+      "inverse_operation": "NONE - read-only",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|PUT|/api/tenants/{id}",
+      "method": "PUT",
+      "path": "/api/tenants/{id}",
+      "tag": "Tenants",
+      "summary": "Updates an existing onboarding request by GUID ID.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "id", "in": "path", "required": true, "type": "string (guid)"}
+      ],
+      "request_body": "UpdateTenantOnboardingRequest",
+      "responses": {
+        "200": "echo payload (BuildUpdateEchoPayload)",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - updates existing record",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|DELETE|/api/tenants/{id}",
+      "method": "DELETE",
+      "path": "/api/tenants/{id}",
+      "tag": "Tenants",
+      "summary": "Deletes an onboarding request by GUID ID.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "id", "in": "path", "required": true, "type": "string (guid)"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "ApiResponse",
+        "404": "ApiResponse",
+        "400": "ApiResponse"
+      },
+      "inverse_operation": "NONE - is the cleanup operation",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|GET|/api/tenants/{requestnumber}",
+      "method": "GET",
+      "path": "/api/tenants/{requestNumber}",
+      "tag": "Tenants",
+      "summary": "Returns a single onboarding request by request number.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "TenantRequestResponse (observed envelope)",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - read-only",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|PUT|/api/tenants/{requestnumber}",
+      "method": "PUT",
+      "path": "/api/tenants/{requestNumber}",
+      "tag": "Tenants",
+      "summary": "Updates an existing onboarding request by request number (UI compatibility).",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "UpdateTenantOnboardingRequest",
+      "responses": {
+        "200": "echo payload (BuildUpdateEchoPayload)",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - updates existing record",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/approve",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/approve",
+      "tag": "Tenants",
+      "summary": "Approves a submitted onboarding request (Submitted -> Approved).",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "ApproveRequest { notes: string? }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/cancel",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/cancel",
+      "tag": "Tenants",
+      "summary": "Cancels an onboarding request.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "CancelRequest { reason: string, additionalReason: string?, notes: string }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|PATCH|/api/tenants/{requestnumber}/checklist",
+      "method": "PATCH",
+      "path": "/api/tenants/{requestNumber}/checklist",
+      "tag": "Tenants",
+      "summary": "Updates the provisioning checklist for an onboarding request.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "UpdateChecklistRequest { checklist: ChecklistItemDto[] }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - updates checklist state",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/hold",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/hold",
+      "tag": "Tenants",
+      "summary": "Places an onboarding request on hold.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "PlaceOnHoldRequest { reason: string, additionalReason: string?, notes: string, resumeDate: string? }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "tenant|POST|/api/tenants/{requestnumber}/resume",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/mark-failed",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/mark-failed",
+      "tag": "Tenants",
+      "summary": "Marks an onboarding request as failed.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "MarkFailedRequest { reason: string, additionalReason: string?, notes: string?, failedStage: string? }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/mark-live",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/mark-live",
+      "tag": "Tenants",
+      "summary": "Marks an onboarding request as live.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "TenantRequestResponse",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/mark-ready",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/mark-ready",
+      "tag": "Tenants",
+      "summary": "Marks an onboarding request as ready.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|PATCH|/api/tenants/{requestnumber}/prov-notes",
+      "method": "PATCH",
+      "path": "/api/tenants/{requestNumber}/prov-notes",
+      "tag": "Tenants",
+      "summary": "Saves provisioning notes for an onboarding request.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "SaveProvisioningNotesRequest { notes: string }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - updates notes, no rollback API",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/provision",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/provision",
+      "tag": "Tenants",
+      "summary": "Starts provisioning for an onboarding request.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "StartProvisioningRequest { owner: string, notes: string?, provAttempt: int? }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - provisioning lifecycle action",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/resume",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/resume",
+      "tag": "Tenants",
+      "summary": "Resumes an on-hold onboarding request.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "ResumeRequest { targetStatus: string?, notes: string? }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/retry",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/retry",
+      "tag": "Tenants",
+      "summary": "Retries provisioning for an onboarding request.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "StartProvisioningRequest { owner: string, notes: string?, provAttempt: int? }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - provisioning lifecycle action",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/return-draft",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/return-draft",
+      "tag": "Tenants",
+      "summary": "Returns an onboarding request to draft status.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "ReturnToDraftRequest { reason: string }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - lifecycle state change",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|GET|/api/tenants/{requestnumber}/status",
+      "method": "GET",
+      "path": "/api/tenants/{requestNumber}/status",
+      "tag": "Tenants",
+      "summary": "Returns the current status of an onboarding request by request number.",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - read-only",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/submit",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/submit",
+      "tag": "Tenants",
+      "summary": "Submits an onboarding request (Draft -> Submitted).",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": null,
+      "responses": {
+        "200": "TenantRequestResponse",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "tenant|POST|/api/tenants/{requestnumber}/return-draft",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|POST|/api/tenants/{requestnumber}/verify-customer-login",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/verify-customer-login",
+      "tag": "Tenants",
+      "summary": "Verifies customer login credentials for a tenant in Ready status (PLN-14158).",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "VerifyCustomerLoginRequest { email: string, username: string, password: string }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - verification action",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    },
+    {
+      "key": "tenant|PATCH|/api/tenants/{requestnumber}/verify-url",
+      "method": "PATCH",
+      "path": "/api/tenants/{requestNumber}/verify-url",
+      "tag": "Tenants",
+      "summary": "Verifies an application URL for a tenant in Ready status (PLN-14151).",
+      "auth": "Bearer",
+      "parameters": [
+        {"name": "requestNumber", "in": "path", "required": true, "type": "string"}
+      ],
+      "request_body": "VerifyUrlRequest { appId: string }",
+      "responses": {
+        "200": "TenantRequestResponse",
+        "400": "{message: string}",
+        "404": "{message: string}"
+      },
+      "inverse_operation": "NONE - verification action",
+      "coverage_status": "NOT_AUTOMATED",
+      "owner": "Madhu"
+    }
+  ]
+}

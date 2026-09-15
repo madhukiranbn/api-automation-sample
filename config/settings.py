@@ -52,6 +52,23 @@ class Config:
         ).rstrip("/")
 
         # ------------------------------------------------------------------
+        # Tenant Onboarding Service QA
+        # ------------------------------------------------------------------
+        self.base_url_tenant_qa = os.getenv(
+            "BASE_URL_TENANT_QA",
+            "https://pickpro-tenant-onboarding-service-qa.azurewebsites.net",
+        ).rstrip("/")
+
+        # Tenant auth uses the same QA frontend auth service as PickPro.
+        # Token endpoint: /auth-api/connect/token
+        # Credentials: PICKPRO_USERNAME / PICKPRO_PASSWORD (same env vars)
+        # Client: PICKPRO_CLIENT_ID / PICKPRO_CLIENT_SECRET / PICKPRO_SCOPE
+        self.base_url_tenant_auth = os.getenv(
+            "BASE_URL_TENANT_AUTH",
+            self.base_url_frontend_qa,
+        ).rstrip("/")
+
+        # ------------------------------------------------------------------
         # Core Service QA (Event + Employee APIs)
         # ------------------------------------------------------------------
         self.base_url_core_service_qa = os.getenv(
