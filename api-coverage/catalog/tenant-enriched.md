@@ -1,6 +1,7 @@
 # Tenant Onboarding Service — Backend/xUnit Enrichment
 
 _Harvested: 2026-09-11_
+_Reconciled: 2026-09-16_
 _Swagger source: https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json_
 _Backend source: peaklogix-tenant-onboarding-service (read-only)_
 _Owner (Tenants controller): Madhu_
@@ -12,7 +13,7 @@ _Owner (Tenants controller): Madhu_
 | ID | KEY(s) | Swagger | Backend | Evidence | Impact |
 |----|--------|---------|---------|----------|--------|
 | CD-001 | tenant\|POST\|/api/tenants/validate-code | Global Bearer security | `[AllowAnonymous]` on controller action | Endpoint callable without Bearer token; 200 returned without auth | Tests do NOT assert 401 for unauthenticated requests. Both authenticated and unauthenticated 200 are verified. |
-| CD-002 | tenant\|GET\|/api/tenants/{id}, tenant\|DELETE\|/api/tenants/{id} | 200 OK for valid GUID | `GetByIdAsync(_claims.TenantId, id)` and `DeleteAsync(_claims.TenantId, id)` filter by JWT TenantId | POST /api/tenants -> 201, Location GUID -> GET/DELETE that GUID -> 404. GET by requestNumber (no TenantId filter) -> 200. Automation user's TenantId claim does not match persisted record's TenantId. | H/S/X test cases for GET by GUID and DELETE by GUID BLOCKED. N and A cases COVERED. |
+| CD-002 | tenant\|GET\|/api/tenants/{id}, tenant\|PUT\|/api/tenants/{id}, tenant\|DELETE\|/api/tenants/{id} | 200 OK for valid GUID | `GetByIdAsync/_UpdateAsync/_DeleteAsync(_claims.TenantId, id)` filter by JWT TenantId | POST /api/tenants -> 201, Location GUID -> GET/DELETE that GUID -> 404 in most cases. GET by requestNumber (no TenantId filter) -> 200. Automation user's TenantId claim does not match persisted record's TenantId in most cases. | **PARTIALLY RESOLVED (2026-09-16):** GET H-case (test_get_tenant_by_id_returns_200) is now XPASS. PUT H-case (test_update_tenant_by_id_returns_200) is now XPASS. DELETE H-case still XFAIL (4 delete-related tests still fail). All operations remain PARTIAL pending full backend fix and xfail marker removal. |
 
 ---
 
@@ -24,7 +25,7 @@ _Owner (Tenants controller): Madhu_
 | SG-002 | tenant\|GET\|/api/tenants | No 200 response schema | `{ data: array, total: int, page: int, pageSize: int, totalPages: int, statusCounts: object }` | From controller source (read-only). |
 | SG-003 | tenant\|POST\|/api/tenants | No 201 response schema | BuildCreateEchoPayload(): id (requestNumber), tenantName, tenantCode, status='Draft', createdBy, createdDate, etc. | From controller source (read-only). |
 | SG-004 | tenant\|POST\|/api/tenants/draft | No 201 response schema | Same as SG-003 (same BuildCreateEchoPayload). | From controller source (read-only). |
-| SG-005 | tenant\|GET\|/api/tenants/{id} | ApiResponse<TenantOnboardingResponse> documented | Envelope: { success, data, message, errorCode }. BLOCKED by CD-002. | Cannot verify 200 path due to TenantId scoping. |
+| SG-005 | tenant\|GET\|/api/tenants/{id} | ApiResponse<TenantOnboardingResponse> documented | Envelope: { success, data, message, errorCode }. PARTIAL — H-case now XPASS (CD-002 partially resolved). | 3 S-case tests still XFAIL. |
 | SG-006 | tenant\|GET\|/api/tenants/{requestnumber} | No 200 response schema | TenantRequestResponse: { id (requestNumber), tenantName, status, ... } | No ApiResponse wrapper; direct object return. |
 | SG-007 | tenant\|GET\|/api/tenants/{requestnumber}/status | No 200 response schema | Same as SG-006 (GetUiByRequestNumberAsync). | |
 | SG-008 | tenant\|PATCH\|/api/tenants/{requestnumber}/checklist | No 200 response schema | TenantRequestResponse: { id, tenantName, status, ... } | |
@@ -157,14 +158,41 @@ Same DTO as POST /api/tenants. Accepts empty/null fields (wizard launch pattern)
 **Controller:** `TenantsController.GetRequestById(Guid id)` — route constraint `{id:guid}`
 **Service:** `GetByIdAsync(_claims.TenantId, id, ct)` — **TenantId-scoped**
 
-**CONTRACT_DRIFT CD-002:** GetByIdAsync filters by `_claims.TenantId`. Automation user's TenantId claim does not match persisted record's TenantId. GET by GUID returns 404 for records just created by the automation user.
+**CONTRACT_DRIFT CD-002 (PARTIALLY RESOLVED 2026-09-16):**
+GetByIdAsync filters by `_claims.TenantId`. H-case test (test_get_tenant_by_id_returns_200)
+is now XPASS — backend may be partially fixed. 3 S-case tests remain XFAIL.
+N-case (nonexistent GUID returns 404) and A-case (401 without token) PASS.
 
 **Developer-derived candidate API scenarios (TenantsControllerTests.cs):**
 
 | Scenario | Case | Disposition | Reason |
 |----------|------|-------------|--------|
-| GetRequestById_WhenFound_ReturnsOk | H | BLOCKED | CD-002: TenantId scoping prevents 200 response for automation-created records |
+| GetRequestById_WhenFound_ReturnsOk | H | XPASS (CD-002 partially resolved) | H test now passes; xfail(strict=False) — will auto-promote to PASS when all xfail removed |
 | GetRequestById_WhenNotFound_ReturnsNotFound | N | COVERED | test_get_tenant_by_id_nonexistent_guid_returns_404 |
+
+**Operation state: PARTIAL** — promote to AUTOMATED_VERIFIED only when all xfail tests consistently XPASS and markers are removed.
+
+---
+
+### tenant|PUT|/api/tenants/{id} — enrichment
+
+**Controller:** `TenantsController.UpdateRequest(Guid id)` — route constraint `{id:guid}`
+**Service:** `UpdateAsync(_claims.TenantId, id, ...)` — **TenantId-scoped**
+
+**CONTRACT_DRIFT CD-002 (PARTIALLY RESOLVED 2026-09-16):**
+H-case test (test_update_tenant_by_id_returns_200) is now XPASS.
+V-case (400 validation) remains XFAIL because UpdateTenantOnboardingRequest has no [Required] fields;
+service-level VALIDATION_ERROR path unreachable until CD-002 fully resolved.
+
+**Developer-derived candidate API scenarios (TenantsControllerTests.cs):**
+
+| Scenario | Case | Disposition | Reason |
+|----------|------|-------------|--------|
+| UpdateRequest_WhenFound_ReturnsOk | H | XPASS (CD-002 partially resolved) | H test now passes |
+| UpdateRequest_WhenNotFound_ReturnsNotFound | N | COVERED | test_update_tenant_by_id_nonexistent_guid_returns_404 |
+| UpdateRequest_WhenValidationError_ReturnsBadRequest | V | XFAIL (CD-002) | No [Required] fields; service-level validation unreachable until CD-002 fully resolved |
+
+**Operation state: PARTIAL** — V-case still XFAIL; promote only after V-case passes.
 
 ---
 
@@ -173,15 +201,19 @@ Same DTO as POST /api/tenants. Accepts empty/null fields (wizard launch pattern)
 **Controller:** `TenantsController.DeleteRequest(Guid id)` — route constraint `{id:guid}`
 **Service:** `DeleteAsync(_claims.TenantId, id, ...)` — **TenantId-scoped**
 
-**CONTRACT_DRIFT CD-002:** Same TenantId scoping as GET by GUID. DELETE returns 404 for automation-created records.
+**CONTRACT_DRIFT CD-002 (STILL FAILING 2026-09-16):**
+Unlike GET/PUT, DELETE H-case has NOT become XPASS in the latest run.
+All 4 H/S tests remain XFAIL — backend returns 404 for automation-created records.
 
 **Developer-derived candidate API scenarios (TenantsControllerTests.cs):**
 
 | Scenario | Case | Disposition | Reason |
 |----------|------|-------------|--------|
-| DeleteRequest_WhenFound_ReturnsOk | H | BLOCKED | CD-002: TenantId scoping |
+| DeleteRequest_WhenFound_ReturnsOk | H | XFAIL (CD-002) | Backend returns 404 for automation-created records. NOT yet XPASS. |
 | DeleteRequest_WhenNotFound_ReturnsNotFound | N | COVERED | test_delete_tenant_nonexistent_guid_returns_404 |
-| DeleteRequest_WhenValidationError_ReturnsBadRequest | V | BLOCKED | CD-002: Cannot reach non-Draft validation path without first accessing the record |
+| DeleteRequest_WhenValidationError_ReturnsBadRequest | V | XFAIL (CD-002) | Cannot reach non-Draft validation path without first accessing the record |
+
+**Operation state: PARTIAL** — all 4 H/S tests XFAIL. Do not promote to AUTOMATED_VERIFIED.
 
 ---
 
@@ -242,24 +274,226 @@ Same DTO as POST /api/tenants. Accepts empty/null fields (wizard launch pattern)
 
 ---
 
-## Remaining Tenants KEYs (Batches 2-4) — Enrichment Summary
+### tenant|POST|/api/tenants/{requestnumber}/mark-ready — enrichment
 
-| KEY | Controller Action | DTO | Notes |
-|-----|------------------|-----|-------|
-| tenant\|PUT\|/api/tenants/draft/{id} | UpdateDraftFromUiPayload | CreateTenantOnboardingRequest | 200/400/404; NOT_FOUND -> 404, validation -> 400 |
-| tenant\|PUT\|/api/tenants/{id} | UpdateRequest | UpdateTenantOnboardingRequest | TenantId-scoped (CD-002 may apply) |
-| tenant\|PUT\|/api/tenants/{requestnumber} | UpdateRequestByRequestNumber | UpdateTenantOnboardingRequest | Not TenantId-scoped |
-| tenant\|POST\|/api/tenants/{requestnumber}/submit | Submit | none | Draft -> Submitted transition |
-| tenant\|POST\|/api/tenants/{requestnumber}/return-draft | ReturnToDraft | ReturnToDraftRequest { reason } | Requires Submitted state |
-| tenant\|POST\|/api/tenants/{requestnumber}/approve | Approve | ApproveRequest { notes? } | Requires Submitted state |
-| tenant\|POST\|/api/tenants/{requestnumber}/hold | PlaceOnHold | PlaceOnHoldRequest | Requires Submitted state |
-| tenant\|POST\|/api/tenants/{requestnumber}/resume | Resume | ResumeRequest { targetStatus?, notes? } | Requires OnHold state |
-| tenant\|POST\|/api/tenants/{requestnumber}/provision | StartProvisioning | StartProvisioningRequest | Requires Approved state |
-| tenant\|POST\|/api/tenants/{requestnumber}/retry | RetryProvisioning | StartProvisioningRequest | Requires Provisioning state |
-| tenant\|POST\|/api/tenants/{requestnumber}/mark-ready | MarkReady | none | Requires Provisioning state |
-| tenant\|POST\|/api/tenants/{requestnumber}/mark-failed | MarkFailed | MarkFailedRequest | Requires Provisioning state |
-| tenant\|POST\|/api/tenants/{requestnumber}/mark-live | MarkLive | none | Requires Ready state |
-| tenant\|POST\|/api/tenants/{requestnumber}/cancel | Cancel | CancelRequest | Multiple valid source states |
-| tenant\|PATCH\|/api/tenants/{requestnumber}/prov-notes | SaveProvNotes | SaveProvisioningNotesRequest { notes } | Any state |
-| tenant\|POST\|/api/tenants/{requestnumber}/verify-customer-login | VerifyCustomerLogin | VerifyCustomerLoginRequest { email, username, password } | Requires Ready state; controller validates required fields |
-| tenant\|PATCH\|/api/tenants/{requestnumber}/verify-url | VerifyUrl | VerifyUrlRequest { appId } | Requires Ready state; controller validates AppId required |
+**Controller:** `TenantsController.MarkReady(string requestNumber)`
+**Service:** `MarkReadyByRequestNumberAsync(requestNumber, ct)`
+
+**STALE DOCUMENTATION CORRECTED (2026-09-16):**
+Previous documentation claimed MarkReady requires Provisioning state. This is **INCORRECT**.
+Backend evidence confirms: `MarkReadyByRequestNumberAsync` obtains the tenant, resolves the
+Ready transition, sets Ready status, and returns success. There is **NO source-state Provisioning
+guard** in the implementation.
+
+**Validated QA behavior (2026-09-16):**
+- Draft → Ready: **returns 200** ✅ (test_mark_ready_tenant_api.py::test_mark_ready_tenant_returns_200_and_ready_status PASSES)
+- No Provisioning state prerequisite required.
+
+**Developer-derived candidate API scenarios:**
+
+| Scenario | Case | Disposition | Automation test |
+|----------|------|-------------|-----------------|
+| MarkReady_WhenFound_ReturnsOk (Draft→Ready) | H | COVERED | test_mark_ready_tenant_returns_200_and_ready_status |
+| MarkReady_WhenNotFound_ReturnsNotFound | N | COVERED | test_mark_ready_tenant_nonexistent_returns_404 |
+| MarkReady without auth returns 401 | A | COVERED | test_mark_ready_tenant_without_token_returns_401 |
+
+**Operation state: AUTOMATED_VERIFIED**
+
+---
+
+### tenant|POST|/api/tenants/{requestnumber}/mark-failed — enrichment
+
+**Controller:** `TenantsController.MarkFailed(string requestNumber, MarkFailedRequest)`
+**DTO:** `MarkFailedRequest { reason: string, additionalReason: string?, notes: string?, failedStage: string? }`
+
+**STALE DOCUMENTATION CORRECTED (2026-09-16):**
+Previous documentation claimed MarkFailed requires Provisioning state. This is **INCORRECT**.
+Backend evidence confirms: `MarkFailedByRequestNumberAsync` transitions to Failed status without
+a source-state Provisioning guard.
+
+**Validated QA behavior (2026-09-16):**
+- Draft → Failed: **returns 200** ✅ (test_mark_failed_tenant_api.py::test_mark_failed_tenant_returns_200_and_failed_status PASSES)
+- No Provisioning state prerequisite required.
+
+**Developer-derived candidate API scenarios:**
+
+| Scenario | Case | Disposition | Automation test |
+|----------|------|-------------|-----------------|
+| MarkFailed_WhenFound_ReturnsOk (Draft→Failed) | H | COVERED | test_mark_failed_tenant_returns_200_and_failed_status |
+| MarkFailed_WhenNotFound_ReturnsNotFound | N | COVERED | test_mark_failed_tenant_nonexistent_returns_404 |
+| MarkFailed without auth returns 401 | A | COVERED | test_mark_failed_tenant_without_token_returns_401 |
+
+**Operation state: AUTOMATED_VERIFIED**
+
+---
+
+### tenant|POST|/api/tenants/{requestnumber}/mark-live — enrichment
+
+**Controller:** `TenantsController.MarkLive(string requestNumber)`
+**Service:** `MarkLiveByRequestNumberAsync(requestNumber, ct)`
+
+**Backend evidence:** MarkLive requires Ready state. Backend returns 400 when source state is not Ready.
+
+**Lifecycle prerequisite:** mark-ready is now validated (Draft→Ready=200). Therefore the
+prerequisite for MarkLive is achievable without external provisioning infrastructure.
+
+**Current test coverage:**
+- H-case (mark-live returns 200 from Ready state): NOT COVERED — test file only covers wrong-state (returns 400), nonexistent (returns 400), and auth (401)
+- Old blocker claim ("transitively blocked by Provisioning") is **STALE** — mark-ready no longer requires Provisioning
+
+**Operation state: PARTIAL** — H-case can be added once a Ready-state prerequisite fixture is established.
+TEST_DATA_PREREQUISITE: H-case requires reaching Ready state via mark-ready (now validated).
+
+---
+
+### tenant|POST|/api/tenants/{requestnumber}/provision — enrichment
+
+**Controller:** `AutoProvisioningController.AutoProvision(string requestNumber)`
+**Route prefix:** `api/tenant-onboarding/requests`
+**Full path:** `POST /api/tenant-onboarding/requests/{requestNumber}/auto-provision`
+
+**NOTE:** The Swagger path for provision is `/api/tenants/{requestNumber}/provision` but the
+actual controller route is `/api/tenant-onboarding/requests/{requestNumber}/auto-provision`.
+The registry uses the Swagger path as canonical.
+
+**Backend evidence:** provision triggers real GitHub Actions / Terraform / database provisioning.
+Requires Approved state. Returns 404 for Draft state (wrong state).
+
+**Current test coverage:**
+- H-case: NOT COVERED — requires Approved state + authorized external provisioning pipeline
+- N-case (draft returns 404): COVERED — test_provision_tenant_draft_state_returns_404
+- N-case (nonexistent returns 404): COVERED — test_provision_tenant_nonexistent_returns_404
+- A-case (401 without auth): COVERED — test_provision_tenant_without_token_returns_401
+
+**Do NOT invoke real provisioning solely for automation coverage.**
+
+**Operation state: PARTIAL** — TEST_DATA_PREREQUISITE + EXTERNAL_INFRASTRUCTURE
+
+---
+
+### tenant|POST|/api/tenants/{requestnumber}/retry — enrichment
+
+**Controller:** `TenantsController.RetryProvisioning(string requestNumber)`
+**Backend evidence:** retry requires Provisioning state.
+
+**Current test coverage:**
+- H-case: NOT COVERED — requires Provisioning state (external infrastructure)
+- N-case (wrong state returns 404): COVERED — test_retry_tenant_wrong_state_returns_404
+- N-case (nonexistent returns 404): COVERED — test_retry_tenant_nonexistent_returns_404
+- A-case (401 without auth): COVERED — test_retry_tenant_without_token_returns_401
+
+**Operation state: PARTIAL** — TEST_DATA_PREREQUISITE
+
+---
+
+### tenant|PATCH|/api/tenants/{requestnumber}/verify-url — enrichment
+
+**Controller:** `TenantsController.VerifyUrl(string requestNumber, VerifyUrlRequest)`
+**DTO:** `VerifyUrlRequest { appId: string }`
+**Backend evidence:** requires Ready state; controller validates AppId required.
+
+**STALE DOCUMENTATION CORRECTED (2026-09-16):**
+Old claim that verify-url is "transitively blocked by Provisioning" is STALE.
+mark-ready is now validated (Draft→Ready=200), so Ready state is reachable without Provisioning.
+The remaining blocker is: H-case requires a valid appId from a provisioned tenant (real provisioning data).
+
+**Current test coverage:**
+- H-case: NOT COVERED — requires Ready state + valid appId from provisioned tenant
+- V-cases (missing/null appId returns 400): COVERED
+- N-case (wrong state returns 400): COVERED
+- N-case (nonexistent returns 404): COVERED
+- A-case (401 without auth): COVERED
+
+**Operation state: PARTIAL** — TEST_DATA_PREREQUISITE (valid appId from provisioned tenant)
+
+---
+
+### tenant|POST|/api/tenants/{requestnumber}/verify-customer-login — enrichment
+
+**Controller:** `TenantsController.VerifyCustomerLogin(string requestNumber, VerifyCustomerLoginRequest)`
+**DTO:** `VerifyCustomerLoginRequest { email: string, username: string, password: string }`
+**Backend evidence:** requires Ready state; controller validates required fields.
+
+**STALE DOCUMENTATION CORRECTED (2026-09-16):**
+Old claim that verify-customer-login is "transitively blocked by Provisioning" is STALE.
+mark-ready is now validated (Draft→Ready=200), so Ready state is reachable without Provisioning.
+The remaining blocker is: H-case requires real provisioned customer credentials.
+
+**Current test coverage:**
+- H-case: NOT COVERED — requires Ready state + real provisioned customer credentials
+- V-case (missing fields returns 400): COVERED
+- N-case (wrong state returns 400): COVERED
+- N-case (nonexistent returns 404): COVERED
+- A-case (401 without auth): COVERED
+
+**Do not fabricate credentials or provision infrastructure for coverage.**
+
+**Operation state: PARTIAL** — TEST_DATA_PREREQUISITE (real provisioned customer credentials)
+
+---
+
+## Remaining Tenants KEYs — Enrichment Summary
+
+| KEY | Controller Action | DTO | Current State | Notes |
+|-----|------------------|-----|---------------|-------|
+| tenant\|PUT\|/api/tenants/draft/{id} | UpdateDraftFromUiPayload | CreateTenantOnboardingRequest | AUTOMATED_VERIFIED | 200/400/404; all scenarios pass |
+| tenant\|PUT\|/api/tenants/{requestnumber} | UpdateRequestByRequestNumber | UpdateTenantOnboardingRequest | AUTOMATED_VERIFIED | Not TenantId-scoped; all scenarios pass |
+| tenant\|POST\|/api/tenants/{requestnumber}/submit | Submit | none | AUTOMATED_VERIFIED | Draft → Submitted transition; all scenarios pass |
+| tenant\|POST\|/api/tenants/{requestnumber}/return-draft | ReturnToDraft | ReturnToDraftRequest { reason } | AUTOMATED_VERIFIED | Requires Submitted state; all scenarios pass |
+| tenant\|POST\|/api/tenants/{requestnumber}/approve | Approve | ApproveRequest { notes? } | AUTOMATED_VERIFIED | Requires Submitted state; all scenarios pass |
+| tenant\|POST\|/api/tenants/{requestnumber}/hold | PlaceOnHold | PlaceOnHoldRequest | AUTOMATED_VERIFIED | Requires Submitted state; all scenarios pass |
+| tenant\|POST\|/api/tenants/{requestnumber}/resume | Resume | ResumeRequest { targetStatus?, notes? } | AUTOMATED_VERIFIED | Requires OnHold state; all scenarios pass |
+| tenant\|POST\|/api/tenants/{requestnumber}/cancel | Cancel | CancelRequest | AUTOMATED_VERIFIED | Multiple valid source states; all scenarios pass |
+| tenant\|PATCH\|/api/tenants/{requestnumber}/prov-notes | SaveProvNotes | SaveProvisioningNotesRequest { notes } | AUTOMATED_VERIFIED | Any state; all scenarios pass |
+
+---
+
+## Non-Tenants Tag Operations — Coverage Summary
+
+The following 32 operations (ImportDefinitions, Lookups, AuditLogs, ProvisioningStatus,
+AutoProvisioning, Root) have no test files yet and are classified NOT_AUTOMATED.
+
+| Tag | Count | Paths |
+|-----|-------|-------|
+| ImportDefinitions | 20 | /api/import-definitions/... |
+| Lookups | 6 | /api/tenant-onboarding/lookups/... |
+| AuditLogs | 2 | /api/tenant-onboarding/audit-logs/... |
+| ProvisioningStatus | 2 | /api/tenant-onboarding/requests/{requestNumber}/provisioning-status |
+| AutoProvisioning | 1 | /api/tenant-onboarding/requests/{requestNumber}/auto-provision |
+| Root | 1 | GET / |
+
+These operations are in the canonical registry with state=NOT_AUTOMATED.
+No test files exist. Implementation deferred to a future batch.
+
+---
+
+## CD-002 Reconciliation (2026-09-16)
+
+**Latest QA execution evidence (python -m pytest tests/tenant_service -v -rxX):**
+
+| Operation | XFAIL count | XPASS count | N/A-case status |
+|-----------|-------------|-------------|-----------------|
+| GET /api/tenants/{id} | 3 (S-cases) | 1 (H-case XPASS) | N+A PASS |
+| PUT /api/tenants/{id} | 1 (V-case) | 1 (H-case XPASS) | N+A PASS |
+| DELETE /api/tenants/{id} | 4 (H+S-cases) | 0 | N+A PASS |
+
+**Conclusion:**
+- GET and PUT H-cases are now XPASS → backend GetByIdAsync/UpdateAsync TenantId scoping
+  appears to be partially fixed for these operations.
+- DELETE H-case remains XFAIL → DeleteAsync TenantId scoping is NOT yet fixed.
+- All three operations remain PARTIAL pending complete fix and xfail marker removal.
+- Do NOT remove xfail markers until all xfail tests consistently XPASS and a human
+  confirms the backend fix is stable.
+- Do NOT fabricate a Jira ID. Placeholder: DEFECT-001 / CD-002 (Jira pending).
+
+---
+
+## Pending Human Decisions
+
+1. Backend team to fix `DELETE /api/tenants/{id}` TenantId scoping (CD-002 — DELETE still failing)
+2. Backend team to confirm whether `GET /api/tenants/{id}` and `PUT /api/tenants/{id}` TenantId fix is stable
+3. Once all CD-002 xfail tests consistently XPASS, remove xfail markers and promote to AUTOMATED_VERIFIED
+4. Provide a path to test mark-live H-case (needs Ready-state fixture)
+5. Confirm whether provision/retry/verify-url/verify-customer-login H-cases will ever be automated
+   given external infrastructure requirements
+6. Assign a real Jira ticket ID to replace DEFECT-001 / CD-002 (Jira pending)

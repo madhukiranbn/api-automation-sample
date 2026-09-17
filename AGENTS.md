@@ -2522,6 +2522,128 @@ python -m pytest tests/settings_service -v
 
 ---
 
+## Task: Regression Execution RCA + Remediation (16 Failures)
+**Date:** 2026-09-16
+**Regression baseline:** `16 failed, 1946 passed, 41 skipped, 44 deselected, 30 xfailed, 3 xpassed in 5488.85s`
+
+### Execution Count Analysis
+
+#### 44 Deselected
+Tests in 10 `flaggeddelete_test_*.py` files in `tests/order_service/` that carry the
+`@pytest.mark.flagged_for_deletion` marker. The regression run used a marker expression
+that excluded these tests. These files target legacy dead routes (commented out in backend,
+absent from current Swagger) and are retained for human review before retirement.
+Total tests in flagged files: 71. The 44 deselected were those matching the regression
+marker filter within those files.
+
+#### 41 Skipped
+All are conditional runtime skips triggered when QA environment prerequisites are not met:
+- **TEST_DATA_PREREQUISITE (inventory, ~21 skips):** No inventory map records, no items,
+  no carousel zones, no active zones — across `test_admin_inventorymap_crud_api.py`,
+  `test_admin_item_api.py`, `test_inventory_items_api.py`, `test_admin_itemquantity_api.py`,
+  `test_admin_inventorymap_mutations_api.py`, `test_admin_inventorymap_get_api.py`
+- **CACHE_OR_EVENTUAL_CONSISTENCY (inventory, ~6 skips):** Lookup GET endpoint has
+  server-side cache — across `test_inventory_lookup_delete_api.py`,
+  `test_inventory_lookup_update_api.py`
+- **TEST_DATA_PREREQUISITE (event/employee, ~6 skips):** No audit events, no permissions,
+  no zones — across event and employee test files
+- **TEST_DATA_PREREQUISITE (settings, ~5 skips):** No devices, no zones
+- **TEST_DATA_PREREQUISITE (tenant, ~5 skips):** `requestNumber` not available from echo payload
+- **@pytest.mark.skip (explicit, 2 skips):** `test_consolidation_settings_put_api.py` (2 tests)
+  and `test_bulkpro_menus_delete_api.py` (1 test) are statically skipped
+- **ENVIRONMENT (inventory, ~2 skips):** Inventory service unavailable (503) in
+  `test_bulkzone_available_get_api.py`
+
+#### 30 XFAILED
+All documented backend defects with `@pytest.mark.xfail`:
+- Settings persistence broken (7): Order Manager, Induction System, Induction Auto-Print-Putaway,
+  Pod Setup PUT+PATCH, Consolidation (packing list 2, validateStagingLocations, emailPickingSlip)
+- Order SERVICE CONTRACT_DRIFT (8): `GET /api/v2/orders` ignores filter/pagination params;
+  `GET /api/orders/OrderManager/tempdtnew` ignores OrderNumber filter
+- Order SERVICE BACKEND_API_DEFECT (2): `PUT /api/orders/OrderManager/order` isExecuted=false;
+  `PUT /api/orders/OrderManager/userfielddata` doesn't persist
+- Employee BACKEND_API_DEFECT (1): `POST /api/v1/group/permissions/clone` returns 500
+  (pre-existing DEF-008 — now converted to xfail in this task)
+- BulkPro BACKEND_API_DEFECT (2): `POST /api/workstations` allows unauthenticated creation;
+  `POST /api/settings/workstations/apps/{appId}` throws 500 for non-existing appId
+- Tenant DEFECT-001 (9): DELETE/GET/PUT `/api/tenants/{guid}` returns 404 for
+  automation-created records (TenantId mismatch in backend)
+
+#### 3 XPASSED (strict=False — non-strict, count as passing)
+1. `test_sort_by_order_number_asc_returns_sorted_results` — sort now works even though
+   other filters are still broken. xfail reason partially obsolete for sorting.
+2. `test_get_tenant_by_id_returns_200` — DEFECT-001 partially fixed: GET by ID now returns 200.
+3. `test_update_tenant_by_id_returns_200` — DEFECT-001 partially fixed: PUT by ID returns 200.
+   **Action:** Backend team should confirm DEFECT-001 fix scope. If GET/PUT 200 is now stable,
+   remove xfail from those 2 tests. The remaining 7 DEFECT-001 xfail tests (DELETE, field checks)
+   should remain until fully confirmed.
+
+### 16 Failures RCA + Fixes
+
+| # | Service | Test | Root Cause | Classification | Fix Applied | Final Result |
+|---|---------|------|------------|----------------|-------------|--------------|
+| 1-7 | Auth | `TestBulkProTokenAPI` (all 7) | `TOKEN_ENDPOINT = "/connect/token"` → nginx 405; correct path is `/auth-api/connect/token` on `peaklogix-logixpro-qa.azurewebsites.net` | Configuration Issue | `BulkProAuthService.TOKEN_ENDPOINT` + `BulkProTokenTestData.ENDPOINT` → `/auth-api/connect/token` | **9/9 PASSED** ✅ |
+| 8 | Auth | `test_login_with_invalid_credentials_returns_error` | Test asserted `STATUS_OK` (200) but deployed API returns 400 for invalid credentials | Automation/Test Issue (Stale Contract) | Changed assertion to `STATUS_BAD_REQUEST` (400) | **PASSED** ✅ |
+| 9 | BulkPro | `test_get_application_by_id_field_types` | `licenseKey` typed as `str` in `EXPECTED_APPLICATION_TYPES` but API returns `None` for some apps | Test Data Issue (Stale Contract) | `"licenseKey": (str, type(None))` | **PASSED** ✅ |
+| 10 | BulkPro | `test_application_field_types` | Same as #9 | Test Data Issue | Same fix | **PASSED** ✅ |
+| 11 | Employee | `test_clone_group_permissions_returns_200` | `POST /api/v1/group/permissions/clone` returns HTTP 500 (DEF-008) | Backend API Defect | `@pytest.mark.xfail(strict=True, reason="BACKEND_API_DEFECT (DEF-008)...")` | **XFAILED** ✅ |
+| 12 | Employee | `test_clone_group_permissions_is_publicly_accessible` | Same backend defect — 500 regardless of auth | Backend API Defect | `@pytest.mark.xfail(strict=True, reason="BACKEND_API_DEFECT (DEF-008)...")` | **XFAILED** ✅ |
+| 13 | Inventory | `test_get_lookup_warehouses_without_auth_returns_401` | Security defect confirmed 2026-08-18, re-confirmed 2026-09-16: endpoint returns 200 without auth | Backend API Defect (Security) | `@pytest.mark.xfail(strict=True, reason="SECURITY_DEFECT/BACKEND_API_DEFECT...")` | **XFAILED** ✅ |
+| 14 | Inventory | `test_post_scancodetype_returns_success` | `POST /api/Common/scancodetype` returns HTTP 500 — new regression since 2026-08-13 | Backend API Defect | `@pytest.mark.xfail(strict=True, reason="BACKEND_API_DEFECT regression 2026-09-16...")` | **XFAILED** ✅ |
+| 15 | Inventory | `test_post_scancodetype_persists_in_get_list` | Same backend defect — POST fails with 500 | Backend API Defect | `@pytest.mark.xfail(strict=True, reason="BACKEND_API_DEFECT regression 2026-09-16...")` | **XFAILED** ✅ |
+| 16 | Inventory | `test_clear_item_product_image_no_image_returns_200_idempotent` | `ClearItemImageAsync` queries `_db.Item` (EF Core) but items created via `POST /api/Admin/item` are in a legacy table not in `_db.Item` scope → 404 instead of 200 | Backend API Defect (table isolation) | `@pytest.mark.xfail(strict=True, reason="BACKEND_API_DEFECT: table isolation issue...")` | **XFAILED** ✅ |
+
+### Files Modified
+
+| File | Change |
+|------|--------|
+| `services/bulkpro_auth_service.py` | `TOKEN_ENDPOINT` → `/auth-api/connect/token` |
+| `test_data/auth/bulkpro_token_test_data.py` | `ENDPOINT` → `/auth-api/connect/token` |
+| `tests/auth/test_login_api.py` | `test_login_with_invalid_credentials_returns_error` → assert `STATUS_BAD_REQUEST` (400) |
+| `test_data/bulkpro_service/bulkpro_application_master_test_data.py` | `"licenseKey": (str, type(None))` |
+| `tests/employee_service/test_group_permissions_api.py` | `test_clone_group_permissions_returns_200` + `test_clone_group_permissions_is_publicly_accessible` → `xfail(strict=True)` DEF-008 |
+| `tests/inventory_service/test_common_lookup_warehouses_get_api.py` | `test_get_lookup_warehouses_without_auth_returns_401` → `xfail(strict=True)` SECURITY_DEFECT |
+| `tests/inventory_service/test_common_scancodetype_api.py` | `test_post_scancodetype_returns_success` + `test_post_scancodetype_persists_in_get_list` → `xfail(strict=True)` BACKEND_API_DEFECT |
+| `tests/inventory_service/test_product_images_lifecycle_api.py` | `test_clear_item_product_image_no_image_returns_200_idempotent` → `xfail(strict=True)` BACKEND_API_DEFECT |
+
+### Targeted Verification Results
+
+| Batch | Tests | Result |
+|-------|-------|--------|
+| Auth (fixes #1-8) | 9 | **9 PASSED** |
+| BulkPro app master (fixes #9-10) | 2 | **2 PASSED** |
+| Employee clone permissions (fixes #11-12) | 2 | **2 XFAILED** |
+| Inventory warehouse auth (fix #13) | 1 | **1 XFAILED** |
+| Inventory scancodetype (fixes #14-15) | 2 | **2 XFAILED** |
+| Inventory product image clear (fix #16) | 1 | **1 XFAILED** |
+| **Total** | **17** | **9 PASSED, 8 XFAILED, 0 FAILED** |
+
+### Backend Defects Requiring Action
+
+| Defect | Endpoint | Evidence | Action Required |
+|--------|----------|----------|-----------------|
+| DEF-008 | `POST /api/v1/group/permissions/clone` | HTTP 500 for any payload (with or without auth) | Backend team to fix unhandled exception in clone service |
+| SECURITY_DEFECT | `GET /api/common/lookup/warehouses` | Returns 200 with full data without auth token | Backend team to add `[Authorize]` or auth middleware |
+| NEW-REGRESSION-001 | `POST /api/Common/scancodetype` | HTTP 500 INTERNAL_SERVER_ERROR — was working 2026-08-13 | Backend team to investigate regression in scan code type save |
+| NEW-DEFECT-001 | `DELETE /api/ProductImages/ClearItemProductImage/{itemNumber}` | Returns 404 for items created via `POST /api/Admin/item` — EF Core `_db.Item` table isolation | Backend team to align `ClearItemImageAsync` item lookup with legacy item table |
+
+### XPASSED Tests — Recommended Follow-up
+
+| Test | xfail Reason | XPASS Evidence | Recommendation |
+|------|-------------|----------------|----------------|
+| `test_sort_by_order_number_asc_returns_sorted_results` | ORDER filter ignored | Sort now works | Keep xfail for now; remove only after full filter investigation |
+| `test_get_tenant_by_id_returns_200` | DEFECT-001 | GET returns 200 | Backend team to confirm DEFECT-001 fix scope; remove xfail if stable |
+| `test_update_tenant_by_id_returns_200` | DEFECT-001 | PUT returns 200 | Same as above |
+
+### Post-Fix Expected Regression Baseline
+With all 16 failures remediated:
+- `0 failed` (was 16)
+- `+8 xfailed` (8 new xfail defect sentinels added)
+- `+3 xpassed` (3 existing xfail now pass — non-strict, count as passing)
+- All other counts unchanged
+
+---
+
 ### Task 38 — Event Service + Employee Service — Full Reconciliation + Automation (COMPLETED)
 **Date:** 2026-09-01
 **Playbook:** `api-automation-coverage-playbook-backend-unit-cases-logic-v3-final.md`

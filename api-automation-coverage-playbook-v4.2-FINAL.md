@@ -1,6 +1,6 @@
 # PickPro 2.0 API Automation Coverage Playbook — Version 4.2 FINAL
 
-## Settings / Order / Inventory / BulkPro / Event / Employee
+## Settings / Order / Inventory / BulkPro / Event / Employee / Tenant Onboarding
 
 Agentic, re-runnable playbook for driving high-quality API automation coverage from current Swagger/OpenAPI definitions while preserving and strengthening mature pytest automation.
 
@@ -22,14 +22,15 @@ Primary hierarchy:
 
 Do not hardcode dated run state, temporary API selections, or permanently fixed coverage totals into this master playbook.
 
-Current validated framework state at the time V4.2 was prepared:
+Current validated framework state at the time V4.2 was last reconciled:
 
-- 303 canonical Swagger operations
-- 303 unique canonical operations
+- 361 canonical Swagger operations
+- 361 unique canonical operations
 - 0 duplicate canonical operations
 - Inventory: 109
 - Settings: 82
 - Employee: 50
+- Tenant Onboarding: 58
 - BulkPro: 30
 - Order: 27
 - Event: 5
@@ -49,6 +50,7 @@ bulkpro
 order
 event
 employee
+tenant
 ```
 
 Rules:
@@ -100,13 +102,14 @@ Repository paths must be relative or represented by placeholders. Do not hardcod
 Current service configuration:
 
 ```text
-Order API       -> BASE_URL_ORDER_QA
-Settings API    -> BASE_URL_SETTINGS_QA
-Inventory API   -> BASE_URL_INVENTORY_QA
-BulkPro API     -> BASE_URL_BULKPRO_QA
-Event API       -> BASE_URL_CORE_SERVICE_QA
-Employee API    -> BASE_URL_CORE_SERVICE_QA
-Auth/BFF        -> BASE_URL_FRONTEND_QA / PICKPRO_AUTH_URL
+Order API              -> BASE_URL_ORDER_QA
+Settings API           -> BASE_URL_SETTINGS_QA
+Inventory API          -> BASE_URL_INVENTORY_QA
+BulkPro API            -> BASE_URL_BULKPRO_QA
+Event API              -> BASE_URL_CORE_SERVICE_QA
+Employee API           -> BASE_URL_CORE_SERVICE_QA
+Tenant Onboarding API  -> BASE_URL_TENANT_QA
+Auth/BFF               -> BASE_URL_FRONTEND_QA / PICKPRO_AUTH_URL
 ```
 
 Common workstation configuration:
@@ -136,6 +139,39 @@ Employee -> BASE_URL_CORE_SERVICE_QA
 ```
 
 Sharing a physical host must never merge their canonical coverage identities.
+
+## 2.3 Tenant Onboarding routing rule — MANDATORY
+
+Tenant Onboarding is an independent canonical coverage service with its own dedicated host.
+
+```text
+Tenant Onboarding -> BASE_URL_TENANT_QA
+```
+
+The pytest test folder for Tenant Onboarding is `tests/tenant_service/`.
+The canonical service name in the registry is `Tenant Onboarding Service`.
+The reporting framework maps `tenant_service` folder → `Tenant Onboarding Service` via an
+explicit folder alias. Do NOT rename `tests/tenant_service/`.
+
+## 2.4 Environment QA/DEV validation rule — MANDATORY
+
+Before accepting any test evidence as QA-verified, confirm that all configured base URLs
+resolve to QA service instances, not DEV service instances.
+
+If `ENVIRONMENT=qa` is set but a base URL targets a DEV hostname:
+
+```text
+classify -> CONFIGURATION_MISMATCH / ENVIRONMENT_ROUTING_ERROR
+STOP and report the mismatch before running tests
+DO NOT accept results as QA evidence
+DO NOT weaken assertions to compensate for environment mismatch
+```
+
+Example: `BASE_URL_CORE_SERVICE_QA` pointing to `pickpro-core-service-dev.azurewebsites.net`
+when `ENVIRONMENT=qa` is a configuration error, not an API defect.
+
+This applies especially to Core Service (Event/Employee) and Tenant Onboarding Service,
+which have separate auth servers and separate user databases in DEV vs QA.
 
 ---
 
@@ -290,6 +326,7 @@ inventory
 bulkpro
 event
 employee
+tenant_onboarding
 ```
 
 Path normalization:
@@ -819,7 +856,44 @@ XPASS
 ERROR
 ```
 
+Classification rules:
+
+```text
+skipped + report.wasxfail present  -> XFAIL  (expected failure)
+passed  + report.wasxfail present  -> XPASS  (unexpected pass)
+failed  (no wasxfail)              -> FAILED
+skipped (no wasxfail)              -> SKIPPED
+setup/teardown/collection error    -> ERROR
+```
+
 A fixture/setup/teardown ERROR must never be represented as SKIP.
+
+XFAIL must never be counted as SKIP.
+
+XPASS must never be silently counted as PASS.
+
+ERROR must never be silently counted as SKIP.
+
+## 22.1 Skipped vs deselected
+
+These are distinct and must not be conflated:
+
+```text
+SKIPPED:
+  Test was selected by pytest but deliberately not executed at runtime
+  because of an explicit pytest.skip() call or a skip marker condition.
+  Counts in the execution total.
+
+DESELECTED:
+  Test was excluded from collection by a pytest marker filter or path filter
+  (e.g. pytest -m api excludes tests without the api marker).
+  Does NOT count in the execution total.
+  Deselected tests are NOT failures.
+```
+
+Deselected tests must not be treated as skipped, failed, or errors.
+
+## 22.2 Execution vs coverage separation
 
 Execution counts and API coverage are different metrics.
 
@@ -835,9 +909,28 @@ does not mean:
 300 APIs automated
 ```
 
-API automation coverage comes from canonical operation state.
+API automation coverage comes from canonical operation state in
+`api-coverage/current/operation-registry.json`.
 
-Reporting defects that misclassify execution results must be fixed in reporting/framework code rather than documented as accepted behavior.
+## 22.3 Report types
+
+The framework generates two custom reports automatically after every pytest run:
+
+```text
+pickpro_{exec_type}_execution_report_{timestamp}.html
+    -> CustomHTMLReport: per-test execution outcomes (PASS/FAIL/SKIP/XFAIL/XPASS/ERROR)
+
+pickpro_{exec_type}_automation_metrics_{timestamp}.html
+    -> CoverageMetricsReport: API coverage dashboard from operation-registry.json
+```
+
+`report.html` is the pytest-html plugin output and is generated ONLY when pytest is
+invoked with `--html=report.html --self-contained-html`. It is NOT generated by the
+custom reporting framework. A missing `report.html` is NOT a failure of the custom
+reporting framework.
+
+Reporting defects that misclassify execution results must be fixed in reporting/framework
+code rather than documented as accepted behavior.
 
 ---
 
@@ -887,13 +980,22 @@ For the current batch:
 1. collect changed/created/migrated files only
 2. execute targeted tests
 3. record passed/failed/skipped/errors/duration
-4. classify failures:
-   - automation defect
-   - test-data defect
-   - API/backend defect
-   - contract mismatch
-   - authentication/configuration
-   - environment/infrastructure
+4. classify every unexpected failure before changing any assertion or test code:
+
+   ```text
+   A. AUTOMATION_DEFECT       — test code or fixture is wrong
+   B. TEST_DATA_DEFECT        — test data is stale or incorrect
+   C. API_BACKEND_DEFECT      — backend returns wrong behavior for a valid request
+   D. CONTRACT_MISMATCH       — Swagger contract differs from observed runtime behavior
+   E. AUTHENTICATION_CONFIG   — auth/token/credential configuration issue
+   F. ENVIRONMENT_ROUTING     — ENVIRONMENT=qa but request targets DEV URL
+   G. INFRASTRUCTURE          — Azure/network/runner access restriction
+   H. TEST_DATA_PREREQUISITE  — required QA data does not exist
+   ```
+
+   Do NOT automatically change assertions after a regression failure.
+   Classify first, then fix only what is within automation ownership.
+
 5. fix only automation/test-data/framework defects within automation ownership
 6. rerun affected targeted tests
 7. never weaken assertions to make green
@@ -1135,8 +1237,9 @@ G29 Do not hardcode dated coverage baselines into this master playbook.
 
 G30 Stop after the approved batch and wait for human review.
 
-G31 Six canonical services are supported:
-    Settings, Order, Inventory, BulkPro, Event and Employee.
+G31 Seven canonical services are supported:
+    Settings, Order, Inventory, BulkPro, Event, Employee and Tenant Onboarding.
+    The Tenant Onboarding pytest folder is tests/tenant_service/ and must not be renamed.
 
 G32 api-coverage/current/operation-registry.json is the authoritative
     reconciled operation inventory consumed by coverage reporting.
@@ -1290,7 +1393,7 @@ STOP — waiting for human review before another batch.
 A V4.2 continuation run is valid only if:
 
 - ACTIVE_SERVICE is explicit
-- ACTIVE_SERVICE is one of the six canonical services
+- ACTIVE_SERVICE is one of the seven canonical services
 - current Swagger is the primary contract source
 - canonical registry integrity is preserved
 - existing tests/test_data are checked before creating files
