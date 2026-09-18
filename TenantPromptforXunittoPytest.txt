@@ -23,7 +23,7 @@ OWNER / ASSIGNED SCOPE
 ============================================================
 
 OWNER:
-Gourav Babu
+Gourav
 
 ASSIGNED_SCOPE:
 ImportDefinitions controller/tag only.
@@ -260,8 +260,8 @@ EXECUTION
 
 Work in small batches.
 
-Gourav   
-Tenants = 20      
+gourav   
+Import-Definitions = 20      
     ├── Batch 1 = 7 KEYs      
     ├── Batch 2 = 7 KEYs      
     ├── Batch 3 = 6 KEYs      

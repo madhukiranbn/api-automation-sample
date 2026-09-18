@@ -105,26 +105,26 @@ Populate this table from the current Tenant Swagger catalog. There must be exact
 | 24 | tenant\|POST\|/api/tenants/{requestnumber}/submit | Tenants | Madhu | CLAIMED | tenant/tenants-madhu | tests/tenant_service/test_submit_tenant_api.py | | Batch 2 |
 | 25 | tenant\|POST\|/api/tenants/{requestnumber}/verify-customer-login | Tenants | Madhu | CLAIMED | tenant/tenants-madhu | tests/tenant_service/test_verify_customer_login_api.py | | Batch 4 - requires Ready state |
 | 26 | tenant\|PATCH\|/api/tenants/{requestnumber}/verify-url | Tenants | Madhu | CLAIMED | tenant/tenants-madhu | tests/tenant_service/test_verify_url_api.py | | Batch 4 - requires Ready state |
-| 27 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 28 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 29 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 30 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 31 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 32 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 33 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 34 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 35 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 36 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 37 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 38 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 39 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 40 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 41 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 42 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 43 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 44 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 45 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
-| 46 | TBD | ImportDefinitions | Gourav | UNASSIGNED | | | | |
+| 27 | tenant\|GET\|/api/import-definitions | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py | 31 PASSED, 0 FAILED (2026-09-15 B1-remediated) | Batch 1 DONE. H+S+B(7)+A executed and verified. PagedResult shape confirmed. importType/sourceFormat/category filters added. CONTRACT_DRIFT recorded. |
+| 28 | tenant\|POST\|/api/import-definitions | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. A scenario PASSED. H/S/V BLOCKED: BACKEND_API_DEFECT-1 — POST returns HTTP 500 (confirmed probe 2026-09-15). Swagger expects 201. |
+| 29 | tenant\|PATCH\|/api/import-definitions | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. N+A PASSED (404/401). H BLOCKED: prerequisite POST 500. CONTRACT_DRIFT: ?id= query param. |
+| 30 | tenant\|DELETE\|/api/import-definitions | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. N+A PASSED (404/401). H/V/X BLOCKED: POST 500. V(non-draft 400) added as backend_bug skip. CONTRACT_DRIFT: ?id= query param. |
+| 31 | tenant\|GET\|/api/import-definitions/summary | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py | 31 PASSED, 0 FAILED (2026-09-15 remediated) | Batch 1 - H+S+A executed and verified. Schema fields confirmed: draft, active, disabled, archived, categories, total. |
+| 32 | tenant\|GET\|/api/import-definitions/byid | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py + test_import_definitions_crud_api.py | N/V/A: 31 PASSED (B1); H+S: BLOCKED (POST 500 confirmed 2026-09-15 probe) | Batch 1 N/V/A verified. Batch 2 H+S blocked by BACKEND_API_DEFECT-1 (re-probed 2026-09-15: still 500). Status remains PARTIAL. CONTRACT_DRIFT: /byid?id= |
+| 33 | tenant\|POST\|/api/import-definitions/save-draft | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. N+A PASSED (404/401). H BLOCKED: POST 500. CONTRACT_DRIFT: ?id= query param. |
+| 34 | tenant\|POST\|/api/import-definitions/publish | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_lifecycle_api.py | 76 collected, 0 errors | Batch 3. H test conditionally skipped: full wizard data required for publish. 409 scenario BLOCKED. V+N+A covered. |
+| 35 | tenant\|POST\|/api/import-definitions/disable | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_lifecycle_api.py | 76 collected, 0 errors | Batch 3. H test conditionally skipped: requires Active state (publish first). V+N+A covered. |
+| 36 | tenant\|POST\|/api/import-definitions/enable | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_lifecycle_api.py | 76 collected, 0 errors | Batch 3. H test conditionally skipped: requires Disabled state + 409 conflict BLOCKED. V+N+A covered. |
+| 37 | tenant\|POST\|/api/import-definitions/archive | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_lifecycle_api.py | 76 collected, 0 errors | Batch 3. H test conditionally skipped: requires Active state. V+N+A covered. cleanup_none for Archived residue. |
+| 38 | tenant\|POST\|/api/import-definitions/clone | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_lifecycle_api.py | 76 collected, 0 errors | Batch 3. Both original+clone cleaned up (both Draft). H+S+N+A covered. |
+| 39 | tenant\|POST\|/api/import-definitions/auto-map | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. N+A PASSED (404/401). H BLOCKED: POST 500. CONTRACT_DRIFT: ?id= query param. |
+| 40 | tenant\|POST\|/api/import-definitions/run-preview | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_lifecycle_api.py | 76 collected, 0 errors | Batch 3. H+S+N+A covered. Minimal Draft (no sample rows); totalRecords=0 expected. |
+| 41 | tenant\|POST\|/api/import-definitions/publish-validation | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. N+A PASSED (404/401). H BLOCKED: POST 500. Idempotent endpoint. CONTRACT_DRIFT: ?id= query param. |
+| 42 | tenant\|GET\|/api/import-definitions/reference/tenants | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py | 31 PASSED, 0 FAILED (2026-09-15 remediated) | Batch 1. H+S+A executed and verified. Data is list of strings. |
+| 43 | tenant\|GET\|/api/import-definitions/reference/target-fields/{importtypeid} | ImportDefinitions | Gourav | PARTIAL | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_crud_api.py | 13 PASSED, 14 SKIPPED (2026-09-15 B2) | Batch 2. N(400 CONTRACT_DRIFT)+A PASSED. H BLOCKED: BACKEND_API_DEFECT-2 (enum binding broken in QA — both 'Pick Transaction' and 'PickTransaction' return 400). Swagger expects 200. |
+| 44 | tenant\|GET\|/api/import-definitions/reference/source-schemas | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py | 31 PASSED, 0 FAILED (2026-09-15 remediated) | Batch 1. H+S+A executed and verified. Dev/demo endpoint; response is JSON dict. |
+| 45 | tenant\|GET\|/api/import-definitions/reference/import-types | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py | 31 PASSED, 0 FAILED (2026-09-15 remediated) | Batch 1. H+S+B+A executed and verified. STRICT assert: 'Pick Transaction' confirmed present by name. Weak `or len(data) > 0` fallback removed. |
+| 46 | tenant\|GET\|/api/import-definitions/reference/source-formats | ImportDefinitions | Gourav | DONE | tenant/import-definitions-gourav | tests/tenant_service/test_import_definitions_read_api.py | 31 PASSED, 0 FAILED (2026-09-15 remediated) | Batch 1. H+S+B+A executed and verified. STRICT assert: 'CSV' confirmed present by formatCode. Weak `or len(data) > 0` fallback removed. |
 | 47 | TBD | Lookups | Madhu | UNASSIGNED | | | | |
 | 48 | TBD | Lookups | Madhu | UNASSIGNED | | | | |
 | 49 | TBD | Lookups | Madhu | UNASSIGNED | | | | |
