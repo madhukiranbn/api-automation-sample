@@ -109,6 +109,7 @@ REPORTING_SERVICES = (
     "Inventory Service",
     "Event Service",
     "Employee Service",
+    "Tenant Onboarding Service",
 )
 
 SERVICE_SLUG_TO_NAME = {
@@ -118,6 +119,12 @@ SERVICE_SLUG_TO_NAME = {
     "inventory": "Inventory Service",
     "event": "Event Service",
     "employee": "Employee Service",
+    # Tenant Onboarding Service uses "tenant_service" as its test folder.
+    # The slug "tenant_onboarding" would map to "tenant_onboarding_service"
+    # which does not match the actual folder. The explicit alias in
+    # custom_html_report._FOLDER_ALIASES handles folder detection.
+    # This slug entry maps the catalog/registry service name to the display name.
+    "tenant_onboarding": "Tenant Onboarding Service",
 }
 
 SERVICE_NAME_TO_SLUG = {
@@ -788,6 +795,11 @@ class CoverageMetricsReport:
             return "Event Service"
         if "employee_service" in nid:
             return "Employee Service"
+        # tenant_service folder maps to "Tenant Onboarding Service".
+        # The slug-derived folder would be "tenant_onboarding_service"
+        # which does not match the actual folder name.
+        if "tenant_service" in nid:
+            return "Tenant Onboarding Service"
         if "/auth/" in nid or "auth_service" in nid:
             return "Auth Support"
 
@@ -1605,10 +1617,15 @@ class CoverageMetricsReport:
         Rules applied:
           1. Strip leading/trailing whitespace and backtick/quote wrappers.
           2. Ensure a leading slash.
-          3. Strip typed route constraints: {id:guid}  {id}, {id:int}  {id}.
-          4. Normalise all path-parameter names to a common placeholder so
-             that /by-code/{workstationCode} and /by-code/{code} compare equal.
-             All {anything}  {param}.
+          3. Strip typed route constraints: {id:guid} -> {id}, {id:int} -> {id}.
+          4. PRESERVE path-parameter NAMES (lowercased) so that different
+             parameter names remain distinct canonical operations:
+               /api/tenants/{id}            -> /api/tenants/{id}
+               /api/tenants/{requestNumber} -> /api/tenants/{requestnumber}
+             {id} and {requestNumber} are DIFFERENT canonical routes and must
+             NOT collapse to the same key. This matches
+             CustomHTMLReport._normalize_registry_path so BOTH reporting
+             implementations use identical canonical identity.
           5. Lowercase the whole path.
           6. Strip annotation suffixes in parentheses: " (old)", " (BulkPro)",
              " (GETDSNAMESLIST)", etc.
@@ -1619,10 +1636,11 @@ class CoverageMetricsReport:
         # Add leading slash if missing
         if path and not path.startswith('/'):
             path = '/' + path
-        # Strip typed constraints: {name:type}  {name}
+        # Strip typed constraints: {name:type} -> {name}
+        # Parameter NAMES are intentionally preserved so distinct parameter
+        # names stay distinct canonical operations. Casing is normalised by
+        # the final .lower().
         path = re.sub(r'\{(\w+):[^}]+\}', r'{\1}', path)
-        # Normalise ALL path params to {param} for comparison
-        path = re.sub(r'\{[^}]+\}', '{param}', path)
         return path.lower()
 
     @staticmethod

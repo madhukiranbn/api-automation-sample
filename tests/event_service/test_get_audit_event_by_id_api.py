@@ -3,7 +3,7 @@ Test cases for GET Audit Event By ID API.
 
 GET /api/audit/{id}
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Response: AuditEventResponse
@@ -13,17 +13,17 @@ Response: AuditEventResponse
 TenantId is resolved from the JWT claim.
 
 Backend guard logic (AuditEndpoints.cs):
-  1. TenantId == Guid.Empty â†’ 401 Problem
-  2. id == Guid.Empty       â†’ 400 Bad Request
-  3. service returns null   â†’ 404 Not Found
-  4. service returns event  â†’ 200 OK
+  1. TenantId == Guid.Empty  401 Problem
+  2. id == Guid.Empty        400 Bad Request
+  3. service returns null    404 Not Found
+  4. service returns event   200 OK
 
 Developer xUnit scenarios (AuditEndpointsTests.cs):
-  H: GetByIdAsync_WithValidIdAndTenant_ReturnsOkWithEvent       â†’ COVERED
-  A: GetByIdAsync_WithMissingTenantId_Returns401Unauthorized    â†’ COVERED (auth test)
-  V: GetByIdAsync_WithEmptyId_ReturnsBadRequest                 â†’ COVERED
-  N: GetByIdAsync_WhenNotFound_ReturnsNotFound                  â†’ COVERED
-  A: GetByIdAsync_WithEmptyIdAndEmptyTenant_ReturnsTenantCheckFirst â†’ COVERED
+  H: GetByIdAsync_WithValidIdAndTenant_ReturnsOkWithEvent        COVERED
+  A: GetByIdAsync_WithMissingTenantId_Returns401Unauthorized     COVERED (auth test)
+  V: GetByIdAsync_WithEmptyId_ReturnsBadRequest                  COVERED
+  N: GetByIdAsync_WhenNotFound_ReturnsNotFound                   COVERED
+  A: GetByIdAsync_WithEmptyIdAndEmptyTenant_ReturnsTenantCheckFirst  COVERED
 """
 
 import uuid
@@ -40,7 +40,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -52,7 +52,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -76,7 +76,7 @@ def existing_audit_event_id(core_client: APIClient) -> str:
     items = json_data.get("items", [])
     if not items:
         pytest.skip(
-            "No audit events found for this tenant â€” "
+            "No audit events found for this tenant  "
             "cannot test GET /api/audit/{id} happy path"
         )
     return items[0]["id"]
@@ -92,7 +92,7 @@ class TestGetAuditEventByIdAPI:
     """
 
     # ------------------------------------------------------------------ #
-    # H â€” Happy path / Smoke
+    # H  Happy path / Smoke
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -122,7 +122,7 @@ class TestGetAuditEventByIdAPI:
         assert isinstance(json_data, dict), "Response must be a JSON object"
 
     # ------------------------------------------------------------------ #
-    # S â€” Schema / contract validation
+    # S  Schema / contract validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -225,7 +225,7 @@ class TestGetAuditEventByIdAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # N â€” Not Found
+    # N  Not Found
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -249,7 +249,7 @@ class TestGetAuditEventByIdAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # V â€” Validation
+    # V  Validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -263,7 +263,7 @@ class TestGetAuditEventByIdAPI:
         """V: GET with empty GUID (all zeros) returns 400.
 
         xUnit: GetByIdAsync_WithEmptyId_ReturnsBadRequest
-        Backend guard: id == Guid.Empty â†’ Results.BadRequest
+        Backend guard: id == Guid.Empty  Results.BadRequest
         """
         endpoint = EventTestData.get_audit_by_id_endpoint(
             EventTestData.NULL_GUID
@@ -296,7 +296,7 @@ class TestGetAuditEventByIdAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # A â€” Authentication
+    # A  Authentication
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -310,7 +310,7 @@ class TestGetAuditEventByIdAPI:
         """A: GET without Bearer token returns 401 or 403.
 
         xUnit: GetByIdAsync_WithMissingTenantId_Returns401Unauthorized
-        Backend guard: TenantId == Guid.Empty â†’ Results.Problem(401)
+        Backend guard: TenantId == Guid.Empty  Results.Problem(401)
         """
         random_id = str(uuid.uuid4())
         endpoint = EventTestData.get_audit_by_id_endpoint(random_id)

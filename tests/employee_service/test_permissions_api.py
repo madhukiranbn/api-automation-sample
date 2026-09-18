@@ -1,24 +1,24 @@
 """
 Test cases for Employee Permissions APIs.
 
-GET /api/v1/permission              â€” List permissions (with optional filter)
-GET /api/v1/permission/{id}         â€” Get permission by ID
-GET /api/v1/permission/by-name/{name} â€” Get permission by name
-PUT /api/v1/permission/admin-flag   â€” Set admin flag
+GET /api/v1/permission                List permissions (with optional filter)
+GET /api/v1/permission/{id}           Get permission by ID
+GET /api/v1/permission/by-name/{name} Get permission by name
+PUT /api/v1/permission/admin-flag     Set admin flag
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
-Permissions are seeded data â€” no POST/DELETE.
+Permissions are seeded data no POST/DELETE.
 PUT admin-flag modifies a permission's isAdminOnly flag.
 
 Developer xUnit scenarios (PermissionEndpointsTests.cs, PermissionServiceTests.cs):
-  H: List_ReturnsOkWithPermissions           â†’ COVERED
-  H: GetById_WithValidId_ReturnsOk           â†’ COVERED
-  N: GetById_WithNonExistingId_Returns404    â†’ COVERED
-  H: GetByName_WithValidName_ReturnsOk       â†’ COVERED
-  N: GetByName_WithNonExistingName_Returns404 â†’ COVERED
-  H: SetAdminFlag_WithValidRequest_ReturnsOk â†’ COVERED
+  H: List_ReturnsOkWithPermissions             COVERED
+  H: GetById_WithValidId_ReturnsOk             COVERED
+  N: GetById_WithNonExistingId_Returns404      COVERED
+  H: GetByName_WithValidName_ReturnsOk         COVERED
+  N: GetByName_WithNonExistingName_Returns404  COVERED
+  H: SetAdminFlag_WithValidRequest_ReturnsOk   COVERED
 """
 
 import uuid
@@ -35,7 +35,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -47,7 +47,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -67,7 +67,7 @@ def existing_permission(core_client: APIClient) -> dict:
     json_data = response.json()
     items = json_data.get("data", [])
     if not items:
-        pytest.skip("No permissions found — cannot test permission by ID/name")
+        pytest.skip("No permissions found cannot test permission by ID/name")
     # Filter to permissions whose name is safe for URL path segments
     # Avoid names with '/', '?', '#', '%' which break URL routing
     url_safe_items = [
@@ -79,7 +79,7 @@ def existing_permission(core_client: APIClient) -> dict:
         and "%" not in p["permissionName"]
     ]
     if not url_safe_items:
-        pytest.skip("No URL-safe permissions found — cannot test permission by name")
+        pytest.skip("No URL-safe permissions found cannot test permission by name")
     return url_safe_items[0]
 
 

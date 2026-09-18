@@ -3,7 +3,7 @@ Test cases for Employee Lookup API.
 
 GET /api/v1/employee/lookup
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Response: ApiResponse<IReadOnlyList<EmployeeListItemDto>>
@@ -15,10 +15,10 @@ Optional query parameters:
   - Take: integer (page size, default 500)
 
 Developer xUnit scenarios (EmployeeProfileEndpointsTests.cs):
-  H: Lookup_ReturnsOkWithEmployeeList    â†’ COVERED
-  B: Lookup_WithLastNameFilter           â†’ COVERED
-  B: Lookup_WithPagination               â†’ COVERED
-  A: Lookup_WithoutAuth_Returns401       â†’ COVERED
+  H: Lookup_ReturnsOkWithEmployeeList    COVERED
+  B: Lookup_WithLastNameFilter           COVERED
+  B: Lookup_WithPagination               COVERED
+  A: Lookup_WithoutAuth_Returns401       COVERED
 """
 
 import pytest
@@ -33,7 +33,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -45,7 +45,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -56,7 +56,7 @@ class TestEmployeeLookupAPI:
     """Tests for GET /api/v1/employee/lookup.
 
     Returns a list of employees with optional LastName filter and pagination.
-    Read-only â€” no mutations or cleanup required.
+    Read-only no mutations or cleanup required.
     """
 
     @staticmethod
@@ -72,7 +72,7 @@ class TestEmployeeLookupAPI:
         return ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------ #
-    # H â€” Happy path / Smoke
+    # H Happy path / Smoke
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -97,7 +97,7 @@ class TestEmployeeLookupAPI:
         assert isinstance(json_data, dict), "Response must be a JSON object"
 
     # ------------------------------------------------------------------ #
-    # S â€” Schema / contract validation
+    # S Schema / contract validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -144,7 +144,7 @@ class TestEmployeeLookupAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # B â€” Boundary / filter / pagination
+    # B Boundary / filter / pagination
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -200,7 +200,7 @@ class TestEmployeeLookupAPI:
         assert isinstance(json_data.get("data"), list), "data must be a list"
 
     # ------------------------------------------------------------------ #
-    # A â€” Authentication
+    # A Authentication
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api

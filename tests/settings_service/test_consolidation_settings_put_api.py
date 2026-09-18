@@ -3,7 +3,7 @@ Test cases for PUT Consolidation Settings API.
 PUT /settings/consolidation
 
 Base URL: config.base_url_bulkpro_qa
-  (https://pickpro-frontend-qa.azurewebsites.net/settings-api)
+  (https://pickpro-settings-service-qa.azurewebsites.net)
 
 Required payload fields:
   packingListDefault, verifyEachItem, packingListSort,
@@ -43,7 +43,7 @@ class TestPutConsolidationSettingsAPI:
     """Tests for PUT /settings/consolidation."""
 
     # ------------------------------------------------------------------
-    # Helper — capture current settings so tests can restore them
+    # Helper   capture current settings so tests can restore them
     # ------------------------------------------------------------------
 
     @staticmethod
@@ -68,7 +68,7 @@ class TestPutConsolidationSettingsAPI:
         }
 
     # ------------------------------------------------------------------
-    # Positive — Smoke
+    # Positive   Smoke
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -117,7 +117,7 @@ class TestPutConsolidationSettingsAPI:
             )
 
     # ------------------------------------------------------------------
-    # Positive — Response structure
+    # Positive   Response structure
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -198,7 +198,7 @@ class TestPutConsolidationSettingsAPI:
             )
 
     # ------------------------------------------------------------------
-    # Positive — Persists via GET
+    # Positive   Persists via GET
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -219,7 +219,7 @@ class TestPutConsolidationSettingsAPI:
         settings_client,
     ):
         """
-        Positive: PUT with 'Packing List 2' payload — then GET to verify all
+        Positive: PUT with 'Packing List 2' payload   then GET to verify all
         7 updatable fields are persisted correctly.
         """
         original = self._get_current_settings(settings_client)

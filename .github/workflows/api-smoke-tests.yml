@@ -1,20 +1,46 @@
-name: API Smoke Tests
+name: API Automation Smoke Tests
 
 on:
   push:
     branches:
-      - piyush-dev
+      - main
+      - Development
+      - QA
 
+  schedule:
+    - cron: "0 9 * * 1"  # Every Monday at 9:00 AM IST
+      timezone: "Asia/Kolkata"
   workflow_dispatch:
+    inputs:
+      python-version:
+        description: "Python version to use"
+        required: false
+        default: "3.11"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
 
 env:
+  PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
   ENVIRONMENT: qa
 
-  BASE_URL_QA: ${{ secrets.BASE_URL_QA }}
+  # Order Service QA
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
+
+  # Settings Service QA
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+
+  # Inventory Service QA
   BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+
+  # BulkPro Service QA
   BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
 
+  # BulkPro QA authentication/frontend
   BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
   BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
   BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
@@ -22,81 +48,142 @@ env:
   BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
   BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
 
+  # LogixPro QA authentication/frontend
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
 
-  BASE_URL_CORE_SERVICE_DEV: ${{ secrets.BASE_URL_CORE_SERVICE_DEV }}
+  # Event + Employee Core Service QA
+  BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
+
+  # Core Service authentication / LogixPro DEV
   BASE_URL_CORE_SERVICE_AUTH: ${{ secrets.BASE_URL_CORE_SERVICE_AUTH }}
   CORE_SERVICE_WSID: ${{ secrets.CORE_SERVICE_WSID }}
   CORE_SERVICE_WSNAME: ${{ secrets.CORE_SERVICE_WSNAME }}
 
+  # Authentication
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
 
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
 jobs:
+  # -------------------------------------------------------------------------
+  # Smoke tests — fast critical-path checks.
+  # -------------------------------------------------------------------------
   smoke-tests:
     name: Smoke Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, github-runner-api-automation]
+    timeout-minutes: 20
+
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+      result: ${{ steps.smoke.outcome }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check API connectivity
-        shell: bash
         run: |
-          echo "Checking service connectivity from GitHub runner..."
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-          for VAR in \
-            BASE_URL_QA \
-            BASE_URL_SETTINGS_QA \
-            BASE_URL_INVENTORY_QA \
-            BASE_URL_BULKPRO_QA \
-            BASE_URL_BULKPRO_FRONTEND_QA \
-            BULKPRO_AUTH_URL \
-            BASE_URL_FRONTEND_QA \
-            PICKPRO_AUTH_URL \
-            BASE_URL_CORE_SERVICE_DEV \
-            BASE_URL_CORE_SERVICE_AUTH
-          do
-            URL="${!VAR}"
-
-            if [ -z "$URL" ]; then
-              echo "$VAR -> NOT CONFIGURED"
-              continue
-            fi
-
-            STATUS=$(curl \
-              --connect-timeout 10 \
-              --max-time 20 \
-              -s \
-              -o /dev/null \
-              -w "%{http_code}" \
-              "$URL" || true)
-
-            echo "$VAR -> HTTP $STATUS"
-          done
-
-      - name: Run Smoke Tests
+      - name: Run smoke tests
+        id: smoke
+        continue-on-error: true
         run: |
+          mkdir -p reports
+          # JUnit XML is produced solely as machine-readable input for the
+          # GitHub Step Summary step below — it is removed before upload so
+          # the artifact only contains the human-readable HTML reports.
           python -m pytest -m smoke -v \
-            --html=reports/smoke_report.html \
-            --self-contained-html
+            --html=reports/smoke_report.html --self-contained-html \
+            --junitxml=reports/smoke_results.xml
 
-      - name: Upload Smoke HTML Report
+      - name: List report files (debug)
+        if: always()
+        run: ls -la reports/ || true
+
+      - name: Upload smoke test report
+        id: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-report
-          path: reports/
+          path: |
+            reports/smoke_report.html
+            reports/custom_summary_report_*.html
+            reports/pickpro_smoke_automation_metrics_*.html
           if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish smoke test summary
+        if: always()
+        env:
+          SUITE_NAME: Smoke Tests
+          JUNIT_XML: reports/smoke_results.xml
+          HTML_REPORT: reports/smoke_report.html
+          ARTIFACT_NAME: smoke-test-report
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python .github/scripts/publish_test_summary.py
+
+      - name: Fail job if smoke tests failed
+        if: always() && steps.smoke.outcome == 'failure'
+        run: |
+          echo "::error::Smoke tests failed. See the job summary for details."
+          exit 1
+
+  # -------------------------------------------------------------------------
+  # Aggregate summary — always runs, even if the smoke job fails.
+  # Provides a single PASS/FAIL gate at the workflow level.
+  # -------------------------------------------------------------------------
+  report-summary:
+    name: Aggregate Report
+    runs-on: ubuntu-latest
+    needs: [smoke-tests]
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: Write aggregate summary
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SMOKE_RESULT: ${{ needs.smoke-tests.result }}
+          SMOKE_ARTIFACT_URL: ${{ needs.smoke-tests.outputs.artifact-url }}
+        run: |
+          # Build a per-row artifact link. Falls back to the run-level
+          # #artifacts deep link when the per-artifact URL is unavailable
+          # (for example, when the upload step itself was skipped).
+          smoke_link="[smoke-test-report](${SMOKE_ARTIFACT_URL:-${RUN_URL}#artifacts})"
+
+          {
+            echo "# :clipboard: API Smoke Test Run — Aggregate Result"
+            echo ""
+            echo "| Suite            | Result              | Artifact          |"
+            echo "| ---              | ---                 | ---               |"
+            echo "| Smoke Tests      | ${SMOKE_RESULT}     | ${smoke_link}     |"
+            echo ""
+            echo "Detailed per-suite metrics are available in the smoke job's summary."
+            echo ""
+            echo "[:link: Open workflow run page](${RUN_URL})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gate on overall result
+        run: |
+          smoke="${{ needs.smoke-tests.result }}"
+          if [[ "$smoke" != "success" ]]; then
+            echo "::error::Smoke test suite did not succeed (smoke=$smoke)."
+            exit 1
+          fi
+          echo "Smoke test suite succeeded."

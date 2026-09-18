@@ -1,8 +1,8 @@
 """
 Test data constants and helpers for Event Service (Audit) API automation.
 
-Base URL: config.base_url_core_service_dev
-Swagger:  https://pickpro-core-service-dev.azurewebsites.net/swagger/v1/swagger.json
+Base URL: config.base_url_core_service_qa
+Swagger:  https://pickpro-core-service-qa.azurewebsites.net/swagger/v1/swagger.json
 Tag:      Audit
 
 Response shapes:
@@ -27,7 +27,7 @@ class EventTestData(APIStatusCodes):
     ENDPOINT_AUDIT_QUERY = "/api/audit"
     ENDPOINT_AUDIT_FILTER_TYPEAHEAD = "/api/audit/filter-typeahead"
 
-    # Path-param endpoints — use helpers below
+    # Path-param endpoints use helpers below
     # /api/audit/{id}
     # /api/audit/correlation/{correlationId}
 

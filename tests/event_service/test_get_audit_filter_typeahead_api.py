@@ -3,7 +3,7 @@ Test cases for GET Audit Filter Typeahead API.
 
 GET /api/audit/filter-typeahead
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Response: Array of AuditFilterDropdownItem
@@ -27,7 +27,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -38,7 +38,7 @@ def core_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 

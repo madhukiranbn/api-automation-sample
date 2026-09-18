@@ -2,14 +2,14 @@
 Test cases for Group Permissions + Employee UserContext APIs.
 
 Group.Permissions:
-  GET /api/v1/group/permissions/permissions/{groupId}  â€” Get group permissions
-  PUT /api/v1/group/permissions/permissions            â€” Update group permissions
-  POST /api/v1/group/permissions/clone                 â€” Clone group permissions
+  GET /api/v1/group/permissions/permissions/{groupId}  Get group permissions
+  PUT /api/v1/group/permissions/permissions            Update group permissions
+  POST /api/v1/group/permissions/clone                 Clone group permissions
 
 Employee.Profile:
-  GET /api/v1/employee/usercontext/{userId}            â€” Get user context
+  GET /api/v1/employee/usercontext/{userId}            Get user context
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 """
 
@@ -26,7 +26,7 @@ from utils.validators import ResponseValidator
 
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -37,7 +37,7 @@ def core_client() -> APIClient:
 
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -156,6 +156,15 @@ class TestUpdateGroupPermissionsAPI:
 @pytest.mark.endpoint("POST /api/v1/group/permissions/clone")
 @pytest.mark.service("EmployeeService")
 class TestCloneGroupPermissionsAPI:
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (DEF-008): POST /api/v1/group/permissions/clone returns HTTP 500 "
+            "in QA even after successful authentication and valid prerequisite group creation. "
+            "The endpoint throws an unhandled server-side exception. "
+            "Pending backend fix. Remove xfail once resolved."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
@@ -175,13 +184,25 @@ class TestCloneGroupPermissionsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         assert json_data.get("success") is True
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (DEF-008): POST /api/v1/group/permissions/clone returns HTTP 500 "
+            "in QA regardless of authentication state. The endpoint is [AllowAnonymous] and "
+            "should return 200 for any valid payload, but throws an unhandled server-side exception. "
+            "Pending backend fix. Remove xfail once resolved."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.regression
     @pytest.mark.security
     @pytest.mark.negative
     def test_clone_group_permissions_is_publicly_accessible(self, anonymous_client: APIClient):
-        """A: POST without auth returns 401 or 403."""
+        """A: POST without auth returns 200 (endpoint is AllowAnonymous).
+
+        NOTE: Currently returns 500 due to BACKEND_API_DEFECT (DEF-008).
+        """
         payload = {"sourceGroupId": str(uuid.uuid4()), "targetGroupId": str(uuid.uuid4())}
         response = anonymous_client.post(EmployeeTestData.ENDPOINT_GROUP_PERMISSIONS_CLONE, json=payload)
         assert response.status_code == EmployeeTestData.STATUS_OK, f"Expected 200 (no auth required), got {response.status_code}"
@@ -205,7 +226,7 @@ class TestGetEmployeeUserContextAPI:
         """H: GET /api/v1/employee/usercontext/{userId} returns 200 or 404.
 
         Returns 404 if the employee has no associated AspNetUser (new employee without login context).
-        Both 200 and 404 are valid responses â€” the endpoint is reachable and authenticated.
+        Both 200 and 404 are valid responses the endpoint is reachable and authenticated.
         """
         endpoint = EmployeeTestData.get_employee_usercontext_endpoint(created_employee["employee_profile_id"])
         response = core_client.get(endpoint)

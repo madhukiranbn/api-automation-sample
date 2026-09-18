@@ -30,8 +30,8 @@ class PickProTokenTestData:
             "PICKPRO_PASSWORD": config.password,
             "PICKPRO_CLIENT_ID": config.pickpro_client_id,
             "PICKPRO_SCOPE": config.pickpro_scope,
-            "PICKPRO_WORKSTATION_ID": config.pickpro_workstation_id,
-            "PICKPRO_WS_NAME": config.pickpro_ws_name,
+            "WORKSTATION_ID": config.pickpro_workstation_id,
+            "WS_NAME": config.pickpro_ws_name,
         }
 
         missing = [

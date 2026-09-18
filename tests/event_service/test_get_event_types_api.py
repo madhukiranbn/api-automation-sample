@@ -3,18 +3,18 @@ Test cases for GET Event Types API.
 
 GET /api/audit/event-types
 
-Base URL: config.base_url_core_service_dev
+Base URL: config.base_url_core_service_qa
 Auth:     Bearer token (JWT) via AuthService
 
 Response: Array of EventTypeDto
   [ { id: int, name: str, description: str, isActive: bool }, ... ]
 
-No tenant scoping â€” returns the global event type catalog.
+No tenant scoping  returns the global event type catalog.
 
 Developer xUnit scenarios (AuditEndpointsTests.cs):
-  H: GetAllEventTypesAsync_ReturnsOkWithEventTypes          â†’ COVERED
-  B: GetAllEventTypesAsync_WithEmptyList_ReturnsOkEmpty      â†’ COVERED (graceful empty)
-  S: GetAllEventTypesAsync_WithSingleItem_ReturnsOk          â†’ COVERED (field/type assertions)
+  H: GetAllEventTypesAsync_ReturnsOkWithEventTypes           COVERED
+  B: GetAllEventTypesAsync_WithEmptyList_ReturnsOkEmpty       COVERED (graceful empty)
+  S: GetAllEventTypesAsync_WithSingleItem_ReturnsOk           COVERED (field/type assertions)
 """
 
 import pytest
@@ -29,7 +29,7 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     auth = CoreServiceAuthService()
     token = auth.generate_token()
     client.set_auth_token(token)
@@ -41,7 +41,7 @@ def core_client() -> APIClient:
 @pytest.fixture(scope="function")
 def anonymous_client() -> APIClient:
     """Create unauthenticated Core Service API client (no Bearer token)."""
-    client = APIClient(base_url=config.base_url_core_service_dev)
+    client = APIClient(base_url=config.base_url_core_service_qa)
     yield client
     client.close()
 
@@ -70,7 +70,7 @@ class TestGetEventTypesAPI:
         return json_data
 
     # ------------------------------------------------------------------ #
-    # H â€” Happy path / Smoke
+    # H  Happy path / Smoke
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -102,7 +102,7 @@ class TestGetEventTypesAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # S â€” Schema / contract validation
+    # S  Schema / contract validation
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api
@@ -217,7 +217,7 @@ class TestGetEventTypesAPI:
         )
 
     # ------------------------------------------------------------------ #
-    # A â€” Authentication
+    # A  Authentication
     # ------------------------------------------------------------------ #
 
     @pytest.mark.api

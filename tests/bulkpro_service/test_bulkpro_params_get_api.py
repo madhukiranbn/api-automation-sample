@@ -1,12 +1,12 @@
 """
 Test cases for GET BulkPro Config Params API.
-GET /api/settings/bulkpro/config/params
+GET /api/settings/params
 
-Base URL: config.base_url_bulkpro_frontend_qa
-  (https://bulkpro-frontend-qa.azurewebsites.net/settings-api)
+Base URL: config.base_url_settings_qa
+  (https://pickpro-settings-service-qa.azurewebsites.net)
 
 Full URL resolved:
-  https://bulkpro-frontend-qa.azurewebsites.net/settings-api/settings/bulkpro/config/params
+  https://pickpro-settings-service-qa.azurewebsites.net/api/settings/params
 
 Replaces legacy PARAMLIST operation.
 
@@ -69,10 +69,10 @@ def bulkpro_client() -> APIClient:
 
 
 class TestGetBulkProParamsAPI:
-    """Tests for GET /api/settings/bulkpro/config/params."""
+    """Tests for GET /api/settings/params."""
 
     # ----------------------------------------------------------------------- #
-    # Positive — happy path
+    # Positive -
     # ----------------------------------------------------------------------- #
 
     @pytest.mark.api
@@ -203,10 +203,10 @@ class TestGetBulkProParamsAPI:
     ):
         """
         Positive: Validate data types of key fields on each param entry.
-          - paramName  → str
-          - paramDescr → str
-          - paramValue → str
-          - appName    → str
+          - paramName  -> str
+          - paramDescr -> str
+          - paramValue -> str
+          - appName    -> str
         """
         response = bulkpro_client.get(BulkProTestData.ENDPOINT_BULKPRO_PARAMS)
 
@@ -278,7 +278,7 @@ class TestGetBulkProParamsAPI:
     ):
         """
         Negative / Resilience: Passing an unrecognised query param should not
-        break the endpoint — expects 200 (params silently ignored).
+        break the endpoint.
         """
         response = bulkpro_client.get(
             BulkProTestData.ENDPOINT_BULKPRO_PARAMS,
@@ -305,7 +305,7 @@ class TestGetBulkProParamsAPI:
     @pytest.mark.negative
     def test_get_bulkpro_params_without_auth_returns_401(self):
         """
-        Security: No Authorization header — expects 401 Unauthorized or
+        Security: No Authorization header - request should be rejected.
         403 Forbidden. The params endpoint must be protected.
         """
         client = APIClient(base_url=config.base_url_bulkpro_qa)
