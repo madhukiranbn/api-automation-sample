@@ -124,15 +124,24 @@ jobs:
           SUITE_NAME: Regression Tests
           JUNIT_XML: reports/regression_results.xml
           HTML_REPORT: reports/regression_report.html
-          ARTIFACT_NAME: regression-test-report
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
 
-      - name: Annotate regression failures (non-blocking)
-        if: always() && steps.regression.outcome == 'failure'
-        run: |
-          echo "::warning::Regression tests reported failures. See the job summary and uploaded HTML report. Pipeline is intentionally not failed."
+      # ── Teams — build & send notification (success or failure) ───────────────
+      # Builds the Adaptive Card JSON with jq so per-package rows are dynamic.
+      # No external schema URLs - Power Automate rejects them.
+      - name: Notify Teams — Regression test result
+        if: always()
+        env:
+          SUITE_NAME: Regression Tests
+          TEST_RESULT: ${{ steps.regression.outcome }}
+          JUNIT_XML: reports/regression_results.xml
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
+        run: bash .github/scripts/notify_teams.sh
+
 
   # -------------------------------------------------------------------------
   # Aggregate summary — always runs, even if the regression job fails.
