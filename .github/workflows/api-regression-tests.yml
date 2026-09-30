@@ -7,8 +7,8 @@ on:
       - Development
       - QA
   schedule:
-    # Thursday 8:00 PM IST
-    - cron: "30 14 * * 4"
+    # Tuesday 8:00 AM IST
+    - cron: "30 2 * * 2"
 
     # Friday 8:00 AM IST
     - cron: "30 2 * * 5"
