@@ -116,6 +116,7 @@ _MSG_DELETE_SUCCESSFUL = "Delete Successful"
 # CONTRACT_OBSERVATION: The deployed API returns "Unable to Delete Record" for both
 # count=0 (non-existing item) and protected items. The xUnit mock used "Unable to Delete".
 _MSG_UNABLE_TO_DELETE = "Unable to Delete Record"
+#_MSG_UNABLE_TO_DELETE ="Unable to Delete"
 _MSG_UNABLE_TO_INSERT = "Unable to insert record"
 
 # Automation-owned item name for INSERT tests.
@@ -396,7 +397,7 @@ class TestInsertInventoryMapAPI:
             # Verify via GET inventorymap
             get_response = inventory_client.get(
                 _TD.ENDPOINT_ADMIN_INVENTORYMAP,
-                params={"sRow": 1, "eRow": 50},
+                params={"sRow": 1, "eRow": 500},
             )
             ResponseValidator.validate_status_code(get_response, _TD.STATUS_OK)
             get_json = ResponseValidator.validate_json_response(get_response)
