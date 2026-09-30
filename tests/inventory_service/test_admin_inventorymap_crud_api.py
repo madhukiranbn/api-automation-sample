@@ -394,9 +394,11 @@ class TestInsertInventoryMapAPI:
             assert new_map_id is not None, "INSERT failed — cannot verify persistence"
 
             # Verify via GET inventorymap
+            # eRow=500: ensures the newly inserted record is found even when
+            # QA has more than 50 existing inventory map records.
             get_response = inventory_client.get(
                 _TD.ENDPOINT_ADMIN_INVENTORYMAP,
-                params={"sRow": 1, "eRow": 50},
+                params={"sRow": 1, "eRow": 500},
             )
             ResponseValidator.validate_status_code(get_response, _TD.STATUS_OK)
             get_json = ResponseValidator.validate_json_response(get_response)

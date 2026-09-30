@@ -159,6 +159,7 @@ def pytest_runtest_makereport(item, call):
     CoverageMetricsReport.add_result(
         nodeid=report.nodeid,
         outcome=report.outcome,
+        wasxfail=wasxfail_value,
         markers=marker_names,
         endpoint=endpoint_value,
     )

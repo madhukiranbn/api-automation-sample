@@ -928,6 +928,7 @@ class CoverageMetricsReport:
         outcome: str,
         markers: list,
         endpoint: str = "",
+        wasxfail: str = "",
     ) -> None:
         """
         Record one current-run pytest result.
@@ -1036,9 +1037,7 @@ class CoverageMetricsReport:
             "endpoint": endpoint,
             "http_method": method,
             "scenarios": scenarios,
-            "outcome": str(
-                outcome
-            ).lower(),
+            "outcome": cls._resolve_outcome(str(outcome).lower(), wasxfail),
 
             "is_api": (
                 "api"
@@ -1531,15 +1530,40 @@ class CoverageMetricsReport:
     # --- #
 
     @staticmethod
+    def _resolve_outcome(outcome: str, wasxfail: str) -> str:
+        """
+        Map pytest raw outcome + wasxfail to the correct execution bucket.
+
+        pytest behavior:
+          skipped + wasxfail -> xfailed  (expected failure, did fail)
+          passed  + wasxfail -> xpassed  (expected failure, but passed)
+          all others         -> outcome as-is
+        """
+        if wasxfail and outcome == "skipped":
+            return "xfailed"
+        if wasxfail and outcome == "passed":
+            return "xpassed"
+        return outcome
+
+    @staticmethod
     def _aggregate(records: list) -> dict:
         """Aggregate a list of result dicts into totals."""
         total   = len(records)
         passed  = sum(1 for r in records if r["outcome"] == "passed")
         failed  = sum(1 for r in records if r["outcome"] == "failed")
         skipped = sum(1 for r in records if r["outcome"] == "skipped")
+        xfailed = sum(1 for r in records if r["outcome"] == "xfailed")
+        xpassed = sum(1 for r in records if r["outcome"] == "xpassed")
         pass_pct = round((passed / total) * 100, 1) if total else 0.0
-        return {"total": total, "passed": passed, "failed": failed,
-                "skipped": skipped, "pass_pct": pass_pct}
+        return {
+            "total": total,
+            "passed": passed,
+            "failed": failed,
+            "skipped": skipped,
+            "xfailed": xfailed,
+            "xpassed": xpassed,
+            "pass_pct": pass_pct,
+        }
 
     @staticmethod
     def _pct_color(pct: float) -> str:
