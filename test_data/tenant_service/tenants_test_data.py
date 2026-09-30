@@ -94,6 +94,22 @@ class TenantsTestData:
     ]
 
     # ------------------------------------------------------------------
+    # GET /api/tenants - expected item fields in each data[] element
+    # TenantRequestResponse DTO fields (read-only backend evidence).
+    # SWAGGER_GAP SG-002: item schema inferred from DTO + observed QA response.
+    # Sourced from: gourav-dev comparison (2026-09-30).
+    # ------------------------------------------------------------------
+    GET_LIST_ITEM_FIELDS = [
+        "id",
+        "tenantName",
+        "tenantCode",
+        "status",
+        "owner",
+        "createdBy",
+        "createdDate",
+    ]
+
+    # ------------------------------------------------------------------
     # POST /api/tenants and POST /api/tenants/draft
     # expected response echo payload fields
     # SWAGGER_GAP SG-003/SG-004: observed from BuildCreateEchoPayload().

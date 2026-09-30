@@ -111,6 +111,9 @@ logs/
 .venv/
 env/
 venv/
+# Bare 'env' file (no dot prefix) — also treated as a credentials/config file.
+# Prevents accidental commits of plain 'env' files containing secrets.
+/env
 ENV/
 env.bak/
 venv.bak/
