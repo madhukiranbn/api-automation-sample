@@ -1,5 +1,4 @@
 # Tenant API Automation Ownership
-
 > **Purpose:** Prevent duplicate Tenant API automation work when multiple engineers/agents work in parallel.
 >
 > **Rulebook:** `api-automation-coverage-playbook-backend-unit-cases-logic-v4-final.md`
