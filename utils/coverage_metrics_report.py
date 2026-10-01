@@ -3108,30 +3108,6 @@ class CoverageMetricsReport:
             <div class="kpi-label">Automated &amp; Verified APIs</div>
         </div>
 
-        <div class="kpi-card" style="border-top-color:{_BLUE}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_BLUE}">{partial}</div>
-            <div class="kpi-label">Partial APIs</div>
-        </div>
-
-        <div class="kpi-card" style="border-top-color:{_RED}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_RED}">{blocked}</div>
-            <div class="kpi-label">Blocked APIs</div>
-        </div>
-
-        <div class="kpi-card" style="border-top-color:{_AMBER}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_AMBER}">{not_automated}</div>
-            <div class="kpi-label">Not Automated APIs</div>
-        </div>
-
-        <div class="kpi-card" style="border-top-color:{_ORANGE}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_ORANGE}">{pending_work}</div>
-            <div class="kpi-label">Pending Work</div>
-        </div>
-
         <div class="kpi-card" style="border-top-color:{api_pct_color}">
             <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{api_pct_color}">{coverage_display}</div>
@@ -3198,10 +3174,8 @@ class CoverageMetricsReport:
         # ---
         if coverage_complete:
             coverage_note = (
-                f"Arithmetic gate: <strong>{automated_verified} Automated + "
-                f"{partial} Partial + {blocked} Blocked + "
-                f"{not_automated} Not Automated = "
-                f"{known_swagger_ops} Swagger operations [OK]</strong>"
+                f"<strong>{automated_verified} of {known_swagger_ops} "
+                f"Swagger operations are Automated &amp; Verified [OK]</strong>"
             )
         else:
             coverage_note = (
@@ -4472,7 +4446,7 @@ class CoverageMetricsReport:
         # Test-case coverage section intentionally not rendered.
         # API coverage is operation-based and comes from the canonical registry.
         sec3b = ""
-        sec3c = cls._build_section3c()
+        sec3c = ""
         sec4  = cls._build_section4(results)
         sec5  = cls._build_section5(results)
         sec6  = cls._build_section6(results)
@@ -4483,7 +4457,6 @@ class CoverageMetricsReport:
             ("sec1",  " Execution Summary"),
             ("sec2",  " Automation Coverage"),
             ("sec3",  " Service Coverage"),
-            ("sec3c", " API Inventory"),
             ("sec4",  " Endpoint Coverage"),
             ("sec5",  " Scenario Coverage"),
             ("sec6",  " HTTP Methods"),
