@@ -8,7 +8,10 @@ from config.settings import config
 class BulkProTokenTestData:
     """BulkPro Token API test data."""
 
-    ENDPOINT = "/connect/token"
+    # BulkPro auth is served through the PickPro Frontend QA / BFF.
+    # The OpenIddict token endpoint is at /auth-api/connect/token on that host.
+    # /connect/token directly returns nginx 405 Not Allowed.
+    ENDPOINT = "/auth-api/connect/token"
 
     # Expected Status Codes
     STATUS_OK = 200

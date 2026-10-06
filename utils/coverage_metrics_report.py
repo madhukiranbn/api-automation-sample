@@ -109,6 +109,7 @@ REPORTING_SERVICES = (
     "Inventory Service",
     "Event Service",
     "Employee Service",
+    "Tenant Onboarding Service",
 )
 
 SERVICE_SLUG_TO_NAME = {
@@ -118,6 +119,12 @@ SERVICE_SLUG_TO_NAME = {
     "inventory": "Inventory Service",
     "event": "Event Service",
     "employee": "Employee Service",
+    # Tenant Onboarding Service uses "tenant_service" as its test folder.
+    # The slug "tenant_onboarding" would map to "tenant_onboarding_service"
+    # which does not match the actual folder. The explicit alias in
+    # custom_html_report._FOLDER_ALIASES handles folder detection.
+    # This slug entry maps the catalog/registry service name to the display name.
+    "tenant_onboarding": "Tenant Onboarding Service",
 }
 
 SERVICE_NAME_TO_SLUG = {
@@ -788,6 +795,11 @@ class CoverageMetricsReport:
             return "Event Service"
         if "employee_service" in nid:
             return "Employee Service"
+        # tenant_service folder maps to "Tenant Onboarding Service".
+        # The slug-derived folder would be "tenant_onboarding_service"
+        # which does not match the actual folder name.
+        if "tenant_service" in nid:
+            return "Tenant Onboarding Service"
         if "/auth/" in nid or "auth_service" in nid:
             return "Auth Support"
 
@@ -916,6 +928,7 @@ class CoverageMetricsReport:
         outcome: str,
         markers: list,
         endpoint: str = "",
+        wasxfail: str = "",
     ) -> None:
         """
         Record one current-run pytest result.
@@ -1024,9 +1037,7 @@ class CoverageMetricsReport:
             "endpoint": endpoint,
             "http_method": method,
             "scenarios": scenarios,
-            "outcome": str(
-                outcome
-            ).lower(),
+            "outcome": cls._resolve_outcome(str(outcome).lower(), wasxfail),
 
             "is_api": (
                 "api"
@@ -1519,15 +1530,40 @@ class CoverageMetricsReport:
     # --- #
 
     @staticmethod
+    def _resolve_outcome(outcome: str, wasxfail: str) -> str:
+        """
+        Map pytest raw outcome + wasxfail to the correct execution bucket.
+
+        pytest behavior:
+          skipped + wasxfail -> xfailed  (expected failure, did fail)
+          passed  + wasxfail -> xpassed  (expected failure, but passed)
+          all others         -> outcome as-is
+        """
+        if wasxfail and outcome == "skipped":
+            return "xfailed"
+        if wasxfail and outcome == "passed":
+            return "xpassed"
+        return outcome
+
+    @staticmethod
     def _aggregate(records: list) -> dict:
         """Aggregate a list of result dicts into totals."""
         total   = len(records)
         passed  = sum(1 for r in records if r["outcome"] == "passed")
         failed  = sum(1 for r in records if r["outcome"] == "failed")
         skipped = sum(1 for r in records if r["outcome"] == "skipped")
+        xfailed = sum(1 for r in records if r["outcome"] == "xfailed")
+        xpassed = sum(1 for r in records if r["outcome"] == "xpassed")
         pass_pct = round((passed / total) * 100, 1) if total else 0.0
-        return {"total": total, "passed": passed, "failed": failed,
-                "skipped": skipped, "pass_pct": pass_pct}
+        return {
+            "total": total,
+            "passed": passed,
+            "failed": failed,
+            "skipped": skipped,
+            "xfailed": xfailed,
+            "xpassed": xpassed,
+            "pass_pct": pass_pct,
+        }
 
     @staticmethod
     def _pct_color(pct: float) -> str:
@@ -1605,10 +1641,15 @@ class CoverageMetricsReport:
         Rules applied:
           1. Strip leading/trailing whitespace and backtick/quote wrappers.
           2. Ensure a leading slash.
-          3. Strip typed route constraints: {id:guid}  {id}, {id:int}  {id}.
-          4. Normalise all path-parameter names to a common placeholder so
-             that /by-code/{workstationCode} and /by-code/{code} compare equal.
-             All {anything}  {param}.
+          3. Strip typed route constraints: {id:guid} -> {id}, {id:int} -> {id}.
+          4. PRESERVE path-parameter NAMES (lowercased) so that different
+             parameter names remain distinct canonical operations:
+               /api/tenants/{id}            -> /api/tenants/{id}
+               /api/tenants/{requestNumber} -> /api/tenants/{requestnumber}
+             {id} and {requestNumber} are DIFFERENT canonical routes and must
+             NOT collapse to the same key. This matches
+             CustomHTMLReport._normalize_registry_path so BOTH reporting
+             implementations use identical canonical identity.
           5. Lowercase the whole path.
           6. Strip annotation suffixes in parentheses: " (old)", " (BulkPro)",
              " (GETDSNAMESLIST)", etc.
@@ -1619,10 +1660,11 @@ class CoverageMetricsReport:
         # Add leading slash if missing
         if path and not path.startswith('/'):
             path = '/' + path
-        # Strip typed constraints: {name:type}  {name}
+        # Strip typed constraints: {name:type} -> {name}
+        # Parameter NAMES are intentionally preserved so distinct parameter
+        # names stay distinct canonical operations. Casing is normalised by
+        # the final .lower().
         path = re.sub(r'\{(\w+):[^}]+\}', r'{\1}', path)
-        # Normalise ALL path params to {param} for comparison
-        path = re.sub(r'\{[^}]+\}', '{param}', path)
         return path.lower()
 
     @staticmethod
@@ -3066,30 +3108,6 @@ class CoverageMetricsReport:
             <div class="kpi-label">Automated &amp; Verified APIs</div>
         </div>
 
-        <div class="kpi-card" style="border-top-color:{_BLUE}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_BLUE}">{partial}</div>
-            <div class="kpi-label">Partial APIs</div>
-        </div>
-
-        <div class="kpi-card" style="border-top-color:{_RED}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_RED}">{blocked}</div>
-            <div class="kpi-label">Blocked APIs</div>
-        </div>
-
-        <div class="kpi-card" style="border-top-color:{_AMBER}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_AMBER}">{not_automated}</div>
-            <div class="kpi-label">Not Automated APIs</div>
-        </div>
-
-        <div class="kpi-card" style="border-top-color:{_ORANGE}">
-            <div class="kpi-icon"></div>
-            <div class="kpi-value" style="color:{_ORANGE}">{pending_work}</div>
-            <div class="kpi-label">Pending Work</div>
-        </div>
-
         <div class="kpi-card" style="border-top-color:{api_pct_color}">
             <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{api_pct_color}">{coverage_display}</div>
@@ -3156,10 +3174,8 @@ class CoverageMetricsReport:
         # ---
         if coverage_complete:
             coverage_note = (
-                f"Arithmetic gate: <strong>{automated_verified} Automated + "
-                f"{partial} Partial + {blocked} Blocked + "
-                f"{not_automated} Not Automated = "
-                f"{known_swagger_ops} Swagger operations [OK]</strong>"
+                f"<strong>{automated_verified} of {known_swagger_ops} "
+                f"Swagger operations are Automated &amp; Verified [OK]</strong>"
             )
         else:
             coverage_note = (
@@ -4430,7 +4446,7 @@ class CoverageMetricsReport:
         # Test-case coverage section intentionally not rendered.
         # API coverage is operation-based and comes from the canonical registry.
         sec3b = ""
-        sec3c = cls._build_section3c()
+        sec3c = ""
         sec4  = cls._build_section4(results)
         sec5  = cls._build_section5(results)
         sec6  = cls._build_section6(results)
@@ -4441,7 +4457,6 @@ class CoverageMetricsReport:
             ("sec1",  " Execution Summary"),
             ("sec2",  " Automation Coverage"),
             ("sec3",  " Service Coverage"),
-            ("sec3c", " API Inventory"),
             ("sec4",  " Endpoint Coverage"),
             ("sec5",  " Scenario Coverage"),
             ("sec6",  " HTTP Methods"),

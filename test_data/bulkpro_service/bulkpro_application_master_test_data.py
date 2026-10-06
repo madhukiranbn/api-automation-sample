@@ -54,7 +54,7 @@ class ApplicationMasterTestData:
         "appName": str,
         "appDisplayName": str,
         "appUrl": (str, type(None)),  # CONTRACT_CLARIFICATION: nullable field
-        "licenseKey": str,
+        "licenseKey": (str, type(None)),  # CONTRACT_CLARIFICATION: nullable — some apps have no license key (e.g. BulkTransactions, Transaction)
         "isActive": bool,
         "userSecurityEnabled": bool,
         "wsSecurityEnabled": bool,

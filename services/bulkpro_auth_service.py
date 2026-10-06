@@ -13,7 +13,10 @@ from services.api_client import APIClient
 class BulkProAuthService:
     """Service for generating and caching BulkPro access token."""
 
-    TOKEN_ENDPOINT = "/connect/token"
+    # The BulkPro auth server is served through the PickPro Frontend QA / BFF.
+    # The OpenIddict token endpoint is mounted at /auth-api/connect/token on that host.
+    # Using /connect/token directly returns nginx 405 Not Allowed.
+    TOKEN_ENDPOINT = "/auth-api/connect/token"
 
     _access_token = None
     _token_expiry_time = 0

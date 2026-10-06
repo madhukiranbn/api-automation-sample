@@ -67,21 +67,29 @@ class TestLoginAPI:
     @pytest.mark.negative
     @pytest.mark.validation
     def test_login_with_invalid_credentials_returns_error(
-    self,
-    auth_client,
-):
+        self,
+        auth_client,
+    ):
+        """N: POST /api/users/login with invalid credentials returns 400.
+
+        CONTRACT_CLARIFICATION (2026-09-16): The deployed API returns HTTP 400
+        (not 200 with isExecuted=False) when credentials are invalid.
+        The response body still contains the legacy envelope with
+        isExecuted=False and responseMessage='Invalid Username or Password'.
+        """
         payload = LoginTestData.get_invalid_login_payload()
 
         response = auth_client.post(
-        LoginTestData.ENDPOINT_LOGIN,
-        json=payload,
-        cookies=LoginTestData.get_workstation_cookies(),
-    )
+            LoginTestData.ENDPOINT_LOGIN,
+            json=payload,
+            cookies=LoginTestData.get_workstation_cookies(),
+        )
 
+        # Deployed API returns 400 for invalid credentials (not 200 with isExecuted=False).
         ResponseValidator.validate_status_code(
-        response,
-        LoginTestData.STATUS_OK,
-    )
+            response,
+            LoginTestData.STATUS_BAD_REQUEST,
+        )
 
         json_data = ResponseValidator.validate_json_response(response)
 

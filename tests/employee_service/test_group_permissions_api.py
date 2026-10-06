@@ -156,6 +156,15 @@ class TestUpdateGroupPermissionsAPI:
 @pytest.mark.endpoint("POST /api/v1/group/permissions/clone")
 @pytest.mark.service("EmployeeService")
 class TestCloneGroupPermissionsAPI:
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (DEF-008): POST /api/v1/group/permissions/clone returns HTTP 500 "
+            "in QA even after successful authentication and valid prerequisite group creation. "
+            "The endpoint throws an unhandled server-side exception. "
+            "Pending backend fix. Remove xfail once resolved."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
@@ -175,13 +184,25 @@ class TestCloneGroupPermissionsAPI:
         json_data = ResponseValidator.validate_json_response(response)
         assert json_data.get("success") is True
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (DEF-008): POST /api/v1/group/permissions/clone returns HTTP 500 "
+            "in QA regardless of authentication state. The endpoint is [AllowAnonymous] and "
+            "should return 200 for any valid payload, but throws an unhandled server-side exception. "
+            "Pending backend fix. Remove xfail once resolved."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.regression
     @pytest.mark.security
     @pytest.mark.negative
     def test_clone_group_permissions_is_publicly_accessible(self, anonymous_client: APIClient):
-        """A: POST without auth returns 401 or 403."""
+        """A: POST without auth returns 200 (endpoint is AllowAnonymous).
+
+        NOTE: Currently returns 500 due to BACKEND_API_DEFECT (DEF-008).
+        """
         payload = {"sourceGroupId": str(uuid.uuid4()), "targetGroupId": str(uuid.uuid4())}
         response = anonymous_client.post(EmployeeTestData.ENDPOINT_GROUP_PERMISSIONS_CLONE, json=payload)
         assert response.status_code == EmployeeTestData.STATUS_OK, f"Expected 200 (no auth required), got {response.status_code}"

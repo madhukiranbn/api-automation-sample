@@ -107,11 +107,22 @@ def pytest_runtest_makereport(item, call):
 
     # --------------------------------------------------------
     # Custom HTML execution report
+    #
+    # Extract wasxfail so the report can distinguish
+    # xfail (expected failures) and xpass (unexpected passes)
+    # from ordinary skipped/passed outcomes.
+    #
+    # pytest sets report.wasxfail on xfail/xpass testcases:
+    #   xfail  -> outcome="skipped", wasxfail starts with "xfail"
+    #   xpass  -> outcome="passed",  wasxfail starts with "xpass"
     # --------------------------------------------------------
+
+    wasxfail_value = getattr(report, "wasxfail", "") or ""
 
     CustomHTMLReport.add_result(
         nodeid=report.nodeid,
         outcome=report.outcome,
+        wasxfail=wasxfail_value,
     )
 
     # --------------------------------------------------------
@@ -148,6 +159,7 @@ def pytest_runtest_makereport(item, call):
     CoverageMetricsReport.add_result(
         nodeid=report.nodeid,
         outcome=report.outcome,
+        wasxfail=wasxfail_value,
         markers=marker_names,
         endpoint=endpoint_value,
     )
@@ -217,6 +229,7 @@ def detect_execution_type(session) -> str:
         "inventory_service",
         "event_service",
         "employee_service",
+        "tenant_service",
     )
 
     has_service_suite = any(

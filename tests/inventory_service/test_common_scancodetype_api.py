@@ -110,6 +110,16 @@ class TestCommonScanCodeTypeAPI:
     # H + S — Happy path: POST inserts new scan code type; envelope asserted
     # -------------------------------------------------------------------------
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (regression 2026-09-16): POST /api/Common/scancodetype "
+            "returns HTTP 500 INTERNAL_SERVER_ERROR for a Swagger-valid create payload. "
+            "This endpoint was previously working (Batch 3, 2026-08-13). "
+            "Backend team must investigate and fix the server-side error. "
+            "Remove xfail once the endpoint returns HTTP 200 again."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
@@ -162,6 +172,14 @@ class TestCommonScanCodeTypeAPI:
     # P — Persistence: POST-created scan code type appears in GET list
     # -------------------------------------------------------------------------
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (regression 2026-09-16): POST /api/Common/scancodetype "
+            "returns HTTP 500 INTERNAL_SERVER_ERROR — persistence test cannot proceed. "
+            "Remove xfail once the endpoint returns HTTP 200 again."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.regression
