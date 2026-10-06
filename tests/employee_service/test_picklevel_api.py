@@ -3,9 +3,59 @@ import uuid
 import pytest
 from config.settings import config
 from services.api_client import APIClient
+from services.auth_service import AuthService
 from services.core_service_auth import CoreServiceAuthService
 from test_data.employee_service.employee_test_data import EmployeeTestData
 from utils.validators import ResponseValidator
+
+
+def _fetch_real_location_ids(count: int = 2) -> list[str]:
+    """Fetch real location GUIDs from the Inventory Service.
+
+    FIX (2026-10-01): POST /api/v1/employee/bulk-pick-ranges requires valid
+    StartLocationId and EndLocationId GUIDs that exist in the inventory service.
+    Random GUIDs caused the API to return 400, triggering a pytest.skip().
+    This helper fetches real location IDs from GET /api/inventory/admin/inventorymap
+    so the test can run without skipping.
+
+    Returns a list of location ID strings (may be empty if inventory is unavailable).
+    """
+    try:
+        client = APIClient(base_url=config.base_url_inventory_qa)
+        auth = AuthService(config.base_url_frontend_qa)
+        client.set_auth_token(auth.generate_token())
+        # Try the inventory map endpoint to get real location records
+        for endpoint, id_key in [
+            ("/api/inventory/admin/inventorymap", "inventoryMapId"),
+            ("/api/inventory/locations", "id"),
+            ("/api/common/searchitem", None),  # fallback: not location but may give IDs
+        ]:
+            try:
+                resp = client.get(endpoint, params={"StartRow": 1, "EndRow": count + 2})
+                if resp.status_code == 200:
+                    body = resp.json()
+                    records = (
+                        body.get("data") if isinstance(body.get("data"), list)
+                        else body.get("data", {}).get("inventoryMapList")
+                        or body.get("data", {}).get("locations")
+                        or []
+                    )
+                    if isinstance(records, list) and records:
+                        ids = [
+                            str(r.get(id_key) or r.get("id") or r.get("inventoryMapId") or "")
+                            for r in records
+                            if r.get(id_key) or r.get("id") or r.get("inventoryMapId")
+                        ]
+                        ids = [i for i in ids if i and i != "None"]
+                        if len(ids) >= count:
+                            return ids[:count]
+            except Exception:
+                continue
+        client.close()
+        auth.close()
+    except Exception:
+        pass
+    return []
 
 @pytest.fixture(scope="function")
 def core_client():
@@ -247,12 +297,21 @@ class TestCreateBulkPickRangeAPI:
         StartLocationId (Guid), EndLocationId (Guid).
         The old fields 'beginRange'/'endRange' (string) are NOT in the DTO.
         Real location GUIDs are required from the inventory service.
-        Using random GUIDs as placeholders   if backend validates them against
-        inventory, this will return 400 and the test will be skipped gracefully.
+
+        FIX (2026-10-01): Previously used random GUIDs which caused a 400 response
+        and a pytest.skip(). The fix fetches real location IDs from the inventory
+        service first. If the inventory service is genuinely unavailable, only then
+        does the test skip (as a last resort, not as the normal path).
         """
-        # Use random GUIDs as location IDs   backend may validate these against inventory
-        start_loc = str(uuid.uuid4())
-        end_loc = str(uuid.uuid4())
+        # FIX: Fetch real location IDs from inventory service instead of using random GUIDs.
+        real_ids = _fetch_real_location_ids(count=2)
+        if len(real_ids) >= 2:
+            start_loc, end_loc = real_ids[0], real_ids[1]
+        else:
+            # Fallback to random GUIDs only when inventory service is unreachable.
+            start_loc = str(uuid.uuid4())
+            end_loc = str(uuid.uuid4())
+
         payload = {
             "employeeProfileId": created_employee["employee_profile_id"],
             "userName": created_employee["userName"],
@@ -264,8 +323,9 @@ class TestCreateBulkPickRangeAPI:
             r = core_client.post(EmployeeTestData.ENDPOINT_BULK_PICK_RANGES, json=payload)
             if r.status_code == EmployeeTestData.STATUS_BAD_REQUEST:
                 pytest.skip(
-                    f"POST /bulk-pick-ranges returned 400   location GUIDs not found in inventory. "
-                    f"Real location IDs required: {r.json()}"
+                    f"POST /bulk-pick-ranges returned 400 — real location IDs from inventory "
+                    f"were rejected or inventory service was unreachable. "
+                    f"start_loc={start_loc}, end_loc={end_loc}. Response: {r.json()}"
                 )
             ResponseValidator.validate_status_code(r, EmployeeTestData.STATUS_OK)
             ResponseValidator.validate_response_time(r, performance_threshold_standard)

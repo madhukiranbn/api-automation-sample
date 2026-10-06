@@ -3028,6 +3028,498 @@
       "test_files": [
         "test_group_permissions_api.py"
       ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenants",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_tenants_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_create_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/draft",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_create_tenant_draft_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PUT",
+      "path": "/api/tenants/draft/{id}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_update_tenant_draft_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/validate-code",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_validate_code_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenants/{id}",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_tenant_by_id_api.py"
+      ],
+      "partial_reason": "DEFECT-001 / CD-002 (Jira pending): GetByIdAsync scopes by _claims.TenantId which does not match the automation-created record TenantId. H test (test_get_tenant_by_id_returns_200) is currently XPASS in QA — backend may be partially fixed. 3 S-case tests remain XFAIL. N-case (nonexistent GUID returns 404) and A-case (401 without token) PASS. Promote to AUTOMATED_VERIFIED once all xfail tests consistently XPASS and xfail markers are removed."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PUT",
+      "path": "/api/tenants/{id}",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_update_tenant_by_id_api.py"
+      ],
+      "partial_reason": "DEFECT-001 / CD-002 (Jira pending): UpdateAsync scopes by _claims.TenantId which does not match the automation-created record TenantId. H test (test_update_tenant_by_id_returns_200) is currently XPASS in QA — backend may be partially fixed. V-case (400 validation) remains XFAIL because UpdateTenantOnboardingRequest has no [Required] fields; service-level VALIDATION_ERROR path unreachable until CD-002 fully resolved. N-case (nonexistent GUID returns 404) and A-case (401) PASS."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "DELETE",
+      "path": "/api/tenants/{id}",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_delete_tenant_api.py"
+      ],
+      "partial_reason": "DEFECT-001 / CD-002 (Jira pending): DeleteAsync scopes by _claims.TenantId which does not match the automation-created record TenantId. All 4 H/S tests (delete returns 200, response is json, second delete returns 404, GET after delete returns 404) are XFAIL — backend returns 404 for automation-created records. N-case (nonexistent GUID returns 404) and A-case (401) PASS. Unlike GET/PUT, DELETE H-case has NOT become XPASS yet in latest run."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenants/{requestNumber}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_tenant_by_request_number_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PUT",
+      "path": "/api/tenants/{requestNumber}",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_update_tenant_by_request_number_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenants/{requestNumber}/status",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_get_tenant_status_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/submit",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_submit_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/return-draft",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_return_draft_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/approve",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_approve_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/cancel",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_cancel_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/hold",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_hold_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/resume",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_resume_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PATCH",
+      "path": "/api/tenants/{requestNumber}/checklist",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_update_checklist_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PATCH",
+      "path": "/api/tenants/{requestNumber}/prov-notes",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_prov_notes_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/mark-ready",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_mark_ready_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/mark-failed",
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_files": [
+        "test_mark_failed_tenant_api.py"
+      ]
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/mark-live",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_mark_live_tenant_api.py"
+      ],
+      "partial_reason": "TEST_DATA_PREREQUISITE: MarkLive requires Ready state. H-case (mark-live returns 200) is not covered — the test file only covers wrong-state (returns 400), nonexistent (returns 400), and auth (401) scenarios. H-case can be added once a Ready-state prerequisite fixture is established. Note: mark-ready now validated (Draft->Ready=200), so the prerequisite is achievable."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/provision",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_provision_tenant_api.py"
+      ],
+      "partial_reason": "TEST_DATA_PREREQUISITE + EXTERNAL_INFRASTRUCTURE: provision triggers real GitHub Actions / Terraform / database provisioning. H-case not covered — requires Approved state and authorized execution of external provisioning pipeline. Current tests cover: draft-state returns 404 (wrong state), nonexistent returns 404, auth (401). Do NOT invoke real provisioning solely for automation coverage."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/retry",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_retry_tenant_api.py"
+      ],
+      "partial_reason": "TEST_DATA_PREREQUISITE: retry requires Provisioning state which requires external provisioning infrastructure. H-case not covered. Current tests cover: wrong-state returns 404, nonexistent returns 404, auth (401)."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PATCH",
+      "path": "/api/tenants/{requestNumber}/verify-url",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_verify_url_api.py"
+      ],
+      "partial_reason": "TEST_DATA_PREREQUISITE: verify-url requires Ready state and a valid appId from a provisioned tenant. H-case not covered. Current tests cover: missing appId returns 400, null appId returns 400, wrong state returns 400, nonexistent returns 404, auth (401)."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenants/{requestNumber}/verify-customer-login",
+      "state": "PARTIAL",
+      "swagger_present": true,
+      "test_files": [
+        "test_verify_customer_login_api.py"
+      ],
+      "partial_reason": "TEST_DATA_PREREQUISITE: verify-customer-login requires Ready state and real provisioned customer credentials (email, username, password). H-case not covered. Do not fabricate credentials or provision infrastructure for coverage. Current tests cover: missing fields returns 400, wrong state returns 400, nonexistent returns 404, auth (401)."
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/audit-logs",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/audit-logs/by-request/{recordId}",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenant-onboarding/requests/{requestNumber}/provisioning-status",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/requests/{requestNumber}/provisioning-status",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/tenant-onboarding/requests/{requestNumber}/auto-provision",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/lookups",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/lookups/modules",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/lookups/applications",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/lookups/subscription-tiers",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/lookups/statuses",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/tenant-onboarding/lookups/contact-types",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/summary",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/byid",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "PATCH",
+      "path": "/api/import-definitions",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "DELETE",
+      "path": "/api/import-definitions",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/save-draft",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/publish",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/disable",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/enable",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/archive",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/clone",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/auto-map",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/run-preview",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "POST",
+      "path": "/api/import-definitions/publish-validation",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/reference/tenants",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/reference/target-fields/{importTypeId}",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/reference/source-schemas",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/reference/import-types",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
+    },
+    {
+      "service": "Tenant Onboarding Service",
+      "method": "GET",
+      "path": "/api/import-definitions/reference/source-formats",
+      "state": "NOT_AUTOMATED",
+      "swagger_present": true
     }
   ]
 }

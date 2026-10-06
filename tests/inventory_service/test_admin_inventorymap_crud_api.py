@@ -167,6 +167,37 @@ def _get_first_inventory_map_record(client: APIClient) -> dict | None:
     return None
 
 
+def _get_first_bulk_enabled_inventory_map_record(client: APIClient) -> dict | None:
+    """Retrieve the first inventory map record from a Bulk-enabled zone.
+
+    The RC backend DuplicateItemAsync only supports Bulk Location duplication.
+    It returns false (isExecuted=False) for any record whose zone has
+    IsBulkEnabled=false. This helper scans the first page of results and
+    returns the first record where isBulkEnabled is True.
+
+    Scans up to 50 records per page; if no bulk-enabled record is found on
+    the first page, expands to 200 records before giving up.
+
+    Returns the first matching IMModel dict, or None if unavailable.
+    """
+    for page_size in (50, 200):
+        try:
+            response = client.get(
+                _TD.ENDPOINT_ADMIN_INVENTORYMAP,
+                params={"sRow": 1, "eRow": page_size},
+            )
+            if response.status_code != _TD.STATUS_OK:
+                return None
+            j = ResponseValidator.validate_json_response(response)
+            maps = j.get("data", {}).get("inventoryMaps", [])
+            for m in maps:
+                if m.get("isBulkEnabled") is True and m.get("invMapID"):
+                    return m
+        except Exception:  # noqa: BLE001
+            return None
+    return None
+
+
 def _build_insert_payload(record: dict, item_name: str = _AUTO_ITEM_NAME) -> dict:
     """Build an InsertInventoryMapRequest payload from an existing record.
 
@@ -394,9 +425,11 @@ class TestInsertInventoryMapAPI:
             assert new_map_id is not None, "INSERT failed — cannot verify persistence"
 
             # Verify via GET inventorymap
+            # eRow=500: ensures the newly inserted record is found even when
+            # QA has more than 50 existing inventory map records.
             get_response = inventory_client.get(
                 _TD.ENDPOINT_ADMIN_INVENTORYMAP,
-                params={"sRow": 1, "eRow": 50},
+                params={"sRow": 1, "eRow": 500},
             )
             ResponseValidator.validate_status_code(get_response, _TD.STATUS_OK)
             get_json = ResponseValidator.validate_json_response(get_response)
@@ -501,25 +534,106 @@ class TestDuplicateItemAPI:
         Developer scenario: DuplicateItem_WhenValidMapID_Returns200WithUpdateSuccessful
         Disposition: COVERED
 
-        NOTE_PP: Duplicates MapID=2 (known QA record). The new record is found
-        via GET inventorymap and deleted in finally block. QA state fully restored.
+        IDEMPOTENCY DESIGN:
+        The test creates its own automation-owned source inventory map record in a
+        Bulk-enabled zone. Each run generates a unique Carousel/Row/Shelf/Bin
+        combination so the computed duplicate LocationCode is always fresh and never
+        conflicts with a soft-deleted location from a previous run.
+
+        ROOT CAUSE NOTE (2026-10-06): DuplicateItemAsync computes a new LocationCode
+        (baseCode + "01") and returns false if ANY location with that code exists —
+        including soft-deleted (IsActive=false) ones. DeleteInventoryMapAsync only
+        soft-deletes the Location row. Reusing the same source record across runs
+        causes the LocationCode conflict. Creating automation-owned source data with
+        a unique address on every run avoids this entirely.
+
+        Cleanup: DELETE both the duplicated record AND the automation-owned source
+        record in finally. QA state fully restored.
         """
-        record = _get_first_inventory_map_record(inventory_client)
-        if not record:
-            pytest.skip("No inventory map records in QA — cannot test duplicateitem.")
+        import uuid
 
-        map_id = record.get("invMapID")
-        if not map_id:
-            pytest.skip("invMapID is None — cannot test duplicateitem.")
+        # Obtain a Bulk-enabled template record to derive zone/warehouse context.
+        # Only used to get the zone code and warehouse — NOT used as the DuplicateItem source.
+        template = _get_first_bulk_enabled_inventory_map_record(inventory_client)
+        if not template:
+            pytest.skip(
+                "TEST_DATA_PREREQUISITE: No Bulk-enabled inventory map records found in QA "
+                "(isBulkEnabled=True required for zone context). "
+                "Cannot create automation-owned Bulk-enabled source record without a valid zone."
+            )
 
-        # Capture current max MapID before duplicate
-        max_id_before = _get_current_max_map_id(inventory_client)
-        new_map_id = None
+        # Generate a unique 8-char hex suffix for this run — ensures the LocationCode
+        # computed by DuplicateItemAsync (sourceCode + "01") has never existed before.
+        unique_suffix = uuid.uuid4().hex[:8].upper()
+
+        # Build an automation-owned source payload using the Bulk-enabled zone/warehouse
+        # from the template, but with UNIQUE Carousel/Row/Shelf/Bin values.
+        # The backend builds LocationCode = Zone + Carousel + Row + Shelf + Bin.
+        # Using unique address parts guarantees a fresh LocationCode on every run.
+        source_payload = {
+            "InventoryMapID": None,
+            "MasterInventoryMapID": 0,
+            "AltLight": 0,
+            "location": template.get("location", ""),
+            "LocationNumber": "",  # Let backend generate from address parts
+            "Warehouse": template.get("warehouse", ""),
+            "WarehouseId": template.get("warehouseId"),
+            "Zone": template.get("zone", ""),
+            # Unique address parts — ensure generated LocationCode is fresh every run
+            "Carousel": unique_suffix[:2],
+            "Row": unique_suffix[2:4],
+            "Shelf": unique_suffix[4:6],
+            "Bin": unique_suffix[6:8],
+            "Item": template.get("itemNumber", ""),
+            "MaxQuantity": 0,
+            "MinQuantity": 0,
+            "Cell": "",
+            "Velocity": "",
+            "UserField1": "",
+            "UserField2": "",
+            "DateSensitive": False,
+            "Dedicated": False,
+            "LaserX": 0,
+            "LaserY": 0,
+            "MasterLocation": False,
+            "ItemQuantity": 0,
+            "SerialNumber": "",
+            "LotNumber": "",
+        }
+
+        source_map_id = None
+        duplicated_map_id = None
 
         try:
+            # Step 1: Create automation-owned source record in the Bulk-enabled zone.
+            insert_response = inventory_client.post(
+                _TD.ENDPOINT_ADMIN_INVENTORYMAP,
+                json=source_payload,
+            )
+            ResponseValidator.validate_status_code(insert_response, _TD.STATUS_OK)
+            insert_json = ResponseValidator.validate_json_response(insert_response)
+
+            assert insert_json.get("isExecuted") is True, (
+                f"Setup: POST /api/Admin/inventorymap failed to create automation-owned "
+                f"source record. Response: {insert_json}"
+            )
+
+            source_data = insert_json.get("data", {})
+            assert isinstance(source_data, dict), (
+                f"Setup: Expected data dict from INSERT, got: {type(source_data).__name__}"
+            )
+            source_map_id = source_data.get("inventoryMapID")
+            assert isinstance(source_map_id, int) and source_map_id > 0, (
+                f"Setup: Expected positive int inventoryMapID from INSERT, got: {source_map_id!r}"
+            )
+
+            # Capture max MapID before duplicate so we can find the new record.
+            max_id_before = _get_current_max_map_id(inventory_client)
+
+            # Step 2: POST /api/Admin/duplicateitem using the automation-owned source.
             response = inventory_client.post(
                 _TD.ENDPOINT_ADMIN_DUPLICATEITEM,
-                json={"InventoryMapID": map_id},
+                json={"InventoryMapID": source_map_id},
             )
 
             ResponseValidator.validate_status_code(response, _TD.STATUS_OK)
@@ -532,7 +646,9 @@ class TestDuplicateItemAPI:
                 assert field in json_data, f"Missing legacy CommonModel field '{field}'"
 
             assert json_data["isExecuted"] is True, (
-                f"Expected isExecuted=True on DUPLICATE, got: {json_data.get('isExecuted')!r}"
+                f"Expected isExecuted=True on DUPLICATE of source MapID={source_map_id} "
+                f"(unique_suffix={unique_suffix}), got: {json_data.get('isExecuted')!r}. "
+                f"responseMessage: {json_data.get('responseMessage')!r}"
             )
 
             # S: responseMessage is 'Update Successful'
@@ -541,14 +657,23 @@ class TestDuplicateItemAPI:
                 f"got: {json_data.get('responseMessage')!r}"
             )
 
-            # Find the new record created by the duplicate operation
-            new_map_id = _find_new_map_id_after_duplicate(
-                inventory_client, map_id, max_id_before
+            # Find the new record created by the duplicate operation for cleanup.
+            duplicated_map_id = _find_new_map_id_after_duplicate(
+                inventory_client, source_map_id, max_id_before
             )
 
         finally:
-            if new_map_id:
-                _do_delete_inventorymap(inventory_client, new_map_id)
+            # Cleanup A: delete the duplicated record (if created).
+            # NOTE_PP: DuplicateItemAsync creates a new Location row. DeleteInventoryMapAsync
+            # soft-deletes the Location (IsActive=false). The LocationCode is permanently
+            # reserved after this. The source_payload uses a unique address every run so
+            # the computed LocationCode (sourceCode + "01") is always fresh.
+            if duplicated_map_id:
+                _do_delete_inventorymap(inventory_client, duplicated_map_id)
+
+            # Cleanup B: delete the automation-owned source record.
+            if source_map_id:
+                _do_delete_inventorymap(inventory_client, source_map_id)
 
     # -------------------------------------------------------------------------
     # A — no auth returns 401/403
