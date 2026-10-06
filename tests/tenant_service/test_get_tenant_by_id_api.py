@@ -152,7 +152,6 @@ class TestGetTenantByIdAPI:
     @pytest.mark.get
     @pytest.mark.smoke
     @pytest.mark.positive
-    @pytest.mark.xfail(reason=_CD002_REASON, strict=False)
     def test_get_tenant_by_id_returns_200(
         self,
         tenant_client: APIClient,

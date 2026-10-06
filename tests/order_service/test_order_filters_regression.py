@@ -575,14 +575,6 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_sort_by_order_number_asc_returns_sorted_results(
         self,
         order_service_client,
