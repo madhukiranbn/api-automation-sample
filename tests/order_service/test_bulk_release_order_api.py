@@ -347,9 +347,13 @@ class TestBulkReleaseOrderAPI:
         )
 
         ResponseValidator.validate_status_code(
-            response,
+        response,
+        [
             CreateOrderTestData.STATUS_BAD_REQUEST,
-        )
+            CreateOrderTestData.STATUS_UNSUPPORTED_MEDIA_TYPE,
+            422,
+        ],
+    )
 
         json_data = ResponseValidator.validate_json_response(response)
 

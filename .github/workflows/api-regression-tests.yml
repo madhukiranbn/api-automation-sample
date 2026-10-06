@@ -6,10 +6,12 @@ on:
       - main
       - Development
       - QA
-      - PLN-8559
   schedule:
-    - cron: "0 9 * * 1"  # Every Monday at 9:00 AM IST
-      timezone: "Asia/Kolkata"
+    # Tuesday 8:00 AM IST
+    - cron: "30 2 * * 2"
+
+    # Friday 8:00 AM IST
+    - cron: "30 2 * * 5"
   workflow_dispatch:
     inputs:
       python-version:
@@ -26,43 +28,32 @@ permissions:
 
 env:
   PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
+
   ENVIRONMENT: qa
 
-  # Order Service QA
+  # Order Service
   BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
 
-  # Settings Service QA
+  # Settings Service
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
 
-  # Inventory Service QA
+  # Inventory Service
   BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
 
-  # BulkPro Service QA
+  # BulkPro API (served through Settings/BulkPro configuration)
   BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
 
-  # BulkPro QA authentication/frontend
-  BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
-  BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
-  BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
-  BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
-  BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
-  BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
-
-  # LogixPro QA authentication/frontend
+  # Common QA authentication
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
 
-  # Event + Employee Core Service QA
+  # Event + Employee Core Service
   BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
 
-  # Core Service authentication / LogixPro DEV
-  BASE_URL_CORE_SERVICE_AUTH: ${{ secrets.BASE_URL_CORE_SERVICE_AUTH }}
-  CORE_SERVICE_WSID: ${{ secrets.CORE_SERVICE_WSID }}
-  CORE_SERVICE_WSNAME: ${{ secrets.CORE_SERVICE_WSNAME }}
-
-  # Authentication
+  # Common QA credentials/workstation
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  PICKPRO_CLIENT_SECRET: ${{ secrets.PICKPRO_CLIENT_SECRET }}
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
 
@@ -133,15 +124,24 @@ jobs:
           SUITE_NAME: Regression Tests
           JUNIT_XML: reports/regression_results.xml
           HTML_REPORT: reports/regression_report.html
-          ARTIFACT_NAME: regression-test-report
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
 
-      - name: Annotate regression failures (non-blocking)
-        if: always() && steps.regression.outcome == 'failure'
-        run: |
-          echo "::warning::Regression tests reported failures. See the job summary and uploaded HTML report. Pipeline is intentionally not failed."
+      # ── Teams — build & send notification (success or failure) ───────────────
+      # Builds the Adaptive Card JSON with jq so per-package rows are dynamic.
+      # No external schema URLs - Power Automate rejects them.
+      - name: Notify Teams — Regression test result
+        if: always()
+        env:
+          SUITE_NAME: Regression Tests
+          TEST_RESULT: ${{ steps.regression.outcome }}
+          JUNIT_XML: reports/regression_results.xml
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
+        run: bash .github/scripts/notify_teams.sh
+
 
   # -------------------------------------------------------------------------
   # Aggregate summary — always runs, even if the regression job fails.
