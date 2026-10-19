@@ -94,8 +94,18 @@ def created_tenant(tenant_client: APIClient) -> Generator[tuple[str, str], None,
     """
     Create an automation-owned tenant and yield (guid, request_number).
 
-    Teardown attempts DELETE by GUID first; if that fails (CD-002) falls
-    back to cancel by requestNumber so no orphan records are left.
+    GUID is extracted from the Location response header (not from the echo
+    payload 'id' field, which contains the request number REQ-...).
+
+    CD-002 NOTE (2026-09-11, revalidated 2026-10-09):
+      The echo payload 'id' field is the requestNumber (e.g. REQ-2026-...).
+      GET /api/tenants/{requestNumber} works (no TenantId filter).
+      GET /api/tenants/{guid} returns 404 (TenantId mismatch — CD-002).
+      Using the Location header GUID correctly targets the GUID route and
+      exposes the CD-002 defect in H/S tests.
+
+    Teardown: best-effort — cancel by requestNumber since DELETE by GUID
+    also fails due to CD-002.
     """
     payload = TenantsTestData.get_create_tenant_payload()
     response = tenant_client.post("/api/tenants", json=payload)
@@ -104,14 +114,31 @@ def created_tenant(tenant_client: APIClient) -> Generator[tuple[str, str], None,
         f"Response: {response.text[:300]}"
     )
     data = response.json()
-    guid = data.get("id") or data.get("data", {}).get("id")
-    request_number = data.get("requestNumber") or data.get("data", {}).get("requestNumber") or data.get("id")
-    assert guid, f"Setup failed: no 'id' in POST /api/tenants response: {data}"
-    assert request_number, f"Setup failed: no 'requestNumber' in POST /api/tenants response: {data}"
+
+    # Extract the real persisted GUID from the Location header.
+    # The echo payload 'id' is the requestNumber string, NOT the GUID.
+    location = response.headers.get("Location", "")
+    guid = None
+    if location:
+        parts = location.rstrip("/").split("/")
+        if parts:
+            guid = parts[-1]
+
+    # Fall back: if no Location header, try data fields
+    if not guid:
+        guid = data.get("data", {}).get("id") or data.get("id")
+
+    request_number = (
+        data.get("requestNumber")
+        or data.get("data", {}).get("requestNumber")
+        or data.get("id")
+    )
+    assert guid, f"Setup failed: no GUID in Location header or response: {data}"
+    assert request_number, f"Setup failed: no requestNumber in POST /api/tenants response: {data}"
 
     yield guid, request_number
 
-    # Teardown Ã¢â‚¬â€ best-effort cleanup
+    # Teardown - best-effort: cancel by requestNumber (DELETE by GUID fails due to CD-002)
     try:
         tenant_client.delete(f"/api/tenants/{guid}")
     except Exception:
@@ -152,6 +179,7 @@ class TestGetTenantByIdAPI:
     @pytest.mark.get
     @pytest.mark.smoke
     @pytest.mark.positive
+    @pytest.mark.xfail(reason=_CD002_REASON, strict=False)
     def test_get_tenant_by_id_returns_200(
         self,
         tenant_client: APIClient,
@@ -160,9 +188,11 @@ class TestGetTenantByIdAPI:
         """
         H: GET /api/tenants/{id} with valid GUID returns 200.
 
-        Unblocked 2026-09-15: test now runs with xfail(strict=False).
-        Backend currently returns 404 (CD-002). Will auto-promote to XPASS
-        when GetByIdAsync TenantId scoping is fixed.
+        xfail(strict=False): Backend returns 404 (CD-002 — TenantId mismatch).
+        AUTOMATION_DEFECT FIX (2026-10-09): fixture now uses Location header GUID
+        instead of echo payload 'id' (which was the requestNumber, not the GUID).
+        With the correct GUID, this test correctly exposes the CD-002 defect.
+        Will auto-promote to XPASS when GetByIdAsync TenantId scoping is fixed.
         Developer xUnit: GetRequestById_WhenFound_ReturnsOk -> XFAIL (CD-002).
         """
         guid, _ = created_tenant

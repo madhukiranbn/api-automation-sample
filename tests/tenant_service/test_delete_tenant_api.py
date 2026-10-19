@@ -46,6 +46,7 @@ Developer xUnit scenario reconciliation (TenantsControllerTests.cs):
   DeleteRequest_WhenValidationError_ReturnsBadRequest | V | non-Draft | 400 -> XFAIL (CD-002)
 """
 
+import uuid
 from collections.abc import Generator
 
 import pytest
@@ -101,10 +102,42 @@ def created_tenant(tenant_client: APIClient) -> Generator[tuple[str, str], None,
         f"Response: {response.text[:300]}"
     )
     data = response.json()
-    guid = data.get("id") or data.get("data", {}).get("id")
-    request_number = data.get("requestNumber") or data.get("data", {}).get("requestNumber") or data.get("id")
-    assert guid, f"Setup failed: no 'id' in POST /api/tenants response: {data}"
-    assert request_number, f"Setup failed: no 'requestNumber' in POST /api/tenants response: {data}"
+
+    # Extract the real persisted GUID from the Location header.
+    # The echo payload 'id' is the requestNumber string (e.g. REQ-2026-...), NOT the GUID.
+    # CD-002 NOTE (2026-09-11, revalidated 2026-10-12):
+    #   DELETE /api/tenants/{guid} requires the actual GUID from the Location header.
+    #   Using data.get("id") was an AUTOMATION_DEFECT — it returned the requestNumber,
+    #   causing the DELETE to target a non-GUID route and fail before CD-002 is even reached.
+    #   Fixed to match the pattern used by test_get_tenant_by_id_api.py and
+    #   test_update_tenant_by_id_api.py (Location header GUID extraction).
+    location = response.headers.get("Location", "")
+    guid = None
+    if location:
+        parts = location.rstrip("/").split("/")
+        if parts:
+            guid = parts[-1]
+
+    # Fall back: if no Location header, try data fields
+    if not guid:
+        guid = data.get("data", {}).get("id") or data.get("id")
+
+    request_number = (
+        data.get("requestNumber")
+        or data.get("data", {}).get("requestNumber")
+        or data.get("id")
+    )
+    assert guid, f"Setup failed: no GUID in Location header or response: {data}"
+    # Validate that extracted value is a real UUID — not a requestNumber (e.g. REQ-2026-...).
+    # A requestNumber cannot pass the uuid.UUID() constructor and would raise ValueError.
+    try:
+        uuid.UUID(guid)
+    except ValueError as exc:
+        raise AssertionError(
+            f"Setup failed: extracted value '{guid}' is not a valid UUID. "
+            f"Expected the Location header GUID, not a requestNumber. Error: {exc}"
+        ) from exc
+    assert request_number, f"Setup failed: no requestNumber in POST /api/tenants response: {data}"
 
     yield guid, request_number
 

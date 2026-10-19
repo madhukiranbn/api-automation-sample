@@ -3,7 +3,7 @@ PICKPRO 2.0 — TENANT ONBOARDING FINAL COVERAGE + REPORTING RECONCILIATION
 CONTROLLED INTEGRATION PROMPT
 ================================================================================
 
-PREREQUISITE — THIS PROMPT RUNS ONLY AFTER PLAYBOOK COMPLETION
+PREREQUISITE — THIS PROMPT RUNS ONLY AFTER APPROVED AUTOMATION BATCHES COMPLETE
 ================================================================================
 
 This prompt is the SECOND step of a two-step workflow.
@@ -11,8 +11,10 @@ This prompt is the SECOND step of a two-step workflow.
 Step 1: api-automation-coverage-playbook-v4.2-FINAL.md
   -> Swagger-first test creation/reconciliation
   -> Actual pytest execution against QA
-  -> Operation-level disposition determined
+  -> Operation-level disposition determined for ALL operations in the batch
   -> Registry update evidence gathered
+  -> Batch approved by human review
+  -> All approved automation batches completed
 
 Step 2: THIS PROMPT (api-automation-coverage-Report-Update-FinalPrompt.md)
   -> Validate/update operation-registry.json
@@ -21,9 +23,11 @@ Step 2: THIS PROMPT (api-automation-coverage-Report-Update-FinalPrompt.md)
   -> Validate report integrity
   -> Confirm final metrics
 
-DO NOT run this prompt before Step 1 has completed.
+DO NOT run this prompt before Step 1 has completed AND been approved.
+DO NOT run this prompt in the middle of an ongoing automation batch.
 DO NOT use this prompt to create new tests.
 DO NOT use this prompt to replace the playbook.
+DO NOT update coverage without actual operation-level evidence from Step 1.
 
 ================================================================================
 ROLE
@@ -132,6 +136,29 @@ DO NOT hard-code final total application APIs as 361.
 
 Final denominator must be derived from the validated canonical registry.
 
+NOTE — ImportDefinitions scope:
+
+ImportDefinitions (20 operations) is visible in the 58-operation Swagger
+inventory and must be represented in the registry reconciliation.
+
+As of 2026-10-09 (Batches 5–9 on branch `piyush-dev`), all 20 ImportDefinitions
+operations are AUTOMATED_VERIFIED in the canonical registry:
+
+- Batch 5: Reference APIs (5 ops — GET reference/tenants, target-fields,
+  source-schemas, import-types, source-formats)
+- Batch 6: Read-only GET APIs (3 ops — GET list, summary, byid)
+- Batch 7: Mutations (3 ops — POST, PATCH, DELETE)
+- Batch 8: Lifecycle (5 ops — save-draft, publish, disable, enable, archive)
+- Batch 9: Utility (4 ops — clone, auto-map, run-preview, publish-validation)
+
+Do NOT re-implement ImportDefinitions. Do NOT add duplicate test files.
+Do NOT re-add ImportDefinitions entries to the registry (already present).
+Do NOT downgrade ImportDefinitions states without new contradicting evidence.
+
+If the registry already shows all 20 as AUTOMATED_VERIFIED, reconciliation
+means verifying those states are consistent with actual pytest evidence —
+not re-assigning them to NOT_AUTOMATED.
+
 ================================================================================
 FILES TO INSPECT
 ================================================================================
@@ -163,12 +190,42 @@ Also inspect any reporting helper imported by these files if necessary.
 Do NOT perform broad unrelated refactoring.
 
 ================================================================================
+TENANT-APIS.JSON CORRUPTION HANDLING
+================================================================================
+
+Before reading or using api-coverage/catalog/tenant-apis.json:
+
+1. Check for committed Git conflict markers: <<<<<<<, =======, >>>>>>>
+
+2. If conflict markers are present:
+   a. Preserve the current file as tenant-apis.json.conflict-backup
+      before any repair.
+   b. Reconcile against the current QA Swagger and canonical registry.
+   c. Do NOT blindly restore any historical 26-entry catalog as the
+      complete 58-operation inventory.
+   d. Repair produces a valid JSON file representing all 58 Swagger
+      operations as confirmed by current Swagger harvest.
+
+3. If the file is valid JSON, validate it represents the current
+   58-operation Swagger inventory before trusting it as a baseline.
+
+4. Never use a corrupted or conflict-marker-containing JSON file as the
+   source of truth for registry reconciliation.
+
+================================================================================
 CURRENT CANONICAL BASELINE — MUST BE PRESERVED
 ================================================================================
 
 IMPORTANT: These are REFERENCE VALUES only.
 Do NOT hardcode them in report code.
 All counts must be derived dynamically from operation-registry.json.
+
+The canonical registry already contains 361 operations including all 58
+Tenant Onboarding operations. Do NOT append duplicate Tenant entries.
+
+Before any registry edit, confirm the current Tenant operation count in
+the registry. If 58 Tenant operations are already present and valid,
+reconciliation means verifying states and reasons — not re-adding entries.
 
 Before Tenant integration the canonical registry contained:
 
@@ -194,6 +251,18 @@ Tenant Onboarding Service   58
 TOTAL                      361
 
 Current coverage disposition (reference only — derive dynamically from registry):
+
+NOTE: These values reflect the state BEFORE Tenant Batches 1–9 (2026-10-09)
+were completed. After all Tenant batches the registry shows:
+
+AUTOMATED_VERIFIED  349
+PARTIAL               9
+BLOCKED               1
+NOT_AUTOMATED         2
+
+TOTAL               361
+
+Pre-batch reference (for historical comparison only):
 
 AUTOMATED_VERIFIED  318
 PARTIAL              10
@@ -222,14 +291,22 @@ operation objects.
 After editing, verify those objects remain semantically identical.
 
 ================================================================================
-LATEST TENANT EXECUTION EVIDENCE
+LATEST TENANT EXECUTION EVIDENCE — HISTORICAL REFERENCE ONLY
 ================================================================================
 
-Latest full Tenant run:
+The following execution counts are HISTORICAL EVIDENCE from a previous run.
+They are provided as reference only.
+
+DO NOT treat these as hardcoded expected targets for the current run.
+DO NOT fail validation if the current run produces different counts due to
+legitimate changes (new tests, fixed xfails, etc.).
+Recalculate execution counts from the CURRENT test run results.
+
+Historical reference run:
 
 python -m pytest tests/tenant_service -v -rxX
 
-Result:
+Historical result:
 
 126 passed
 8 xfailed
@@ -786,16 +863,19 @@ One testcase should contribute one final execution outcome.
 
 Preserve current execution totals correctly.
 
-For the latest Tenant run the report should be capable of representing:
+For the latest Tenant run the report should be capable of representing the
+actual current-run values. The historical reference counts below are provided
+as a guide to the expected reporting shape, NOT as hardcoded targets:
 
-Passed  = 126
-XFailed = 8
-XPassed = 2
-Failed  = 0
-Errors  = 0
-Skipped = 0
+  Passed  = 126  (historical reference)
+  XFailed = 8    (historical reference)
+  XPassed = 2    (historical reference)
+  Failed  = 0    (historical reference)
+  Errors  = 0    (historical reference)
+  Skipped = 0    (historical reference)
 
-assuming the same run behavior after reporting changes.
+Recalculate from the current run. Do not fail validation if counts differ
+from the historical reference due to legitimate test changes.
 
 Pass % = PASSED / total * 100.
 XFAIL and XPASS are shown separately and NOT counted as PASSED or SKIPPED.
@@ -837,8 +917,7 @@ IMPORTANT — report.html:
 
 Do NOT infer API coverage from:
 
-  126 passed
-  136 tests
+  pytest pass counts
   number of pytest files
   number of test functions
 
@@ -873,7 +952,15 @@ All counts must come from operation-registry.json dynamically.
 
 Reference values (for validation only — do NOT hardcode in code):
 
-Current registry state after Tenant integration:
+Current registry state after all Tenant batches completed (2026-10-09):
+  AUTOMATED_VERIFIED: 349
+  PARTIAL:              9
+  BLOCKED:              1
+  NOT_AUTOMATED:        2
+  TOTAL:              361
+  COVERAGE:           ~96.7%
+
+Pre-batch reference (for historical comparison only):
   AUTOMATED_VERIFIED: 318
   PARTIAL:             10
   BLOCKED:              1
@@ -1014,12 +1101,12 @@ PHASE 1 — READ ONLY ANALYSIS
 1. Inspect current registry.
 2. Confirm existing non-Tenant canonical operations count.
 3. Confirm current per-service counts.
-4. Inspect tenant-apis.json.
+4. Inspect tenant-apis.json (check for corruption/conflict markers first).
 5. Confirm 58 Tenant Swagger operations.
 6. Inspect all tests/tenant_service test files.
 7. Map pytest files/tests to canonical Tenant operations.
 8. Identify all pytest.xfail/xfail markers.
-9. Reconcile the 8 XFAIL + 2 XPASS evidence.
+9. Reconcile the XFAIL + XPASS evidence against current QA behavior.
 10. Inspect latest backend code only where needed for ambiguous lifecycle
     behavior.
 11. Produce an internal reconciliation table before editing.
@@ -1028,7 +1115,9 @@ Do not edit until this analysis is complete.
 
 PHASE 2 — REGISTRY
 
-12. Add reconciled Tenant operations to operation-registry.json.
+12. Check whether Tenant operations already exist in the registry.
+    If 58 Tenant operations are already present and valid, reconciliation
+    means verifying/correcting states and reasons — not re-adding entries.
 13. Preserve all existing non-Tenant operations.
 14. Validate canonical uniqueness using parameter-name-preserving normalization.
 15. Validate Tenant Swagger completeness.
@@ -1066,7 +1155,10 @@ PHASE 6 — TARGETED EXECUTION
 
 python -m pytest tests/tenant_service -v -rxX
 
+Do NOT run the full test suite unless explicitly requested.
 Do NOT run external provisioning if it would trigger infrastructure.
+Do NOT run the Tenant suite if unsafe provisioning or destructive scenarios
+may be triggered by the test run.
 
 35. Verify generated HTML reports physically exist.
 36. Verify Tenant is not reported as Other/Unmapped.
@@ -1212,6 +1304,11 @@ DO NOT:
 - expose secrets
 - collapse distinct path parameter names during duplicate detection
 - use DEV service URLs as QA evidence
+- update coverage without actual operation-level evidence
+- run the full Tenant suite if unsafe provisioning or destructive scenarios
+  may be triggered
+- append duplicate Tenant entries to the registry if they already exist
+- treat historical execution counts as hardcoded expected targets
 
 ================================================================================
 FINAL OUTPUT REQUIRED

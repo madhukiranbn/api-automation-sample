@@ -174,9 +174,11 @@
       "service": "Order Service",
       "method": "PUT",
       "path": "/api/orders/OrderManager/order",
-      "state": "PARTIAL",
+      "state": "AUTOMATED_VERIFIED",
       "swagger_present": true,
-      "partial_reason": "BACKEND_API_DEFECT: PUT returns isExecuted=false for valid PENDING orders"
+      "test_files": [
+        "test_put_order_manager_order_api.py"
+      ]
     },
     {
       "service": "Order Service",
@@ -3033,8 +3035,14 @@
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_root_api.py",
+      "batch": "batch4",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_root_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
@@ -3253,12 +3261,12 @@
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/tenants/{requestNumber}/mark-live",
-      "state": "PARTIAL",
+      "state": "AUTOMATED_VERIFIED",
       "swagger_present": true,
       "test_files": [
         "test_mark_live_tenant_api.py"
       ],
-      "partial_reason": "TEST_DATA_PREREQUISITE: MarkLive requires Ready state. H-case (mark-live returns 200) is not covered — the test file only covers wrong-state (returns 400), nonexistent (returns 400), and auth (401) scenarios. H-case can be added once a Ready-state prerequisite fixture is established. Note: mark-ready now validated (Draft->Ready=200), so the prerequisite is achievable."
+      "partial_reason": ""
     },
     {
       "service": "Tenant Onboarding Service",
@@ -3308,15 +3316,27 @@
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/audit-logs",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_audit_logs_api.py",
+      "batch": "batch4",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_audit_logs_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/audit-logs/by-request/{recordId}",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_audit_logs_api.py",
+      "batch": "batch4",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_audit_logs_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
@@ -3329,8 +3349,14 @@
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/requests/{requestNumber}/provisioning-status",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_provisioning_status_api.py",
+      "batch": "batch4",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_provisioning_status_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
@@ -3343,183 +3369,351 @@
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/lookups",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_lookups_api.py",
+      "batch": "batch3-lookups",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_lookups_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/lookups/modules",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_lookups_api.py",
+      "batch": "batch3-lookups",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_lookups_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/lookups/applications",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_lookups_api.py",
+      "batch": "batch3-lookups",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_lookups_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/lookups/subscription-tiers",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_lookups_api.py",
+      "batch": "batch3-lookups",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_lookups_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/lookups/statuses",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_lookups_api.py",
+      "batch": "batch3-lookups",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_lookups_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/tenant-onboarding/lookups/contact-types",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_tenant_lookups_api.py",
+      "batch": "batch4",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_tenant_lookups_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_get_api.py",
+      "batch": "batch6-import-def-get",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_get_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/summary",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_get_api.py",
+      "batch": "batch6-import-def-get",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_get_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/byid",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_get_api.py",
+      "batch": "batch6-import-def-get",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_get_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "partial_reason": "",
+      "test_file": "tests/tenant_service/test_import_definitions_mutations_api.py",
+      "batch": "batch7-import-def-mutations",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_mutations_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "PATCH",
       "path": "/api/import-definitions",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "partial_reason": "",
+      "test_file": "tests/tenant_service/test_import_definitions_mutations_api.py",
+      "batch": "batch7-import-def-mutations",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_mutations_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "DELETE",
       "path": "/api/import-definitions",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "partial_reason": "",
+      "test_file": "tests/tenant_service/test_import_definitions_mutations_api.py",
+      "batch": "batch7-import-def-mutations",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_mutations_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/save-draft",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_lifecycle_api.py",
+      "batch": "batch8-import-def-lifecycle",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_lifecycle_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/publish",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_lifecycle_api.py",
+      "batch": "batch8-import-def-lifecycle",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_lifecycle_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/disable",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_lifecycle_api.py",
+      "batch": "batch8-import-def-lifecycle",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_lifecycle_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/enable",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_lifecycle_api.py",
+      "batch": "batch8-import-def-lifecycle",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_lifecycle_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/archive",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_lifecycle_api.py",
+      "batch": "batch8-import-def-lifecycle",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_lifecycle_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/clone",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_utility_api.py",
+      "batch": "batch9-import-def-utility",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_utility_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/auto-map",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_utility_api.py",
+      "batch": "batch9-import-def-utility",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_utility_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/run-preview",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_utility_api.py",
+      "batch": "batch9-import-def-utility",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_utility_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "POST",
       "path": "/api/import-definitions/publish-validation",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_utility_api.py",
+      "batch": "batch9-import-def-utility",
+      "verified_date": "2026-10-09",
+      "partial_reason": "",
+      "test_files": [
+        "test_import_definitions_utility_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/reference/tenants",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_reference_api.py",
+      "batch": "batch5-import-def-reference",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_reference_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/reference/target-fields/{importTypeId}",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_reference_api.py",
+      "batch": "batch5-import-def-reference",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_reference_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/reference/source-schemas",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_reference_api.py",
+      "batch": "batch5-import-def-reference",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_reference_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/reference/import-types",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_reference_api.py",
+      "batch": "batch5-import-def-reference",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_reference_api.py"
+      ]
     },
     {
       "service": "Tenant Onboarding Service",
       "method": "GET",
       "path": "/api/import-definitions/reference/source-formats",
-      "state": "NOT_AUTOMATED",
-      "swagger_present": true
+      "state": "AUTOMATED_VERIFIED",
+      "swagger_present": true,
+      "test_file": "tests/tenant_service/test_import_definitions_reference_api.py",
+      "batch": "batch5-import-def-reference",
+      "verified_date": "2026-10-09",
+      "test_files": [
+        "test_import_definitions_reference_api.py"
+      ]
     }
   ]
 }

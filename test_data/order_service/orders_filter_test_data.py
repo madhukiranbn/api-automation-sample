@@ -218,10 +218,13 @@ class OrdersFilterTestData:
                     "lineNumber":        1,
                     "itemId":            item_id,
                     "requestedQuantity": 1,
-                    "unitOfMeasureId":   str(uuid4()),
+                    # unitOfMeasureId: JMeter recording (2026-10-13) used null.
+                    # Backend now expects null or integer — UUID string causes
+                    # "Unexpected token String when reading Int32." (HTTP 400).
+                    "unitOfMeasureId":   None,
                     "lotNumber":         "AUTO-LOT-FILTER",
                     "orderLineNotes":    "Filter automation test line",
-                    "toteId":            str(uuid4()),
+                    "toteId":            None,
                     "userFields": {
                         "additionalProp1": "filter-test",
                         "additionalProp2": "automation",

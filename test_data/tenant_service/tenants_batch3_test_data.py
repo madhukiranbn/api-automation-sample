@@ -1,15 +1,15 @@
 """
 Test data for Tenant Onboarding Service - Tenants controller Batch 3.
 
-Batch 3 KEYs:
-  tenant|POST|/api/tenants/{requestnumber}/hold              -> COVERED (Submitted prerequisite)
-  tenant|POST|/api/tenants/{requestnumber}/resume            -> COVERED (OnHold prerequisite)
-  tenant|POST|/api/tenants/{requestnumber}/provision         -> BLOCKED (triggers GitHub Actions/external infra)
-  tenant|POST|/api/tenants/{requestnumber}/retry             -> BLOCKED (requires Provisioning state)
-  tenant|POST|/api/tenants/{requestnumber}/mark-ready        -> BLOCKED (requires Provisioning state)
-  tenant|POST|/api/tenants/{requestnumber}/mark-failed       -> BLOCKED (requires Provisioning state)
-  tenant|POST|/api/tenants/{requestnumber}/mark-live         -> BLOCKED (requires Ready state via provision chain)
-  tenant|POST|/api/tenants/{requestnumber}/verify-customer-login -> BLOCKED (requires Ready state + real credentials)
+Batch 3 KEYs (current state 2026-10-09):
+  tenant|POST|/api/tenants/{requestnumber}/hold              -> AUTOMATED_VERIFIED
+  tenant|POST|/api/tenants/{requestnumber}/resume            -> AUTOMATED_VERIFIED
+  tenant|POST|/api/tenants/{requestnumber}/provision         -> PARTIAL (triggers GitHub Actions/external infra)
+  tenant|POST|/api/tenants/{requestnumber}/retry             -> PARTIAL (requires Provisioning state)
+  tenant|POST|/api/tenants/{requestnumber}/mark-ready        -> AUTOMATED_VERIFIED (Draft->Ready validated in QA)
+  tenant|POST|/api/tenants/{requestnumber}/mark-failed       -> AUTOMATED_VERIFIED (Draft->Failed validated in QA)
+  tenant|POST|/api/tenants/{requestnumber}/mark-live         -> AUTOMATED_VERIFIED (Draft->Ready->Live lifecycle)
+  tenant|POST|/api/tenants/{requestnumber}/verify-customer-login -> PARTIAL (requires provisioned credentials)
 
 Swagger: https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json
 Owner:   Madhu
@@ -21,16 +21,27 @@ SAFETY NOTE - PROVISION BLOCKER:
   the given onboarding request and waits for the GitHub API response."
   This endpoint provisions real infrastructure. Automation cannot safely execute
   this without confirmed environment isolation and cleanup capability.
-  All endpoints requiring Provisioning or Ready state are transitively BLOCKED.
+  retry and provision remain PARTIAL due to this constraint.
+
+RECONCILIATION NOTE (2026-09-16 -> 2026-10-09):
+  mark-ready: Originally BLOCKED (assumed Provisioning required). Reconciliation
+    with latest backend code confirmed Draft->Ready is valid (no Provisioning guard).
+    QA validated: Draft -> mark-ready -> 200 / Ready. Now AUTOMATED_VERIFIED.
+  mark-failed: Originally BLOCKED (assumed Provisioning required). Reconciliation
+    confirmed Draft->Failed is valid. QA validated: Draft -> mark-failed -> 200 / Failed.
+    Now AUTOMATED_VERIFIED.
+  mark-live: Originally BLOCKED (assumed Provisioning->Ready required). Unblocked
+    because mark-ready is now achievable without external infra. Lifecycle:
+    Draft -> mark-ready -> mark-live -> 200 / Live. Now AUTOMATED_VERIFIED (2026-10-09).
 
 SWAGGER_GAP SG-017: POST /api/tenants/{requestNumber}/hold — no 200 schema
 SWAGGER_GAP SG-018: POST /api/tenants/{requestNumber}/resume — no 200 schema
-SWAGGER_GAP SG-019: POST /api/tenants/{requestNumber}/provision — BLOCKED
-SWAGGER_GAP SG-020: POST /api/tenants/{requestNumber}/retry — BLOCKED
-SWAGGER_GAP SG-021: POST /api/tenants/{requestNumber}/mark-ready — BLOCKED
-SWAGGER_GAP SG-022: POST /api/tenants/{requestNumber}/mark-failed — BLOCKED
-SWAGGER_GAP SG-023: POST /api/tenants/{requestNumber}/mark-live — BLOCKED
-SWAGGER_GAP SG-024: POST /api/tenants/{requestNumber}/verify-customer-login — BLOCKED
+SWAGGER_GAP SG-019: POST /api/tenants/{requestNumber}/provision — PARTIAL (external infra)
+SWAGGER_GAP SG-020: POST /api/tenants/{requestNumber}/retry — PARTIAL (Provisioning prereq)
+SWAGGER_GAP SG-021: POST /api/tenants/{requestNumber}/mark-ready — AUTOMATED_VERIFIED
+SWAGGER_GAP SG-022: POST /api/tenants/{requestNumber}/mark-failed — AUTOMATED_VERIFIED
+SWAGGER_GAP SG-023: POST /api/tenants/{requestNumber}/mark-live — AUTOMATED_VERIFIED (2026-10-09)
+SWAGGER_GAP SG-024: POST /api/tenants/{requestNumber}/verify-customer-login — PARTIAL
 """
 
 import uuid

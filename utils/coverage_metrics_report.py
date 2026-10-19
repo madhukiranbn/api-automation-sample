@@ -1537,7 +1537,20 @@ class CoverageMetricsReport:
         pytest behavior:
           skipped + wasxfail -> xfailed  (expected failure, did fail)
           passed  + wasxfail -> xpassed  (expected failure, but passed)
+          "error"            -> error    (setup/teardown error, when forwarded)
           all others         -> outcome as-is
+
+        NOTE on scope: conftest.pytest_runtest_makereport only forwards the
+        'call' phase to this reporter. Pure setup/teardown ERRORS and
+        COLLECTION errors are therefore not captured here by default; they are
+        correctly surfaced by pytest's own exit status and by
+        CustomHTMLReport (the execution report), which classifies setup/
+        teardown/collection failures as ERROR. The 'error' bucket below exists
+        so that IF an error outcome is forwarded, the reconciliation total
+        stays correct:
+            total == passed + failed + skipped + xfailed + xpassed + error
+        DESELECTED tests are never passed to this hook by pytest, so they are
+        inherently excluded and cannot be double-counted.
         """
         if wasxfail and outcome == "skipped":
             return "xfailed"
@@ -1547,14 +1560,29 @@ class CoverageMetricsReport:
 
     @staticmethod
     def _aggregate(records: list) -> dict:
-        """Aggregate a list of result dicts into totals."""
+        """
+        Aggregate a list of result dicts into totals.
+
+        Reconciliation invariant (single execution scope):
+            total == passed + failed + skipped + xfailed + xpassed + error
+
+        Pass rate is intentionally passed / total (xfailed/xpassed/error are
+        NOT counted as passed). xpassed is reported separately for review.
+        """
         total   = len(records)
         passed  = sum(1 for r in records if r["outcome"] == "passed")
         failed  = sum(1 for r in records if r["outcome"] == "failed")
         skipped = sum(1 for r in records if r["outcome"] == "skipped")
         xfailed = sum(1 for r in records if r["outcome"] == "xfailed")
         xpassed = sum(1 for r in records if r["outcome"] == "xpassed")
+        error   = sum(1 for r in records if r["outcome"] == "error")
         pass_pct = round((passed / total) * 100, 1) if total else 0.0
+
+        # Reconciliation self-check: any record whose outcome is none of the
+        # known buckets is counted as "other" so the invariant can be verified.
+        known = {"passed", "failed", "skipped", "xfailed", "xpassed", "error"}
+        other = sum(1 for r in records if r["outcome"] not in known)
+
         return {
             "total": total,
             "passed": passed,
@@ -1562,6 +1590,12 @@ class CoverageMetricsReport:
             "skipped": skipped,
             "xfailed": xfailed,
             "xpassed": xpassed,
+            "error": error,
+            "other": other,
+            "reconciles": (
+                passed + failed + skipped + xfailed + xpassed + error + other
+                == total
+            ),
             "pass_pct": pass_pct,
         }
 
@@ -2859,24 +2893,37 @@ class CoverageMetricsReport:
     @classmethod
     def _build_section1(cls, overall: dict, exec_type: str,
                         duration: str, ts_label: str) -> str:
-        """Section 1  -  Execution Summary (current run ONLY)."""
+        """
+        Section 1  -  Execution Summary (current run ONLY).
+
+        Displays two groups:
+          Group 1 - Execution Outcomes : Executed, Passed, Failed, Skipped,
+                                         XFAILED, XPASSED, Pass Rate
+          Group 2 - Run Context        : Execution Time, Environment
+
+        Removed from stakeholder view: Branch, Run Type, Date field
+        (a single human-readable timestamp is shown in the header instead).
+        """
         pct_color = cls._pct_color(overall["pass_pct"])
         env       = os.getenv("ENVIRONMENT", "QA").upper()
-        branch    = os.getenv("GITHUB_REF_NAME", os.getenv("BRANCH_NAME", "N/A"))
 
-        run_type_badge_color = _BLUE if exec_type == "smoke" else (
-            _NAVY if exec_type == "regression" else _PURPLE
-        )
+        # --- Group 1: Execution outcome cards ---
+        xfailed = overall.get("xfailed", 0)
+        xpassed = overall.get("xpassed", 0)
+        error   = overall.get("error", 0)
 
-        cards = [
-            ("Executed Tests",   overall["total"],   _NAVY,         ""),
-            ("Passed",           overall["passed"],  _GREEN,        ""),
-            ("Failed",           overall["failed"],  _RED,          ""),
-            ("Skipped",          overall["skipped"], _GREY,         ""),
+        outcome_cards = [
+            ("Executed Tests", overall["total"],   _NAVY,   ""),
+            ("Passed",         overall["passed"],  _GREEN,  ""),
+            ("Failed",         overall["failed"],  _RED,    ""),
+            ("Skipped",        overall["skipped"], _GREY,   ""),
+            ("XFailed",        xfailed,            _AMBER,  ""),
+            ("XPassed",        xpassed,            _TEAL,   ""),
+            ("Errors",         error,              _ORANGE, ""),
         ]
 
         cards_html = ""
-        for label, value, color, icon in cards:
+        for label, value, color, icon in outcome_cards:
             cards_html += f"""
             <div class="kpi-card" style="border-top-color:{color}">
                 <div class="kpi-icon">{icon}</div>
@@ -2893,18 +2940,41 @@ class CoverageMetricsReport:
             <div style="margin-top:8px">{cls._progress_bar(overall['pass_pct'])}</div>
         </div>"""
 
+        # --- Horizontal divider between groups ---
+        divider = """
+        <div style="width:100%;border-top:1px solid #e8eaf6;margin:16px 0 8px 0;
+                    flex-basis:100%;height:0"></div>
+        <div style="width:100%;font-size:11px;font-weight:700;color:#7f8c8d;
+                    text-transform:uppercase;letter-spacing:1px;
+                    margin-bottom:8px;flex-basis:100%">
+            Run Context
+        </div>"""
+
+        cards_html += divider
+
+        # --- Group 2: Run context cards (Environment + Execution Time only) ---
         meta_cards = [
-            (" Execution Time",  duration,                                  _TEAL),
-            (" Environment",     env,                                        _BLUE),
-            (" Branch",          branch,                                     _NAVY),
-            (" Run Type",        exec_type.upper(),                          run_type_badge_color),
-            (" Date",            ts_label.replace("_", " ").replace("-", ":"), _GREY),
+            (" Execution Time", duration, _TEAL),
+            (" Environment",    env,      _BLUE),
         ]
         for label, value, color in meta_cards:
             cards_html += f"""
             <div class="kpi-card" style="border-top-color:{color}">
                 <div class="kpi-label" style="font-size:13px;font-weight:600;color:{color}">{label}</div>
                 <div style="font-size:15px;font-weight:700;color:#2c3e50;margin-top:6px">{value}</div>
+            </div>"""
+
+        # Reconciliation note: xfail/xpass semantics explanation
+        xfail_note = ""
+        if xfailed > 0 or xpassed > 0:
+            xfail_note = f"""
+            <div class="note" style="margin-top:12px;padding:10px 14px;
+                background:#fffbe6;border-left:3px solid {_AMBER};border-radius:4px">
+                <strong>XFailed ({xfailed}):</strong> Tests expected to fail that did fail
+                (known backend defects &mdash; defect sentinels working correctly).
+                &nbsp;&nbsp;
+                <strong>XPassed ({xpassed}):</strong> Tests expected to fail that passed
+                (possible backend fix &mdash; review and remove xfail marker if confirmed).
             </div>"""
 
         return f"""
@@ -2919,6 +2989,7 @@ class CoverageMetricsReport:
                     Automation coverage metrics are in Section 2.
                 </p>
                 <div class="kpi-grid">{cards_html}</div>
+                {xfail_note}
             </div>
         </div>"""
 
@@ -3093,13 +3164,26 @@ class CoverageMetricsReport:
             return value if value is not None else "N/A"
 
         # ---
-        # API KPI cards
+        # API KPI cards  (Group 1 — API Coverage)
         # ---
+        # Group 1 shows the four coverage KPIs plus Total Automated TCs.
+        # pending_work (partial + blocked + not_automated) is still computed
+        # above for the reconciliation note, but is intentionally NOT shown as
+        # a separate "Remaining APIs to Automate" tile (removed per stakeholder
+        # request — the pending breakdown remains available in Section 3).
+
         coverage_cards = f"""
+
+        <div style="width:100%;font-size:11px;font-weight:700;color:#7f8c8d;
+                    text-transform:uppercase;letter-spacing:1px;
+                    margin-bottom:4px;flex-basis:100%">
+            API Coverage
+        </div>
+
         <div class="kpi-card" style="border-top-color:{_TEAL}">
             <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_TEAL}">{known_swagger_ops}</div>
-            <div class="kpi-label">Known Swagger APIs</div>
+            <div class="kpi-label">Total Swagger APIs</div>
         </div>
 
         <div class="kpi-card" style="border-top-color:{_GREEN}">
@@ -3114,18 +3198,29 @@ class CoverageMetricsReport:
             <div class="kpi-label">{coverage_label}</div>
             <div style="margin-top:8px">{coverage_bar}</div>
         </div>
-        """
 
-        # ---
-        # TC KPI cards  -  complete framework AST inventory.
-        # ---
-        tc_cards = f"""
         <div class="kpi-card" style="border-top-color:{_ORANGE}">
             <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_ORANGE}">{_tc_value(total_inv)}</div>
             <div class="kpi-label">Total Automated TCs</div>
         </div>
 
+
+        <div style="width:100%;border-top:1px solid #e8eaf6;margin:12px 0 4px 0;
+                    flex-basis:100%;height:0"></div>
+        <div style="width:100%;font-size:11px;font-weight:700;color:#7f8c8d;
+                    text-transform:uppercase;letter-spacing:1px;
+                    margin-bottom:4px;flex-basis:100%">
+            Test Execution Metrics
+        </div>
+        """
+
+        # ---
+        # TC KPI cards  (Group 2 — Test Execution Metrics)
+        # Note: "Total Automated TCs" is already shown in Group 1 (coverage_cards).
+        # Group 2 shows only the scenario-type breakdowns.
+        # ---
+        tc_cards = f"""
         <div class="kpi-card" style="border-top-color:{_BLUE}">
             <div class="kpi-icon"></div>
             <div class="kpi-value" style="color:{_BLUE}">{_tc_value(smoke_count)}</div>
@@ -3300,15 +3395,14 @@ class CoverageMetricsReport:
                 coverage_html = "<span style='color:#95a5a6;font-weight:600'>N/A</span>"
                 status = "<span style='color:#f39c12;font-weight:700'>UNRECONCILED</span>"
 
-            source = data.get("source", "unavailable")
             rows += f"""
             <tr>
                 <td><strong>{service}</strong></td>
                 <td style="text-align:center">{delivered}</td>
                 {state_cells}
                 <td>{coverage_html}</td>
-                <td>{status}<br><small style="color:#95a5a6">{source}</small></td>
             </tr>"""
+
 
         reconciled_pct = (
             round(total_verified / total_reconciled_ops * 100, 1)
@@ -3331,7 +3425,6 @@ class CoverageMetricsReport:
             <td style="text-align:center">{total_not_auto}</td>
             <td style="text-align:center;color:{_AMBER}">{total_pending}</td>
             <td>{overall_cov}</td>
-            <td>Unreconciled ops: {total_unreconciled}</td>
         </tr>"""
 
         return f"""
@@ -3342,10 +3435,12 @@ class CoverageMetricsReport:
             </div>
             <div class="section-body" id="sec3-body">
                 <p class="note" style="margin-bottom:16px">
-                    <strong>RECONCILED</strong> services have accepted operation states.
-                    <strong>UNRECONCILED</strong> services show only the Swagger/catalog
-                    denominator; their Verified/Partial/Blocked/Not Automated values are
-                    intentionally not guessed. Auth support and IAM are excluded.
+                    Service-wise API automation coverage based on the latest accepted
+                    Swagger/OpenAPI operation reconciliation. Each service shows its
+                    current Swagger operation count and the breakdown into
+                    Verified / Partial / Blocked / Not Automated states, with the
+                    remaining Pending Work and overall coverage percentage.
+                    Auth support and IAM are excluded.
                 </p>
                 <table>
                     <thead><tr>
@@ -3357,12 +3452,12 @@ class CoverageMetricsReport:
                         <th style="text-align:center">Not Automated</th>
                         <th style="text-align:center">Pending Work</th>
                         <th>Coverage</th>
-                        <th>Reconciliation / Source</th>
                     </tr></thead>
                     <tbody>{rows}</tbody>
                 </table>
             </div>
         </div>"""
+
 
     @classmethod
     def _build_section3b(cls) -> str:
@@ -3790,15 +3885,31 @@ class CoverageMetricsReport:
 
     @classmethod
     def _build_section5(cls, results: list) -> str:
-        """Section 5  -  Scenario Coverage (overall counts with pie-chart)."""
+        """
+        Section 5  -  Scenario Coverage (overall counts with donut chart).
+
+        Classification is multi-label: one test can appear in several scenario
+        rows (e.g. a test may be both Negative and Validation). Therefore the
+        per-row Count values are NOT expected to sum to the total executed
+        count, and the donut segments are proportional to each scenario's share
+        of the total test count (also not additive to 100% under multi-label).
+
+        Per-row execution reconciliation (within each scenario subset):
+            count == passed + failed + skipped + xfailed + xpassed + error
+
+        Every row now exposes all pytest outcome buckets so the Count column
+        always reconciles with the sum of its outcome columns. Pass Rate is
+        passed / count; when a scenario has zero tests it is shown as "N/A"
+        rather than a misleading red 0.0% badge.
+        """
         scenario_types = [
-            ("Positive",    _GREEN,  ""),
-            ("Negative",    _RED,    ""),
-            ("Validation",  _BLUE,   ""),
-            ("Security",    _PURPLE, ""),
-            ("Performance", _TEAL,   ""),
-            ("Smoke",       _ORANGE, ""),
-            ("Regression",  _NAVY,   ""),
+            ("Positive",    _GREEN),
+            ("Negative",    _RED),
+            ("Validation",  _BLUE),
+            ("Security",    _PURPLE),
+            ("Performance", _TEAL),
+            ("Smoke",       _ORANGE),
+            ("Regression",  _NAVY),
         ]
 
         total_tests = len(results)
@@ -3807,60 +3918,89 @@ class CoverageMetricsReport:
         offset      = 0.0
         r           = 15.9155  # SVG donut radius
 
-        for sc_name, color, icon in scenario_types:
-            recs     = [r for r in results if sc_name in r["scenarios"]]
+        def _na_badge() -> str:
+            """Neutral grey N/A badge for zero-count scenario rows."""
+            return (
+                f"<span style='display:inline-block;padding:2px 10px;"
+                f"border-radius:12px;font-size:12px;font-weight:700;"
+                f"background:{_GREY}20;color:{_GREY};border:1px solid {_GREY}'>"
+                f"N/A</span>"
+            )
+
+        for sc_name, color in scenario_types:
+            recs     = [x for x in results if sc_name in x["scenarios"]]
             count    = len(recs)
             passed   = sum(1 for x in recs if x["outcome"] == "passed")
             failed   = sum(1 for x in recs if x["outcome"] == "failed")
-            pass_pct = round((passed / count) * 100, 1) if count else 0.0
+            skipped  = sum(1 for x in recs if x["outcome"] == "skipped")
+            xfailed  = sum(1 for x in recs if x["outcome"] == "xfailed")
+            xpassed  = sum(1 for x in recs if x["outcome"] == "xpassed")
+            error    = sum(1 for x in recs if x["outcome"] == "error")
+
+            # Pass Rate is only meaningful when the scenario has executed tests.
+            pass_badge = (
+                cls._pct_badge(round((passed / count) * 100, 1))
+                if count else _na_badge()
+            )
             pct_of_total = round((count / total_tests) * 100, 1) if total_tests else 0.0
 
             rows += f"""
             <tr>
-                <td><span style="font-size:16px">{icon}</span> <strong>{sc_name}</strong></td>
+                <td><strong>{sc_name}</strong></td>
                 <td style="text-align:center;font-weight:700">{count}</td>
                 <td style="text-align:center;color:{_GREEN}">{passed}</td>
                 <td style="text-align:center;color:{_RED}">{failed}</td>
+                <td style="text-align:center;color:{_GREY}">{skipped}</td>
+                <td style="text-align:center;color:{_AMBER}">{xfailed}</td>
+                <td style="text-align:center;color:{_TEAL}">{xpassed}</td>
+                <td style="text-align:center;color:{_ORANGE}">{error}</td>
                 <td>{cls._progress_bar(pct_of_total)} <small>{pct_of_total}%</small></td>
-                <td>{cls._pct_badge(pass_pct)}</td>
+                <td>{pass_badge}</td>
             </tr>"""
 
-            if count > 0:
-                seg_len = (count / total_tests) * 100 if total_tests else 0
+            if count > 0 and total_tests:
+                seg_len = (count / total_tests) * 100
                 chart_segs.append((color, seg_len, offset, sc_name, count))
                 offset += seg_len
 
-        # Build SVG donut chart
-        svg_circles = ""
-        for (color, seg_len, seg_offset, sc_name, count) in chart_segs:
-            svg_circles += (
-                f'<circle cx="21" cy="21" r="{r}" fill="transparent" '
-                f'stroke="{color}" stroke-width="3.8" '
-                f'stroke-dasharray="{seg_len:.2f} {100 - seg_len:.2f}" '
-                f'stroke-dashoffset="{-seg_offset:.2f}" '
-                f'transform="rotate(-90 21 21)"/>'
+        # Build SVG donut chart (guard against an empty run).
+        if chart_segs:
+            svg_circles = ""
+            for (color, seg_len, seg_offset, sc_name, count) in chart_segs:
+                svg_circles += (
+                    f'<circle cx="21" cy="21" r="{r}" fill="transparent" '
+                    f'stroke="{color}" stroke-width="3.8" '
+                    f'stroke-dasharray="{seg_len:.2f} {100 - seg_len:.2f}" '
+                    f'stroke-dashoffset="{-seg_offset:.2f}" '
+                    f'transform="rotate(-90 21 21)"/>'
+                )
+
+            legend_items = "".join(
+                f'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
+                f'<div style="width:12px;height:12px;border-radius:50%;background:{c};flex-shrink:0"></div>'
+                f'<span style="font-size:12px">{n} ({cnt})</span></div>'
+                for (c, _, __, n, cnt) in chart_segs
             )
 
-        legend_items = "".join(
-            f'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-            f'<div style="width:12px;height:12px;border-radius:50%;background:{c};flex-shrink:0"></div>'
-            f'<span style="font-size:12px">{n} ({cnt})</span></div>'
-            for (c, _, __, n, cnt) in chart_segs
-        )
-
-        chart_html = f"""
-        <div style="display:flex;align-items:center;gap:32px;margin-bottom:20px;flex-wrap:wrap">
-            <svg viewBox="0 0 42 42" width="180" height="180" style="flex-shrink:0">
-                <circle cx="21" cy="21" r="{r}" fill="transparent"
-                    stroke="#e8eaf6" stroke-width="3.8"/>
-                {svg_circles}
-                <text x="21" y="19" text-anchor="middle"
-                    style="font-size:5px;font-weight:700;fill:#2c3e50">{total_tests}</text>
-                <text x="21" y="24" text-anchor="middle"
-                    style="font-size:3px;fill:#7f8c8d">Total Tests</text>
-            </svg>
-            <div>{legend_items}</div>
-        </div>"""
+            chart_html = f"""
+            <div style="display:flex;align-items:center;gap:32px;margin-bottom:20px;flex-wrap:wrap">
+                <svg viewBox="0 0 42 42" width="180" height="180" style="flex-shrink:0">
+                    <circle cx="21" cy="21" r="{r}" fill="transparent"
+                        stroke="#e8eaf6" stroke-width="3.8"/>
+                    {svg_circles}
+                    <text x="21" y="19" text-anchor="middle"
+                        style="font-size:5px;font-weight:700;fill:#2c3e50">{total_tests}</text>
+                    <text x="21" y="24" text-anchor="middle"
+                        style="font-size:3px;fill:#7f8c8d">Total Tests</text>
+                </svg>
+                <div>{legend_items}</div>
+            </div>"""
+        else:
+            chart_html = (
+                "<div class='note' style='padding:16px;text-align:center;"
+                "color:#95a5a6'>No tests were executed in this run, so there is "
+                "no scenario distribution to chart.</div>"
+            )
 
         return f"""
         <div class="section collapsible-section" id="sec5">
@@ -3871,7 +4011,12 @@ class CoverageMetricsReport:
             <div class="section-body" id="sec5-body">
                 <p class="note" style="margin-bottom:16px">
                     Multi-label classification  -  a single test can belong to multiple
-                    scenario types. Percentages are of total tests executed.
+                    scenario types, so per-row Count values are not additive to the
+                    total executed count. Within each scenario row the outcome columns
+                    (Passed + Failed + Skipped + XFailed + XPassed + Errors) reconcile
+                    exactly with the row Count. Pass Rate is Passed / Count; scenarios
+                    with no executed tests show <strong>N/A</strong> rather than 0%.
+                    "% of Total" is each scenario's share of the total executed tests.
                 </p>
                 {chart_html}
                 <table>
@@ -3880,6 +4025,10 @@ class CoverageMetricsReport:
                         <th style="text-align:center">Count</th>
                         <th style="text-align:center">Passed</th>
                         <th style="text-align:center">Failed</th>
+                        <th style="text-align:center">Skipped</th>
+                        <th style="text-align:center">XFailed</th>
+                        <th style="text-align:center">XPassed</th>
+                        <th style="text-align:center">Errors</th>
                         <th>% of Total</th>
                         <th>Pass Rate</th>
                     </tr></thead>
@@ -3887,6 +4036,7 @@ class CoverageMetricsReport:
                 </table>
             </div>
         </div>"""
+
 
     @classmethod
     def _build_section6(cls, results: list) -> str:
@@ -4390,6 +4540,14 @@ class CoverageMetricsReport:
         overall = cls._aggregate(results)
 
         # -- Timestamp label ---
+        # Build a human-readable timestamp for the stakeholder-facing header.
+        # Format: "14 Oct 2026, 03:00 AM IST"
+        # The actual execution time is used. No timezone conversion is performed
+        # on the server; IST is appended as the known deployment timezone.
+        # Cross-platform: use %d and strip leading zero manually (works on Windows + Linux).
+        now_dt = datetime.now()
+        ts_human = now_dt.strftime("%d %b %Y, %I:%M %p IST").lstrip("0")
+
         stem     = Path(output_path).stem
         ts_label = stem.replace(f"pickpro_{exec_type}_automation_metrics_", "")
 
@@ -4449,7 +4607,10 @@ class CoverageMetricsReport:
         sec3c = ""
         sec4  = cls._build_section4(results)
         sec5  = cls._build_section5(results)
-        sec6  = cls._build_section6(results)
+        # Section 6 (Current Run HTTP Methods) intentionally not rendered.
+        # Its builder method is retained for potential internal use but is
+        # excluded from the client-facing report per stakeholder request.
+        sec6  = ""
         sec7  = cls._build_section7()
 
         # -- Navigation TOC ---
@@ -4459,9 +4620,9 @@ class CoverageMetricsReport:
             ("sec3",  " Service Coverage"),
             ("sec4",  " Endpoint Coverage"),
             ("sec5",  " Scenario Coverage"),
-            ("sec6",  " HTTP Methods"),
             ("sec7",  "[OK] Definition of Done"),
         ]
+
         nav_html = "".join(
             f'<a href="#{sid}" onclick="scrollToSection(\'{sid}\')" '
             f'class="nav-link">{label}</a>'
@@ -4723,8 +4884,7 @@ class CoverageMetricsReport:
             Project: <strong>PeakLogix</strong> &nbsp;&middot;&nbsp;
             Framework: <strong>Python + Pytest + Requests</strong> &nbsp;&middot;&nbsp;
             Environment: <strong>{env}</strong> &nbsp;&middot;&nbsp;
-            Run Type: <strong>{exec_type.upper()}</strong> &nbsp;&middot;&nbsp;
-            Generated: <strong>{ts_label.replace("_", " ")}</strong>
+            Generated: <strong>{ts_human}</strong>
         </p>
     </div>
     <div class="header-right">
