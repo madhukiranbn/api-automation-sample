@@ -1,22 +1,18 @@
+
 """
 Authentication service for the Tenant Onboarding Service QA environment.
 
-Tenant Onboarding Service QA APIs are hosted at:
+Tenant API:
     https://pickpro-tenant-onboarding-service-qa.azurewebsites.net
 
-Authentication is performed through the PickPro Frontend QA/BFF:
-    https://peaklogix-logixpro-qa.azurewebsites.net/auth-api/connect/token
+Tenant authentication:
+    https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
 
-This is the same authentication flow used by PickPro Settings, Order, and
-Inventory services. The generated access token is used as a Bearer token for
-all Tenant Onboarding Service API requests that require authentication.
+Uses dedicated TENANT_* configuration values rather than the shared
+PICKPRO_* authentication settings.
 
-NOTE: The validate-code endpoint (POST /api/tenants/validate-code) has
-[AllowAnonymous] in the controller and does NOT require a Bearer token.
-See CONTRACT_DRIFT CD-001 in api-coverage/catalog/tenant-enriched.md.
-
-Environment-specific credentials must be supplied through environment
-variables / .env and must not be committed to source control.
+Credentials and secrets must be supplied through .env/environment
+variables and must never be committed to source control.
 """
 
 import time
@@ -27,25 +23,29 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-
-# NOTE_PP: Token endpoint path on the QA Frontend/BFF auth server.
-# This is the same endpoint used by other PickPro QA services.
 _TENANT_TOKEN_ENDPOINT = "/auth-api/connect/token"
 
 
 class TenantAuthService:
     """
-    Handles token generation for Tenant Onboarding Service QA APIs.
+    Handles access-token generation for Tenant Onboarding Service QA.
 
-    Uses the PickPro QA Frontend/BFF as the auth server - the same
-    auth flow as Settings, Order, and Inventory services.
+    Required configuration attributes:
+        config.base_url_tenant_auth
+        config.tenant_username
+        config.tenant_password
+        config.tenant_client_id
+        config.tenant_client_secret
+        config.tenant_scope
+        config.tenant_acr_values
 
-    Credentials are read from environment variables:
-        PICKPRO_USERNAME, PICKPRO_PASSWORD
-        PICKPRO_CLIENT_ID, PICKPRO_CLIENT_SECRET, PICKPRO_SCOPE
-        WORKSTATION_ID, WS_NAME
+    Optional:
+        config.tenant_wsid
+
+    These attributes must be defined in config/settings.py.
     """
 
+    # Cache is shared across instances of this authentication service.
     _token = None
     _token_expiry_time = 0
 
@@ -57,7 +57,7 @@ class TenantAuthService:
         self.client = APIClient(base_url=self.base_url)
 
     def generate_token(self) -> str:
-        """Generate or return a cached Tenant Service QA access token."""
+        """Generate or return a cached Tenant QA access token."""
 
         if self._is_token_valid():
             return self.__class__._token
@@ -66,15 +66,16 @@ class TenantAuthService:
 
         payload = {
             "grant_type": "password",
-            "username": config.username,
-            "password": config.password,
-            "client_id": config.pickpro_client_id,
-            "client_secret": config.pickpro_client_secret,
-            "scope": config.pickpro_scope,
-            "wsid": config.workstation_id,
-            "wsname": config.ws_name,
+            "username": config.tenant_username,
+            "password": config.tenant_password,
+            "client_id": config.tenant_client_id,
+            "client_secret": config.tenant_client_secret,
+            "scope": config.tenant_scope,
+            "wsid": config.tenant_wsid or "",
+            "acr_values": config.tenant_acr_values,
         }
 
+        # Do not log the payload: it contains credentials.
         response = self.client.post(
             _TENANT_TOKEN_ENDPOINT,
             data=payload,
@@ -85,20 +86,33 @@ class TenantAuthService:
         )
 
         if response.status_code != 200:
+            # Avoid exposing response bodies that might contain
+            # authentication-related sensitive information.
             raise AssertionError(
-                f"Tenant Service QA token API failed with status code "
-                f"{response.status_code}. "
-                f"URL: {self.base_url}{_TENANT_TOKEN_ENDPOINT}. "
-                f"Response: {response.text[:500]}"
+                "Tenant Service QA token generation failed. "
+                f"HTTP status: {response.status_code}. "
+                f"Endpoint: {self.base_url}{_TENANT_TOKEN_ENDPOINT}"
             )
 
-        json_data = response.json()
+        try:
+            json_data = response.json()
+        except ValueError as exc:
+            raise AssertionError(
+                "Tenant Service QA token endpoint returned "
+                "an invalid JSON response."
+            ) from exc
+
+        if not isinstance(json_data, dict):
+            raise AssertionError(
+                "Tenant Service QA token response must be a JSON object."
+            )
+
         access_token = json_data.get("access_token")
 
-        if not access_token:
+        if not isinstance(access_token, str) or not access_token:
             raise AssertionError(
-                "Tenant Service QA token API response does not contain "
-                f"access_token. Response keys: {list(json_data.keys())}"
+                "Tenant Service QA token response does not contain "
+                "a valid access_token."
             )
 
         expires_in = json_data.get("expires_in", 3600)
@@ -108,34 +122,38 @@ class TenantAuthService:
         except (TypeError, ValueError):
             expires_in = 3600
 
+        # Refresh slightly before the token expires.
+        # Never cache an already-expired token.
+        cache_lifetime = max(expires_in - 60, 0)
+
         self.__class__._token = access_token
         self.__class__._token_expiry_time = (
-            time.time() + max(expires_in - 60, 0)
+            time.time() + cache_lifetime
         )
 
         logger.info(
-            "Tenant Service QA token generated successfully"
+            "Tenant Service QA token generated successfully."
         )
 
-        return self.__class__._token
+        return access_token
 
     def _validate_auth_config(self) -> None:
-        """Validate required Tenant authentication configuration."""
+        """Validate required Tenant-specific authentication settings."""
 
         required_config = {
-            "PICKPRO_USERNAME": config.username,
-            "PICKPRO_PASSWORD": config.password,
-            "PICKPRO_CLIENT_ID": config.pickpro_client_id,
-            "PICKPRO_CLIENT_SECRET": config.pickpro_client_secret,
-            "PICKPRO_SCOPE": config.pickpro_scope,
-            "WORKSTATION_ID": config.workstation_id,
-            "WS_NAME": config.ws_name,
+            "TENANT_AUTH_URL": config.base_url_tenant_auth,
+            "TENANT_USERNAME": config.tenant_username,
+            "TENANT_PASSWORD": config.tenant_password,
+            "TENANT_CLIENT_ID": config.tenant_client_id,
+            "TENANT_CLIENT_SECRET": config.tenant_client_secret,
+            "TENANT_SCOPE": config.tenant_scope,
+            "TENANT_ACR_VALUES": config.tenant_acr_values,
         }
 
         missing = [
             name
             for name, value in required_config.items()
-            if not value
+            if not isinstance(value, str) or not value.strip()
         ]
 
         if missing:
@@ -145,7 +163,7 @@ class TenantAuthService:
             )
 
     def _is_token_valid(self) -> bool:
-        """Check whether the cached token is still valid."""
+        """Check whether the cached access token is still valid."""
 
         return (
             self.__class__._token is not None
@@ -153,12 +171,12 @@ class TenantAuthService:
         )
 
     def clear_token_cache(self) -> None:
-        """Clear the cached authentication token."""
+        """Clear the cached Tenant authentication token."""
 
         self.__class__._token = None
         self.__class__._token_expiry_time = 0
 
     def close(self) -> None:
-        """Close the underlying API client."""
+        """Close the underlying HTTP client session."""
 
         self.client.close()

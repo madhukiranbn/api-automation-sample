@@ -32,6 +32,8 @@ class PickProTokenTestData:
             "PICKPRO_SCOPE": config.pickpro_scope,
             "WORKSTATION_ID": config.pickpro_workstation_id,
             "WS_NAME": config.pickpro_ws_name,
+            # acr_values has a safe default (tenant:peaklogix) so not required here,
+            # but we validate it is non-empty if configured.
         }
 
         missing = [
@@ -59,9 +61,19 @@ class PickProTokenTestData:
             "client_id": config.pickpro_client_id,
             "scope": config.pickpro_scope,
             "wsid": config.pickpro_workstation_id,
+            # wsname: required by QA auth server (confirmed from JMeter recording 2026-10-13).
+            # Sent as WS_NAME env var. The QA server embeds wsname in the JWT claims.
+            "wsname": config.pickpro_ws_name,
+            # acr_values: required by QA auth server to resolve tenant context.
+            # JMeter confirmed: acr_values=tenant:peaklogix
+            # Configurable via PICKPRO_ACR_VALUES env var.
+            "acr_values": config.pickpro_acr_values,
         }
 
         # Include client_secret only when configured.
+        # JMeter recording did NOT include client_secret — the pickpro.peaklogix
+        # client is configured as a public client on the QA auth server.
+        # Only include client_secret if explicitly set in environment.
         if config.pickpro_client_secret:
             payload["client_secret"] = config.pickpro_client_secret
 

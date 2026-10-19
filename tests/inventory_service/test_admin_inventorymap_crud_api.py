@@ -201,22 +201,40 @@ def _get_first_bulk_enabled_inventory_map_record(client: APIClient) -> dict | No
 def _build_insert_payload(record: dict, item_name: str = _AUTO_ITEM_NAME) -> dict:
     """Build an InsertInventoryMapRequest payload from an existing record.
 
-    Uses the same location/zone/warehouse as the source record but
-    overrides Item with the automation-owned item name.
+    Uses the same Zone/Carousel/Row/Shelf/Warehouse as the source record but
+    generates a UNIQUE Bin value per call so the resulting LocationCode
+    (Zone + Carousel + Row + Shelf + Bin) is always fresh and never collides
+    with an existing non-bulk location slot.
+
+    Fix for AUTOMATION_DEFECT: the previous implementation copied the source
+    record's Bin verbatim, causing HTTP 400 "A location with the same Zone,
+    Carousel, Row, Shelf and Bin already exists in this non-bulk zone."
+
+    LocationNumber is set to None so the backend derives a fresh LocationCode
+    from the new address parts rather than trying to look up the old code.
     """
+    import uuid as _uuid
+    # 4-hex-char suffix (e.g. "A3F2") keeps the Bin short and alphanumeric.
+    # Combined with the source Zone+Carousel+Row+Shelf, the resulting LocationCode
+    # is guaranteed unique per test run.
+    unique_bin = _uuid.uuid4().hex[:4].upper()
     return {
         "InventoryMapID": None,
         "MasterInventoryMapID": 0,
         "AltLight": 0,
         "location": record.get("location", ""),
-        "LocationNumber": record.get("locationNumber", ""),
+        # LocationNumber must be None so the backend builds a fresh LocationCode
+        # from the new address parts (Zone+Carousel+Row+Shelf+unique_bin).
+        # Sending back the old LocationNumber would cause the backend to resolve
+        # the existing location and treat this as an update rather than an insert.
+        "LocationNumber": None,
         "Warehouse": record.get("warehouse", ""),
         "WarehouseId": record.get("warehouseId"),
         "Zone": record.get("zone", ""),
         "Carousel": record.get("carousel", ""),
         "Row": record.get("row", ""),
         "Shelf": record.get("shelf", ""),
-        "Bin": record.get("bin", ""),
+        "Bin": unique_bin,
         "Item": item_name,
         "MaxQuantity": 0,
         "MinQuantity": 0,
@@ -233,6 +251,7 @@ def _build_insert_payload(record: dict, item_name: str = _AUTO_ITEM_NAME) -> dic
         "SerialNumber": "",
         "LotNumber": "",
     }
+
 
 
 def _do_insert_inventorymap(client: APIClient, record: dict) -> int | None:

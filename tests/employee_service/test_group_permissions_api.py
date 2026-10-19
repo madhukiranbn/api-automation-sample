@@ -24,15 +24,29 @@ from test_data.employee_service.employee_test_data import EmployeeTestData
 from utils.validators import ResponseValidator
 
 
+from services.auth_service import AuthService
+
+
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
-    client = APIClient(base_url=config.base_url_core_service_qa)
-    auth = CoreServiceAuthService()
-    token = auth.generate_token()
-    client.set_auth_token(token)
-    yield client
-    client.close()
-    auth.close()
+    """Create authenticated Core Service API client."""
+
+    client = APIClient(
+        base_url=config.base_url_core_service_qa
+    )
+
+    auth_service = AuthService(
+        config.base_url_frontend_qa
+    )
+
+    try:
+        token = auth_service.generate_token()
+        client.set_auth_token(token)
+
+        yield client
+    finally:
+        client.close()
+        auth_service.close()
 
 
 @pytest.fixture(scope="function")
@@ -153,30 +167,87 @@ class TestUpdateGroupPermissionsAPI:
         assert response.status_code == EmployeeTestData.STATUS_OK, f"Expected 200 (no auth required), got {response.status_code}"
 
 
+@pytest.fixture(scope="function")
+def clonable_source_group(core_client: APIClient):
+    """
+    Create a single automation-owned source group for clone tests and capture
+    its NAME (the backend CloneGroupReq clones BY NAME, not by id).
+
+    Yields a dict with the source group's name and id, and tracks the cloned
+    group name so both can be cleaned up afterwards.
+    """
+    source_payload = EmployeeTestData.get_create_group_payload()
+    source_name = source_payload["name"]
+
+    r = core_client.post(EmployeeTestData.ENDPOINT_GROUP_CREATE, json=source_payload)
+    assert r.status_code == EmployeeTestData.STATUS_OK
+    source_id = r.json().get("data")
+    assert source_id
+
+    # Track cloned-group names created during the test so teardown can remove them.
+    created_clone_names: list = []
+
+    ctx = {
+        "source_name": source_name,
+        "source_id": source_id,
+        "created_clone_names": created_clone_names,
+    }
+    yield ctx
+
+    # Cleanup: delete the cloned group(s) first (resolve id by name), then source.
+    for clone_name in created_clone_names:
+        try:
+            lookup = core_client.get(EmployeeTestData.ENDPOINT_GROUP_GET_ALL)
+            if lookup.status_code == EmployeeTestData.STATUS_OK:
+                groups = (lookup.json() or {}).get("data") or []
+                match = next(
+                    (g for g in groups if isinstance(g, dict)
+                     and g.get("groupName") == clone_name),
+                    None,
+                )
+                if match and match.get("id"):
+                    core_client.delete(
+                        EmployeeTestData.get_group_delete_endpoint(match["id"])
+                    )
+        except Exception:
+            pass
+
+    try:
+        core_client.delete(EmployeeTestData.get_group_delete_endpoint(source_id))
+    except Exception:
+        pass
+
+
 @pytest.mark.endpoint("POST /api/v1/group/permissions/clone")
 @pytest.mark.service("EmployeeService")
 class TestCloneGroupPermissionsAPI:
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "BACKEND_API_DEFECT (DEF-008): POST /api/v1/group/permissions/clone returns HTTP 500 "
-            "in QA even after successful authentication and valid prerequisite group creation. "
-            "The endpoint throws an unhandled server-side exception. "
-            "Pending backend fix. Remove xfail once resolved."
-        ),
-    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
     def test_clone_group_permissions_returns_200(
-        self, core_client: APIClient, two_groups: dict, performance_threshold_standard
+        self, core_client: APIClient, clonable_source_group: dict, performance_threshold_standard
     ):
-        """H: POST /api/v1/group/permissions/clone clones permissions and returns 200."""
+        """
+        H: POST /api/v1/group/permissions/clone clones a group BY NAME and returns 200.
+
+        AUTOMATION FIX (2026-10-14): The previous payload sent
+        {sourceGroupId, targetGroupId} (GUIDs), which do not exist on the backend
+        CloneGroupReq DTO. The backend expects {cloneGroupName, newGroupName}
+        (strings) and clones an existing group by name to a new name
+        (GroupPermissionService.CloneRoleAsync → GetByNameAsync). The old payload
+        deserialized cloneGroupName=null → GetByNameAsync(null) → source null →
+        InvalidOperationException → HTTP 500. The 500 was caused by the wrong
+        request shape (AUTOMATION/TEST-DATA DEFECT), NOT a backend defect — so the
+        DEF-008 "BACKEND_API_DEFECT" xfail has been removed.
+        """
+        new_group_name = EmployeeTestData.get_create_group_payload()["name"]
+        clonable_source_group["created_clone_names"].append(new_group_name)
+
         payload = {
-            "sourceGroupId": two_groups["group1_id"],
-            "targetGroupId": two_groups["group2_id"],
+            "cloneGroupName": clonable_source_group["source_name"],
+            "newGroupName": new_group_name,
         }
         response = core_client.post(EmployeeTestData.ENDPOINT_GROUP_PERMISSIONS_CLONE, json=payload)
         ResponseValidator.validate_status_code(response, EmployeeTestData.STATUS_OK)
@@ -187,10 +258,19 @@ class TestCloneGroupPermissionsAPI:
     @pytest.mark.xfail(
         strict=True,
         reason=(
-            "BACKEND_API_DEFECT (DEF-008): POST /api/v1/group/permissions/clone returns HTTP 500 "
-            "in QA regardless of authentication state. The endpoint is [AllowAnonymous] and "
-            "should return 200 for any valid payload, but throws an unhandled server-side exception. "
-            "Pending backend fix. Remove xfail once resolved."
+            "BACKEND_API_DEFECT: POST /api/v1/group/permissions/clone returns HTTP 500 "
+            "when cloneGroupName does not match an existing group — even with the correct "
+            "DTO shape. GroupPermissionService.CloneRoleAsync (line 66-67) throws "
+            "InvalidOperationException('Source group ... not found') which is not caught "
+            "by GlobalExceptionHandler as a controlled 404 response. The endpoint "
+            "should return HTTP 404 (group not found) or 401/403 (auth required) for "
+            "unauthenticated requests, not HTTP 500. "
+            "Verified against QA 2026-10-14 with correct DTO payload. "
+            "TraceId: 00-73a6bc3042a4694b9696771e167d24a3-b4fefa4b3ade3939-01. "
+            "Backend fix required: catch InvalidOperationException in CloneRoleAsync "
+            "and return ApiResponse.Fail with HTTP 404, or add "
+            ".RequireAuthorization() to the endpoint group. "
+            "Remove this xfail once the backend handles the not-found case correctly."
         ),
     )
     @pytest.mark.api
@@ -198,14 +278,42 @@ class TestCloneGroupPermissionsAPI:
     @pytest.mark.regression
     @pytest.mark.security
     @pytest.mark.negative
-    def test_clone_group_permissions_is_publicly_accessible(self, anonymous_client: APIClient):
-        """A: POST without auth returns 200 (endpoint is AllowAnonymous).
-
-        NOTE: Currently returns 500 due to BACKEND_API_DEFECT (DEF-008).
+    def test_clone_group_permissions_without_auth(self, anonymous_client: APIClient):
         """
-        payload = {"sourceGroupId": str(uuid.uuid4()), "targetGroupId": str(uuid.uuid4())}
-        response = anonymous_client.post(EmployeeTestData.ENDPOINT_GROUP_PERMISSIONS_CLONE, json=payload)
-        assert response.status_code == EmployeeTestData.STATUS_OK, f"Expected 200 (no auth required), got {response.status_code}"
+        A: POST /api/v1/group/permissions/clone without authentication.
+
+        AUTOMATION FIX (2026-10-14): Uses the correct CloneGroupReq DTO
+        {cloneGroupName, newGroupName}. The previous test sent the wrong
+        {sourceGroupId, targetGroupId} payload and asserted an [AllowAnonymous]
+        assumption that is not reflected in the backend
+        (MapGroupPermissionEndpoints does NOT call .RequireAuthorization(), unlike
+        most other endpoint groups).
+
+        BACKEND DEFECT (confirmed 2026-10-14): Sending a non-existing cloneGroupName
+        with the correct DTO — with or without auth — returns HTTP 500 because
+        CloneRoleAsync throws InvalidOperationException for a not-found source group,
+        and GlobalExceptionHandler does not map this to a controlled 404.
+        The endpoint must return a controlled status (401/403 for auth, 404 for
+        not-found) — never 500 for a missing group.
+        """
+        payload = {
+            "cloneGroupName": f"AUTO_NONEXISTENT_{uuid.uuid4().hex[:8]}",
+            "newGroupName": f"AUTO_CLONE_{uuid.uuid4().hex[:8]}",
+        }
+        response = anonymous_client.post(
+            EmployeeTestData.ENDPOINT_GROUP_PERMISSIONS_CLONE, json=payload
+        )
+        assert response.status_code in (
+            EmployeeTestData.STATUS_OK,
+            EmployeeTestData.STATUS_UNAUTHORIZED,
+            EmployeeTestData.STATUS_FORBIDDEN,
+            EmployeeTestData.STATUS_NOT_FOUND,
+            EmployeeTestData.STATUS_BAD_REQUEST,
+        ), (
+            f"Expected a controlled auth/validation status "
+            f"(200/401/403/404/400), got {response.status_code}. "
+            f"A 500 indicates an unhandled server exception for a not-found source group."
+        )
 
 
 # ============================================================

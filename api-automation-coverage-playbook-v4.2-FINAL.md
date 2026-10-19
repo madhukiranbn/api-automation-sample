@@ -66,9 +66,21 @@ Runtime example:
 
 ```yaml
 runtime:
-  ACTIVE_SERVICE: <inventory|settings|bulkpro|order|event|employee>
+  ACTIVE_SERVICE: <inventory|settings|bulkpro|order|event|employee|tenant>
   BATCH_OPERATION_LIMIT: 5
   USE_LATEST_ACCEPTED_BASELINE: true
+```
+
+All seven canonical services are valid ACTIVE_SERVICE values:
+
+```text
+inventory
+settings
+bulkpro
+order
+event
+employee
+tenant
 ```
 
 Default continuation batch limit is 5 Swagger operations unless explicitly overridden.
@@ -329,18 +341,38 @@ employee
 tenant_onboarding
 ```
 
-Path normalization:
+Path normalization rules:
 
 1. lowercase for matching only
 2. strip query string
 3. remove trailing slash except root
 4. normalize duplicate slashes
-5. normalize path parameter names by position
-6. resolve known repository aliases/proxies
-7. preserve resource structure
-8. never merge list/detail operations
+5. strip typed route constraints for duplicate detection only:
+   `{id:guid}` → `{id}`, `{id:int}` → `{id}`
+6. **preserve path parameter names** — do NOT collapse all path parameters
+   to a generic placeholder; `{id}` and `{requestNumber}` are distinct and
+   must remain distinct canonical keys
+7. resolve known repository aliases/proxies
+8. preserve resource structure
+9. never merge list/detail operations
 
-Example:
+Correct normalization examples:
+
+```text
+/api/tenants/{id}            -> /api/tenants/{id}            (preserved)
+/api/tenants/{requestNumber} -> /api/tenants/{requestnumber} (lowercased only)
+/api/tenants/{id:guid}       -> /api/tenants/{id}            (constraint stripped)
+```
+
+`/api/tenants/{id}` and `/api/tenants/{requestNumber}` are **two different
+canonical paths** and must never be collapsed to the same canonical key.
+Collapsing distinct parameter names is a known historical bug that caused
+false duplicate detection and invalid registry state.
+
+The normalization used here must remain consistent with
+`custom_html_report._normalize_registry_path()`.
+
+Example of different operations on same base path:
 
 ```text
 GET /api/workstations
@@ -1157,6 +1189,210 @@ Update only affected operation states and recalculate.
 ## Step G — STOP
 
 Stop after the approved batch and report results.
+
+---
+
+# 27b. Tenant continuation scope — ACTIVE_SERVICE: tenant
+
+This section governs continuation work when `ACTIVE_SERVICE: tenant`.
+It supplements the general continuation protocol (Section 27) with
+Tenant-specific rules. All general rules remain in force.
+
+## Tenant reference baseline (treat as reference, not permanent hardcoded totals)
+
+```text
+Swagger operations:   58
+AUTOMATED_VERIFIED:   18
+PARTIAL:               8
+BLOCKED:               0
+NOT_AUTOMATED:        32
+PENDING_WORK:         40
+UNRECONCILED:          0
+COVERAGE:           ~31.0%
+```
+
+These are reference baseline values derived from the last validated reconciliation.
+Recompute dynamically from the canonical registry before each continuation run.
+
+## Current implementation scope
+
+The **current implementation scope is the Tenants controller (26 Swagger operations)**.
+
+```text
+Tenants controller operations:    26
+ImportDefinitions controller:     20  (assessment-only — see below)
+Lookups controller:                6  (assessment-only unless explicitly approved)
+AuditLogs controller:              2  (assessment-only unless explicitly approved)
+ProvisioningStatus controller:     2  (assessment-only unless explicitly approved)
+AutoProvisioning controller:       1  (assessment-only unless explicitly approved)
+Root/API:                          1  (assessment-only unless explicitly approved)
+```
+
+### Tenants controller — current work
+
+1. Inspect `tests/tenant_service/` and `test_data/tenant_service/` before generating
+   any new tests. Reconcile existing partial operations and known defects first.
+2. Identify genuinely missing automation within the 26 Tenants operations.
+3. Investigate CD-002 and current XFAIL/XPASS behavior. Do NOT assume historical
+   defects are still reproducible. Re-evaluate against current QA evidence.
+4. Do not automatically re-implement operations that already have mature tests.
+
+### ImportDefinitions — COMPLETED (Batches 5–9, 2026-10-09)
+
+All 20 ImportDefinitions operations are now AUTOMATED_VERIFIED as of 2026-10-09
+(Batches 5–9 on branch `piyush-dev`):
+
+- Batch 5: Reference APIs (5 ops — GET reference/tenants, target-fields, source-schemas,
+  import-types, source-formats)
+- Batch 6: Read-only GET APIs (3 ops — GET list, summary, byid)
+- Batch 7: Mutations (3 ops — POST, PATCH, DELETE)
+- Batch 8: Lifecycle (5 ops — save-draft, publish, disable, enable, archive)
+- Batch 9: Utility (4 ops — clone, auto-map, run-preview, publish-validation)
+
+Do NOT re-implement ImportDefinitions. Do NOT add duplicate test files.
+Do NOT re-add ImportDefinitions to the registry (already present as
+AUTOMATED_VERIFIED).
+
+### Other Tenant controllers — COMPLETED (Batches 1–4, 2026-10-09)
+
+Lookups (5 ops), AuditLogs (2 ops), ProvisioningStatus GET (1 op), Root (1 op),
+and Contact-Types (1 op) were automated in Batches 3–4.
+mark-ready, mark-failed, mark-live were strengthened in Batch 1.
+These are no longer assessment-only.
+
+Remaining NOT_AUTOMATED (2 ops — permanently excluded by design):
+- `POST /api/tenant-onboarding/requests/{requestNumber}/auto-provision`
+  — triggers real GitHub Actions / Terraform / database provisioning
+- `POST /api/tenant-onboarding/requests/{requestNumber}/provisioning-status`
+  — POST callback endpoint (requires X-Callback-Token + pipeline integration)
+
+These two operations must NOT be automatically implemented or invoked.
+
+## Pre-batch mandatory checks for Tenant
+
+Before selecting any Tenant batch:
+
+1. Read all existing `tests/tenant_service/` test files.
+2. Read all existing `test_data/tenant_service/` data files.
+3. Inspect the current QA Swagger for Tenant Onboarding.
+4. Inspect the relevant backend C# controllers, services, DTOs, validators,
+   and developer xUnit tests in `peaklogix-tenant-onboarding-service` (READ ONLY).
+5. Inspect the canonical registry for current Tenant operation states.
+6. Inspect `api-coverage/catalog/tenant-apis.json` — see corruption handling below.
+7. Inspect `api-coverage/catalog/tenant-enriched.md` for known contract findings.
+
+Backend repositories remain strictly READ ONLY.
+
+## CD-002 / XFAIL / XPASS investigation
+
+Before treating any XFAIL as a permanent blocker or any XPASS as verified:
+
+1. Read the actual test implementation and fixture data.
+2. Identify the GUID source used in GUID-scoped routes.
+3. Check current QA behavior by reviewing the latest execution evidence.
+4. Do not blindly retain old BLOCKED/PARTIAL classifications without re-evaluation.
+5. Do not blindly promote XPASS operations to AUTOMATED_VERIFIED without
+   confirming all required contract scenarios pass.
+
+XFAIL is a pytest test result. It is NOT automatically the same as
+operation-level BLOCKED.
+
+XPASS is a pytest test result. It is NOT automatically AUTOMATED_VERIFIED.
+
+Possible outcomes after CD-002 reconciliation:
+
+```text
+AUTOMATED_VERIFIED  — all required contract scenarios pass
+PARTIAL             — some required scenarios pass, some remain blocked by defect
+BLOCKED             — required happy-path cannot currently be verified
+```
+
+Choose only based on operation-level evidence. Provide an evidence-based
+`partial_reason` or `blocked_reason`.
+
+## ID semantics — MANDATORY
+
+The Tenant create response top-level `"id"` field is the REQUEST NUMBER
+(e.g. `"REQ-2026-..."`), NOT the persisted tenant GUID.
+
+Do NOT use `data.get("id")` as both:
+
+- request_number
+- tenant GUID
+
+If a GUID is required for GUID-scoped routes (`/api/tenants/{id}`), obtain
+the authoritative persisted GUID from a safe GET/search/list response or
+another verified contract-supported source.
+
+Review all existing fixtures for this issue before implementing new tests.
+
+## tenant-apis.json corruption handling — MANDATORY
+
+Before reading or using `api-coverage/catalog/tenant-apis.json`:
+
+1. Check for committed Git conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`).
+2. If conflict markers are present:
+   a. Preserve the current file as `tenant-apis.json.conflict-backup`
+      before any repair.
+   b. Reconcile against the current QA Swagger and canonical registry.
+   c. Do NOT blindly restore any historical 26-entry catalog as the
+      complete 58-operation inventory.
+   d. Repair produces a valid JSON file representing all 58 Swagger
+      operations as confirmed by current Swagger harvest.
+3. If the file is valid JSON, validate it represents the current 58-operation
+   Swagger inventory before trusting it as a baseline.
+
+## Provisioning and destructive-operation safety — MANDATORY
+
+Do NOT automatically execute or invoke:
+
+- `POST /api/tenants/{requestNumber}/provision` (triggers real GitHub Actions /
+  Terraform / database / user provisioning)
+- Any other operation that triggers external infrastructure provisioning
+
+If safe happy-path execution requires external infrastructure authorization that
+has not been explicitly granted, classify as BLOCKED with a precise reason.
+
+Do NOT invoke destructive or external provisioning merely to obtain coverage.
+
+Do NOT fabricate customer credentials or provision infrastructure for testing.
+
+## Lifecycle state machine — current known evidence
+
+```text
+MarkReady:  POST /api/tenants/{requestNumber}/mark-ready
+  -> Does NOT require Provisioning state as a prerequisite.
+  -> Draft -> Ready transition returns 200 (validated in QA).
+
+MarkFailed: POST /api/tenants/{requestNumber}/mark-failed
+  -> Does NOT require Provisioning state as a prerequisite.
+  -> Draft -> Failed transition returns 200 (validated in QA).
+
+MarkLive:   POST /api/tenants/{requestNumber}/mark-live
+  -> Requires Ready state.
+  -> Because MarkReady can now transition Draft -> Ready directly,
+     the old claim that MarkLive is transitively blocked by Provisioning
+     may be stale. Reconcile individually against current evidence.
+
+VerifyUrl, VerifyCustomerLogin, Retry:
+  -> Reconcile individually. Do not automatically preserve old blocker
+     classifications without re-evaluating current QA + backend evidence.
+```
+
+## Non-Tenant registry operations — MANDATORY PRESERVATION
+
+All existing non-Tenant registry operations must remain semantically unchanged.
+
+Do NOT modify, delete, rename, reorder semantically, or reclassify existing
+non-Tenant operations unless there is explicit new evidence specifically
+requiring it.
+
+Verify non-Tenant operation count = 303 after any registry edit.
+
+## Tenant batch limit
+
+Default batch limit applies: **5 Swagger operations maximum** unless explicitly
+overridden by the user.
 
 ---
 

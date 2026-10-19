@@ -105,6 +105,37 @@ class ImportDefinitionsTestData:
     KNOWN_IMPORT_TYPE_CATEGORIES = ["Transaction Import", "Inventory Import", "Inventory Map Import"]
 
     # ------------------------------------------------------------------ #
+    # Lifecycle constants (Batch 8)
+    # ------------------------------------------------------------------ #
+    # SourceFormat.PickProApi = 5. When a definition uses this source format,
+    # publish validation skips the schema-confirmed and required-fields-mapped
+    # checks (service: `if (!isPickProApi)`). Only Import Type, Tenant,
+    # Source Format, and Name are required — all satisfiable with a bare Draft.
+    # This makes a clean publish H-case achievable without PATCH-ing a full
+    # source schema and target mappings.
+    PICKPRO_API_SOURCE_FORMAT_ID = 5
+
+    # Lifecycle action endpoints are already defined above (ENDPOINT_SAVE_DRAFT,
+    # ENDPOINT_PUBLISH, ENDPOINT_DISABLE, ENDPOINT_ENABLE, ENDPOINT_ARCHIVE).
+    # All are POST with query params ?tenantId & ?id and no request body.
+
+    # Lifecycle statuses (ImportDefinitionStatus enum: Draft=1, Active=2, Disabled=3, Archived=4)
+
+    STATUS_DRAFT = "Draft"
+    STATUS_ACTIVE = "Active"
+    STATUS_DISABLED = "Disabled"
+    STATUS_ARCHIVED = "Archived"
+
+    # Lifecycle error codes (from service)
+    ERROR_INVALID_STATUS = "INVALID_STATUS"
+    ERROR_PUBLISH_VALIDATION_FAILED = "PUBLISH_VALIDATION_FAILED"
+    ERROR_ACTIVE_DEFINITION_EXISTS = "ACTIVE_DEFINITION_EXISTS"
+    ERROR_NOT_FOUND = "NOT_FOUND"
+    STATUS_UNPROCESSABLE = 422
+    STATUS_UNAUTHORIZED_ONLY = 401
+
+
+    # ------------------------------------------------------------------ #
     # Unique automation-owned name prefix for safe test isolation
     # NOTE_PP: All resources created by automation use this prefix so
     #          cleanup is unambiguous - only touch AUTO_ prefixed resources.
@@ -288,6 +319,8 @@ class ImportDefinitionsTestData:
         """
         CREATE body with a known valid import type and unique auto-owned name.
         Used for lifecycle test prerequisites.
+        NOTE_PP: STALE — uses string field names (importType/sourceFormat).
+                 Use get_create_body_correct() for new tests.
         """
         return {
             "importType": ImportDefinitionsTestData.KNOWN_IMPORT_TYPE,
@@ -300,11 +333,60 @@ class ImportDefinitionsTestData:
         """
         CREATE body with an invalid importType to trigger 400.
         Developer scenario: Create_WhenServiceFails_ReturnsBadRequest
+        NOTE_PP: STALE — uses string field names (importType/sourceFormat).
+                 Use get_create_body_correct() for new tests.
         """
         return {
             "importType": "AUTO_INVALID_TYPE_NONEXISTENT_XYZ",
             "sourceFormat": "CSV",
             "name": "AUTO_INVALID_TYPE_TEST",
+        }
+
+    @staticmethod
+    def get_create_body_correct(
+        import_type_id: int,
+        source_format_id: int,
+        run_id: str,
+    ) -> dict:
+        """
+        Correct CREATE body using integer FK IDs as required by the backend.
+
+        POST /api/import-definitions?tenantId=<Guid>
+        Body: CreateImportDefinitionRequest
+          - importTypeId: int  (FK to ImportType table)
+          - sourceFormatId: int (FK to SourceFormat table)
+          - name: str (optional; auto-generated when blank)
+
+        Root cause of historical HTTP 500:
+          Old tests used string field names ('importType', 'sourceFormat').
+          Correct fields are 'importTypeId' (int) and 'sourceFormatId' (int).
+          Also requires ?tenantId=<Guid> query parameter.
+
+        Probe confirmed: importTypeId=1 (PickTransaction), sourceFormatId=1 (CSV)
+        → HTTP 201, status='Draft' (2026-10-09).
+        """
+        return {
+            "importTypeId": import_type_id,
+            "sourceFormatId": source_format_id,
+            "name": f"{ImportDefinitionsTestData.AUTO_PREFIX}_{run_id}_DEF",
+        }
+
+    @staticmethod
+    def get_create_body_with_description(
+        import_type_id: int,
+        source_format_id: int,
+        run_id: str,
+        description: str,
+    ) -> dict:
+        """
+        CREATE body with optional description field.
+        Used to verify description is persisted correctly via PATCH.
+        """
+        return {
+            "importTypeId": import_type_id,
+            "sourceFormatId": source_format_id,
+            "name": f"{ImportDefinitionsTestData.AUTO_PREFIX}_{run_id}_DEF",
+            "description": description,
         }
 
     # ------------------------------------------------------------------ #
