@@ -99,19 +99,26 @@ class TestPutInductionSystemSettingsAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "BACKEND_API_DEFECT: PUT /api/settings/induction/system returns "
-            "success=True but GET /api/settings/induction does not reflect "
-            "the updated values. Persistence is broken on the backend."
-        ),
-    )
     def test_put_induction_system_settings_persists_via_get(
         self,
         settings_client,
     ):
-        """Positive: After PUT, GET should reflect the updated system settings."""
+        """
+        Positive: After PUT, GET should reflect the updated system settings.
+
+        XFAIL REMOVED (2026-10-14): Verified against QA. The previously-documented
+        "persistence is broken" defect no longer applies to the fields asserted
+        here. The GET response now correctly reflects the updated
+        defaultBatchQty, defaultCells, stripSide and stripNumber values, so this
+        test genuinely passes.
+
+        NOTE: Two OTHER boolean fields on the same endpoint (validateTotes and
+        sapLocationTransactions) still do NOT persist in QA — that remaining
+        backend defect is tracked separately by
+        test_put_induction_system_settings_boolean_fields_persist (xfail sentinel
+        below). This test is intentionally scoped to the fields that DO persist;
+        it does not assert the broken fields and therefore does not hide them.
+        """
         payload = InductionSettingsTestData.get_valid_system_settings_payload()
 
         put_response = settings_client.put(
@@ -144,6 +151,72 @@ class TestPutInductionSystemSettingsAPI:
         assert system["defaultCells"] == payload["defaultCells"]
         assert system["stripSide"] == payload["stripSide"]
         assert system["stripNumber"] == payload["stripNumber"]
+
+    @pytest.mark.api
+    @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT: PUT /api/settings/induction/system returns "
+            "success=True but the GET response does NOT reflect updated values "
+            "for validateTotes and sapLocationTransactions. Verified against QA "
+            "2026-10-14 (sent True, GET returned False for both). Root cause: the "
+            "setting-definition keys for these two fields appear to be absent in "
+            "the QA InductionManager seed data, so AddUpdate silently skips them "
+            "(see InductionSettingsService.AddUpdate / Resolve). Other system "
+            "fields persist correctly. Remove this xfail only after the backend "
+            "seed data / persistence is fixed and verified in QA."
+        ),
+    )
+    def test_put_induction_system_settings_boolean_fields_persist(
+        self,
+        settings_client,
+    ):
+        """
+        Positive (defect sentinel): validateTotes and sapLocationTransactions
+        should persist after PUT. Currently they do not (backend defect).
+        """
+        payload = InductionSettingsTestData.get_valid_system_settings_payload()
+        payload["validateTotes"] = True
+        payload["sapLocationTransactions"] = True
+
+        put_response = settings_client.put(
+            InductionSettingsTestData.ENDPOINT_INDUCTION_SYSTEM,
+            json=payload,
+        )
+
+        ResponseValidator.validate_status_code(
+            put_response,
+            InductionSettingsTestData.STATUS_OK,
+        )
+
+        put_json = ResponseValidator.validate_json_response(put_response)
+        assert put_json["success"] is True
+
+        get_response = settings_client.get(
+            InductionSettingsTestData.ENDPOINT_INDUCTION,
+        )
+
+        ResponseValidator.validate_status_code(
+            get_response,
+            InductionSettingsTestData.STATUS_OK,
+        )
+
+        get_json = ResponseValidator.validate_json_response(get_response)
+        system = get_json["data"]["systemSettings"]
+
+        assert system["validateTotes"] == payload["validateTotes"], (
+            "validateTotes not persisted. "
+            f"Expected {payload['validateTotes']}, got {system['validateTotes']}"
+        )
+        assert system["sapLocationTransactions"] == payload["sapLocationTransactions"], (
+            "sapLocationTransactions not persisted. "
+            f"Expected {payload['sapLocationTransactions']}, "
+            f"got {system['sapLocationTransactions']}"
+        )
 
     @pytest.mark.api
     @pytest.mark.put

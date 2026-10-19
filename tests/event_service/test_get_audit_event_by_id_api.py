@@ -29,6 +29,7 @@ Developer xUnit scenarios (AuditEndpointsTests.cs):
 import uuid
 
 import pytest
+from services.auth_service import AuthService
 
 from config.settings import config
 from services.api_client import APIClient
@@ -40,13 +41,23 @@ from utils.validators import ResponseValidator
 @pytest.fixture(scope="function")
 def core_client() -> APIClient:
     """Create authenticated Core Service API client."""
-    client = APIClient(base_url=config.base_url_core_service_qa)
-    auth = CoreServiceAuthService()
-    token = auth.generate_token()
-    client.set_auth_token(token)
-    yield client
-    client.close()
-    auth.close()
+
+    client = APIClient(
+        base_url=config.base_url_core_service_qa
+    )
+
+    auth_service = AuthService(
+        config.base_url_frontend_qa
+    )
+
+    try:
+        token = auth_service.generate_token()
+        client.set_auth_token(token)
+
+        yield client
+    finally:
+        client.close()
+        auth_service.close()
 
 
 @pytest.fixture(scope="function")

@@ -348,12 +348,14 @@ class TestCreateOrderAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    def test_create_order_with_duplicate_order_number_returns_existing_order(
+    def test_create_order_with_duplicate_order_number_returns_conflict(
         self,
         order_service_client,
     ):
+        # Generate a valid payload with a unique order number.
         payload = CreateOrderTestData.get_valid_create_order_payload()
 
+        # Step 1: Create the order successfully.
         first_response = order_service_client.post(
             CreateOrderTestData.ENDPOINT_CREATE_ORDER,
             json=payload,
@@ -361,43 +363,41 @@ class TestCreateOrderAPI:
 
         ResponseValidator.validate_status_code(
             first_response,
-            [
-                CreateOrderTestData.STATUS_CREATED
-            ],
+            [201],
         )
 
         first_json = ResponseValidator.validate_json_response(
             first_response,
         )
 
-        first_data = first_json["data"]
-        # NOTE_PP: POST ottemp returns data = {"id": "<uuid>", "lines": ["<line_uuid>"]}.
-        # Extract order UUID for comparison; lines list differs on duplicate call.
-        first_order_id = first_data["id"] if isinstance(first_data, dict) else first_data
+        assert first_json["success"] is True
+        assert first_json["errorCode"] is None
 
+        first_order_id = first_json["data"]["id"]
+        assert first_order_id, "Created order ID should not be empty"
+
+        # Step 2: Submit the same order number again.
         second_response = order_service_client.post(
             CreateOrderTestData.ENDPOINT_CREATE_ORDER,
             json=payload,
         )
 
+        # Step 3: Verify the duplicate request is rejected.
         ResponseValidator.validate_status_code(
             second_response,
-            [
-                CreateOrderTestData.STATUS_CREATED
-            ],
+            [409],
         )
 
         second_json = ResponseValidator.validate_json_response(
             second_response,
         )
 
-        assert second_json["success"] is True
+        assert second_json["success"] is False
+        assert second_json["data"] is None
+        assert second_json["errorCode"] == "DUPLICATE_ORDER_NUMBER"
 
-        second_data = second_json["data"]
-        second_order_id = second_data["id"] if isinstance(second_data, dict) else second_data
-        # Duplicate order returns the same order ID (lines may differ).
-        assert second_order_id == first_order_id
+        expected_message = (
+            f"Order number '{payload['orderNumber']}' already exists."
+        )
 
-        assert second_json["message"] == "Order created successfully."
-
-        assert second_json["errorCode"] is None
+        assert second_json["message"] == expected_message

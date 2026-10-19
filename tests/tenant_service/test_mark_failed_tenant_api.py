@@ -131,6 +131,7 @@ class TestMarkFailedTenantAPI:
     KEY: tenant|POST|/api/tenants/{requestnumber}/mark-failed
 
     H: Existing Draft tenant -> 200 / Failed
+    S: Response contains id and status="Failed" fields
     N: Non-existent requestNumber -> 404
     A: Missing Bearer token -> 401
     """
@@ -175,6 +176,52 @@ class TestMarkFailedTenantAPI:
         assert actual_status == "Failed", (
             f"Expected tenant status 'Failed' after mark-failed, "
             f"got {actual_status!r}. Response: {data}"
+        )
+
+    # ------------------------------------------------------------------
+    # S -- Schema / contract assertion
+    # ------------------------------------------------------------------
+
+    @pytest.mark.api
+    @pytest.mark.post
+    @pytest.mark.regression
+    @pytest.mark.positive
+    def test_mark_failed_tenant_response_contains_lifecycle_fields(
+        self,
+        tenant_client: APIClient,
+        created_tenant: str,
+    ) -> None:
+        """
+        S: POST mark-failed 200 response contains id and status fields.
+
+        SWAGGER_GAP SG-022: Swagger documents TenantRequestResponse for 200
+        but provides no schema. Response shape from backend DTO evidence:
+        { id: string, status: string, ... }
+        LIFECYCLE_RESPONSE_FIELDS = ["id", "status"] from TenantsBatch3TestData.
+        Asserts status="Failed" to verify the lifecycle transition is reflected
+        in the response.
+        """
+        request_number = created_tenant
+        url = f"/api/tenants/{request_number}/mark-failed"
+        payload = TenantsBatch3TestData.get_mark_failed_payload()
+        response = tenant_client.post(url, json=payload)
+
+        assert response.status_code == TenantsTestData.STATUS_OK, (
+            f"Expected 200 for mark-failed on existing Draft tenant, "
+            f"got {response.status_code}. Response: {response.text[:300]}"
+        )
+
+        data = response.json()
+        for field in TenantsBatch3TestData.LIFECYCLE_RESPONSE_FIELDS:
+            assert field in data, (
+                f"SWAGGER_GAP SG-022: Expected field '{field}' in mark-failed 200 response. "
+                f"Response keys: {list(data.keys())}"
+            )
+
+        actual_status = data.get("status") or data.get("data", {}).get("status")
+        assert actual_status == "Failed", (
+            f"Expected status='Failed' after mark-failed, got '{actual_status}'. "
+            f"Response: {data}"
         )
 
     # ------------------------------------------------------------------

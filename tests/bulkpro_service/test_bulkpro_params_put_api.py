@@ -96,7 +96,29 @@ def first_param_entry(bulkpro_client) -> dict:
             "tenant override."
         )
 
-    return bulkpro_params[0]
+    # AUTOMATION FIX (2026-10-14): UpdateParamRequest.ParamValue has
+    # [Required][MinLength(1)] — an empty string fails validation and returns
+    # HTTP 400 VALIDATION_ERROR. The first BulkPro param in QA currently has
+    # paramValue="" which caused all 4 positive PUT tests to fail.
+    # Fix: skip params with empty paramValue and select the first one that
+    # has a non-empty value. This does not modify QA data.
+    params_with_value = [
+        param
+        for param in bulkpro_params
+        if param.get("paramValue", "").strip()
+    ]
+
+    if not params_with_value:
+        pytest.skip(
+            "No BulkPro params with a non-empty paramValue found. "
+            "PUT /api/settings/params/{paramName} requires paramValue with "
+            "MinLength=1 (UpdateParamRequest validation). "
+            "All BulkPro params currently have empty paramValue in QA. "
+            "Provide at least one BulkPro param with a non-empty value to "
+            "unblock these tests."
+        )
+
+    return params_with_value[0]
 
 
 # --------------------------------------------------------------------------- #

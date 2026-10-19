@@ -56,6 +56,20 @@ class TestGetLocationAssignmentPickAPI:
 
     ENDPOINT = LocationAssignmentTestData.ENDPOINT_LOCATION_ASSIGNMENT_PICK
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (ENVIRONMENT): GET /api/Admin/locationassignmentpick returns HTTP 500 "
+            "when open Pick orders exist in QA. "
+            "Root cause: LocationAssignmentService.GetLocationAssignmentPickTableAsync calls "
+            "InventoryService.GetItemAvailabilityAsync which calls response.EnsureSuccessStatusCode() "
+            "and re-throws on non-2xx. The Inventory Service QA deployment is currently returning "
+            "HTTP 500 on its own endpoints (confirmed: GET /api/Admin/inventorymap -> HTTP 500). "
+            "DevOps action required: (1) fix Inventory Service QA deployment, "
+            "(2) set InventoryServiceUrl in Order Service QA configuration. "
+            "RCA: reports/failed-8-tests-rca-2026-10-15.md Cluster C."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -67,6 +81,7 @@ class TestGetLocationAssignmentPickAPI:
         performance_threshold_standard,
     ):
         """H: happy path returns 200 with a valid LegacyCommonResponse envelope."""
+
         response = order_service_client.get(
             self.ENDPOINT,
             params=LocationAssignmentTestData.get_pick_table_no_filter_params(),
@@ -88,6 +103,14 @@ class TestGetLocationAssignmentPickAPI:
         # data is an object (not a list) for this endpoint.
         assert isinstance(json_data["data"], dict)
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (ENVIRONMENT): GET /api/Admin/locationassignmentpick returns HTTP 500 "
+            "when open Pick orders exist in QA. Same root cause as H test. "
+            "RCA: reports/failed-8-tests-rca-2026-10-15.md Cluster C."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -98,6 +121,7 @@ class TestGetLocationAssignmentPickAPI:
         order_service_client,
     ):
         """S: LegacyCommonResponse envelope + LocationAssignmentPickResponse data shape."""
+
         response = order_service_client.get(self.ENDPOINT)
 
         ResponseValidator.validate_status_code(

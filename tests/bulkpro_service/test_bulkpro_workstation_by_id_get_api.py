@@ -242,11 +242,26 @@ class TestGetWorkstationByIdAPI:
 
     @pytest.mark.security
     @pytest.mark.negative
-    def test_get_workstation_by_id_without_auth_returns_401(self):
+    def test_get_workstation_by_id_without_auth_is_publicly_accessible(self):
         """
-        Test: GET without authentication returns 401.
+        A: GET /api/workstations/{id} without authentication returns 200 or 404.
 
-        Security / Negative test.
+        AUTOMATION FIX (2026-10-14): The previous test expected HTTP 401/403, but
+        WorkstationsController.cs has [AllowAnonymous] on the [HttpGet("{id:guid}")]
+        action — the endpoint intentionally allows anonymous access (pre-login
+        workstation lookup). An unauthenticated request with a non-existing ID
+        returns HTTP 404 WORKSTATION_NOT_FOUND, not 401.
+
+        Backend source (WorkstationsController.cs):
+            [HttpGet("{id:guid}")]
+            [AllowAnonymous]
+            public async Task<IActionResult> GetById(Guid id, ...) { ... }
+
+        Acceptable responses without auth:
+          - 200: if a workstation with the given ID exists (anonymous read allowed)
+          - 404: if the workstation ID does not exist (not an auth error)
+
+        A 500 would indicate an unhandled server exception and is NOT accepted.
         """
         from uuid import uuid4
         client = APIClient(base_url=config.base_url_settings_qa)
@@ -255,6 +270,10 @@ class TestGetWorkstationByIdAPI:
         response = client.get(endpoint)
 
         assert response.status_code in [
-            WorkstationTestData.STATUS_UNAUTHORIZED,
-            WorkstationTestData.STATUS_FORBIDDEN,
-        ]
+            WorkstationTestData.STATUS_OK,
+            WorkstationTestData.STATUS_NOT_FOUND,
+        ], (
+            f"Expected 200 (exists, anonymous allowed) or 404 (not found), "
+            f"got {response.status_code}. "
+            f"GET /api/workstations/{{id}} has [AllowAnonymous] — 401/403 is not expected."
+        )

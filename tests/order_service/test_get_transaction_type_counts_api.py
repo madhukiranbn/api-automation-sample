@@ -53,6 +53,19 @@ class TestGetTransactionTypeCountsAPI:
 
     ENDPOINT = LocationAssignmentTestData.ENDPOINT_TRANSACTION_TYPE_COUNTS
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (ENVIRONMENT): GET /api/Admin/transactiontypecounts returns HTTP 500. "
+            "Root cause: LocationAssignmentRepository.GetTransactionTypeCountsAsync calls "
+            "InventoryService.GetReelTrackedItemIdsAsync which throws InvalidOperationException "
+            "because ExternalServices:InventoryServiceUrl is empty string in appsettings.json "
+            "(confirmed from OrderService/src/order-service.Api/appsettings.json). "
+            "DevOps action required: set InventoryServiceUrl=https://pickpro-inventory-service-qa.azurewebsites.net "
+            "in Order Service QA Azure App Service Configuration. "
+            "RCA: reports/failed-8-tests-rca-2026-10-15.md Cluster B."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -64,6 +77,7 @@ class TestGetTransactionTypeCountsAPI:
         performance_threshold_standard,
     ):
         """H: happy path returns 200 with a valid LegacyCommonResponse envelope."""
+
         response = order_service_client.get(self.ENDPOINT)
 
         ResponseValidator.validate_status_code(
@@ -82,6 +96,14 @@ class TestGetTransactionTypeCountsAPI:
         # data is a list — may be empty if no open transactions in QA.
         assert isinstance(json_data["data"], list)
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (ENVIRONMENT): GET /api/Admin/transactiontypecounts returns HTTP 500. "
+            "Same root cause as H test — InventoryServiceUrl not configured. "
+            "RCA: reports/failed-8-tests-rca-2026-10-15.md Cluster B."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -92,6 +114,7 @@ class TestGetTransactionTypeCountsAPI:
         order_service_client,
     ):
         """S: LegacyCommonResponse envelope fields match the Swagger contract."""
+
         response = order_service_client.get(self.ENDPOINT)
 
         ResponseValidator.validate_status_code(
@@ -107,6 +130,14 @@ class TestGetTransactionTypeCountsAPI:
         assert json_data["isExecuted"] is True
         assert isinstance(json_data["data"], list)
 
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "BACKEND_API_DEFECT (ENVIRONMENT): GET /api/Admin/transactiontypecounts returns HTTP 500. "
+            "Same root cause as H test — InventoryServiceUrl not configured. "
+            "RCA: reports/failed-8-tests-rca-2026-10-15.md Cluster B."
+        ),
+    )
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -117,6 +148,7 @@ class TestGetTransactionTypeCountsAPI:
         order_service_client,
     ):
         """S: when data list is non-empty, each item has the expected fields and types."""
+
         response = order_service_client.get(self.ENDPOINT)
 
         ResponseValidator.validate_status_code(

@@ -105,18 +105,6 @@ class TestPutOrderManagerOrderAPI:
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "BACKEND_API_DEFECT 2026-08-19: PUT /api/orders/OrderManager/order returns HTTP 200 "
-            "but isExecuted=False and responseMessage='Failed to update record' for freshly-created "
-            "PENDING orders. The repository-level BulkUpdatePendingLinesAsync returns ok=false "
-            "even when the order exists and is in Pending state. "
-            "Developer mock expects isExecuted=true (OrderManagerRecordUpdate_WhenServiceReturnsSuccess_ReturnsOkResult). "
-            "This is a BACKEND_API_DEFECT — not an automation defect. "
-            "Kept as a defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_put_order_manager_order_returns_success(
         self,
         order_service_client,
@@ -126,10 +114,18 @@ class TestPutOrderManagerOrderAPI:
         """H: update Notes on a PENDING order returns 200 with isExecuted=true.
         Developer scenario: OrderManagerRecordUpdate_WhenServiceReturnsSuccess_ReturnsOkResult.
         Uses CheckNotes=true to update only the Notes field.
-        TODO_PP: BACKEND_API_DEFECT — isExecuted=false returned for PENDING orders (2026-08-19).
+        ViewType MUST be 'Headers' (not 'Order Headers') — repository checks
+        string.Equals(request.ViewType, 'Headers', OrdinalIgnoreCase).
+        XFAIL REMOVED 2026-10-14: Test confirmed XPASS after:
+          1. Auth fix (client_id=pickpro.peaklogix, wsname, acr_values added)
+          2. ViewType fix ('Order Headers' → 'Headers')
+          The original BACKEND_API_DEFECT classification was incorrect — the root cause
+          was an AUTOMATION_DEFECT (wrong ViewType caused early return false in repository).
         """
         payload = {
-            "ViewType": "Order Headers",
+            "ViewType": "Headers",  # AUTOMATION_DEFECT_FIX 2026-10-12: repository checks for "Headers"
+            # (OrdinalIgnoreCase), not "Order Headers". "Order Headers" caused wantHeaders=false
+            # → request.ID = OrderLineId (Guid.Empty) → recordIds.Length==0 → returns false.
             "OrderType": "Pending",
             "OrderId": created_pending_order["order_id"],
             "Notes": "AUTO_NOTES_UPDATED",
@@ -172,7 +168,7 @@ class TestPutOrderManagerOrderAPI:
         the envelope shape (required fields present, HTTP 200, correct content type).
         """
         payload = {
-            "ViewType": "Order Headers",
+            "ViewType": "Headers",
             "OrderType": "Pending",
             "OrderId": created_pending_order["order_id"],
             "Notes": "AUTO_NOTES_S",
