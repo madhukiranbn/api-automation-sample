@@ -1,0 +1,454 @@
+name: PickPro OWASP ZAP API Security
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pickpro-zap-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.11"
+  ENVIRONMENT: qa
+
+  # OWASP ZAP
+  USE_ZAP: "true"
+  ZAP_PORT: "8081"
+  ZAP_ADDRESS: http://127.0.0.1:8081
+  ZAP_CA_BUNDLE: ${{ github.workspace }}/.zap/zap-ca.pem
+  ZAP_CONTAINER: pickpro-zap-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # PickPro Service URLs
+  BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
+  BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+  BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+  BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
+  BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
+  BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
+  BASE_URL_TENANT_QA: ${{ secrets.BASE_URL_TENANT_QA }}
+
+  # PickPro Authentication
+  PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
+  PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+  PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  PICKPRO_CLIENT_ID: ${{ secrets.PICKPRO_CLIENT_ID }}
+  PICKPRO_CLIENT_SECRET: ""
+  PICKPRO_SCOPE: ${{ secrets.PICKPRO_SCOPE }}
+  PICKPRO_ACR_VALUES: ${{ secrets.PICKPRO_ACR_VALUES }}
+
+  # Workstation
+  WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+  WS_NAME: ${{ secrets.WS_NAME }}
+  PICKPRO_WORKSTATION_ID: ${{ secrets.PICKPRO_WORKSTATION_ID }}
+  PICKPRO_WS_NAME: ${{ secrets.PICKPRO_WS_NAME }}
+
+  # BulkPro Authentication
+  BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
+  BULKPRO_CLIENT_ID: ${{ secrets.BULKPRO_CLIENT_ID }}
+  BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
+  BULKPRO_SCOPE: ${{ secrets.BULKPRO_SCOPE }}
+  BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
+  BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
+  BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
+
+  # Core Service
+  CORE_SERVICE_CLIENT_ID: ${{ secrets.CORE_SERVICE_CLIENT_ID }}
+  CORE_SERVICE_SCOPE: ${{ secrets.CORE_SERVICE_SCOPE }}
+
+  # Tenant Authentication
+  TENANT_AUTH_URL: ${{ secrets.TENANT_AUTH_URL }}
+  TENANT_USERNAME: ${{ secrets.TENANT_USERNAME }}
+  TENANT_PASSWORD: ${{ secrets.TENANT_PASSWORD }}
+  TENANT_CLIENT_ID: ${{ secrets.TENANT_CLIENT_ID }}
+  TENANT_CLIENT_SECRET: ${{ secrets.TENANT_CLIENT_SECRET }}
+  TENANT_SCOPE: ${{ secrets.TENANT_SCOPE }}
+  TENANT_ACR_VALUES: ${{ secrets.TENANT_ACR_VALUES }}
+  TENANT_WSID: ""
+
+  # Optional Static Authentication
+  AUTH_TOKEN: ""
+  SETTINGS_AUTH_TOKEN: ""
+  ORDER_SERVICE_AUTH_TOKEN: ""
+  API_KEY: ""
+
+  # Logging
+  LOG_LEVEL: INFO
+  LOG_TO_FILE: "false"
+
+  # Performance Thresholds
+  RESPONSE_TIME_FAST: "30"
+  RESPONSE_TIME_STANDARD: "60"
+  RESPONSE_TIME_SLOW: "90"
+
+  # Request Configuration
+  REQUEST_TIMEOUT: "60"
+  CONNECTION_TIMEOUT: "10"
+  RETRY_TOTAL: "3"
+  RETRY_BACKOFF_FACTOR: "1.0"
+
+  # Parallel Execution
+  PARALLEL_TESTS: "false"
+  MAX_WORKERS: "1"
+
+  # Python
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  api-security:
+    name: OWASP ZAP API Security
+    runs-on: [self-hosted, github-runner-api-automation]
+    timeout-minutes: 60
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+
+      # ======================================================
+      # Checkout and Dependencies
+      # ======================================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check runner prerequisites
+        run: |
+          uname -s
+          docker info >/dev/null
+          curl --version >/dev/null
+          openssl version
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # ======================================================
+      # Validate Target Environment
+      # ======================================================
+
+      - name: Validate QA configuration
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+
+          if os.getenv("ENVIRONMENT") != "qa":
+              raise SystemExit("Only QA is permitted.")
+
+          names = [
+              "BASE_URL_ORDER_QA",
+              "BASE_URL_FRONTEND_QA",
+              "BASE_URL_SETTINGS_QA",
+              "BASE_URL_INVENTORY_QA",
+              "BASE_URL_BULKPRO_QA",
+              "BASE_URL_BULKPRO_FRONTEND_QA",
+              "BASE_URL_CORE_SERVICE_QA",
+              "BASE_URL_TENANT_QA",
+              "PICKPRO_AUTH_URL",
+              "BULKPRO_AUTH_URL",
+              "TENANT_AUTH_URL",
+          ]
+
+          for name in names:
+              value = os.getenv(name, "").strip()
+
+              if not value:
+                  if name == "BASE_URL_ORDER_QA":
+                      raise SystemExit(
+                          "BASE_URL_ORDER_QA is required."
+                      )
+                  continue
+
+              parsed = urlsplit(value)
+              host = (parsed.hostname or "").lower()
+
+              if (
+                  parsed.scheme != "https"
+                  or not host.endswith("-qa.azurewebsites.net")
+                  or parsed.username
+                  or parsed.password
+              ):
+                  raise SystemExit(
+                      f"Unauthorized target configuration: {name}"
+                  )
+
+          print("QA target configuration verified.")
+          PY
+
+      # ======================================================
+      # Start OWASP ZAP
+      # ======================================================
+
+      - name: Generate temporary ZAP API key
+        run: |
+          KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::$KEY"
+          echo "ZAP_API_KEY=$KEY" >> "$GITHUB_ENV"
+
+      - name: Start ZAP Docker container
+        id: start_zap
+        run: |
+          docker run -d \
+            --name "$ZAP_CONTAINER" \
+            -p 127.0.0.1:${ZAP_PORT}:8080 \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap.sh -daemon \
+            -host 0.0.0.0 \
+            -port 8080 \
+            -config "api.key=${ZAP_API_KEY}" \
+            -config 'api.addrs.addr.name=.*' \
+            -config api.addrs.addr.regex=true
+
+      - name: Wait for ZAP readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl --noproxy '*' -fsS \
+              -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+              "${ZAP_ADDRESS}/JSON/core/view/version/" \
+              >/dev/null; then
+
+              echo "OWASP ZAP is running."
+              exit 0
+            fi
+
+            sleep 3
+          done
+
+          echo "OWASP ZAP failed to start."
+          exit 1
+
+      # ======================================================
+      # Configure HTTPS Certificate
+      # ======================================================
+
+      - name: Export ZAP CA certificate
+        run: |
+          mkdir -p .zap reports
+
+          curl --noproxy '*' -fsS \
+            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+            "${ZAP_ADDRESS}/OTHER/core/other/rootcert/" \
+            -o .zap/zap-ca.download
+
+          if ! openssl x509 \
+            -in .zap/zap-ca.download \
+            -out "$ZAP_CA_BUNDLE" 2>/dev/null; then
+
+            openssl x509 \
+              -inform DER \
+              -in .zap/zap-ca.download \
+              -out "$ZAP_CA_BUNDLE"
+          fi
+
+          openssl x509 \
+            -in "$ZAP_CA_BUNDLE" \
+            -noout >/dev/null
+
+          echo "ZAP CA certificate configured."
+
+      # ======================================================
+      # Execute Security-Marked Pytest Tests
+      # ======================================================
+
+      - name: Run PickPro security tests through ZAP
+        id: security_tests
+        continue-on-error: true
+        run: |
+          mkdir -p reports
+
+          python -m pytest tests/ \
+            -m security \
+            -v \
+            --tb=short \
+            --html=reports/zap_api_execution.html \
+            --self-contained-html \
+            --junitxml=reports/zap_api_results.xml
+
+      # ======================================================
+      # Verify ZAP Traffic
+      # ======================================================
+
+      - name: Verify API requests reached ZAP
+        id: verify_traffic
+        if: always() && steps.start_zap.outcome == 'success'
+        run: |
+          curl --noproxy '*' -fsS \
+            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+            "${ZAP_ADDRESS}/JSON/core/view/numberOfMessages/" \
+            -o reports/zap_message_count.json
+
+          curl --noproxy '*' -fsS \
+            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+            "${ZAP_ADDRESS}/JSON/core/view/sites/" \
+            -o reports/zap_sites.json
+
+          python - <<'PY'
+          import json
+          from urllib.parse import urlsplit
+
+          with open(
+              "reports/zap_message_count.json",
+              encoding="utf-8"
+          ) as f:
+              data = json.load(f)
+
+          count = int(data.get("numberOfMessages", 0))
+
+          with open(
+              "reports/zap_sites.json",
+              encoding="utf-8"
+          ) as f:
+              sites_data = json.load(f)
+
+          sites = sites_data.get("sites", [])
+
+          qa_sites = [
+              site for site in sites
+              if (
+                  urlsplit(site).hostname or ""
+              ).lower().endswith(
+                  "-qa.azurewebsites.net"
+              )
+          ]
+
+          print(f"Captured HTTP messages: {count}")
+          print(f"Captured QA sites: {len(qa_sites)}")
+
+          if count <= 0 or not qa_sites:
+              raise SystemExit(
+                  "ZAP did not capture PickPro QA traffic."
+              )
+
+          print(
+              "SUCCESS: PickPro QA traffic reached ZAP."
+          )
+          PY
+
+      # ======================================================
+      # Passive Scan Completion
+      # ======================================================
+
+      - name: Wait for passive scan
+        id: passive_scan
+        if: always() && steps.verify_traffic.outcome == 'success'
+        run: |
+          for i in $(seq 1 60); do
+            curl --noproxy '*' -fsS \
+              -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+              "${ZAP_ADDRESS}/JSON/pscan/view/recordsToScan/" \
+              -o reports/zap_queue.json
+
+            REMAINING=$(python -c \
+              'import json; print(int(json.load(open("reports/zap_queue.json"))["recordsToScan"]))')
+
+            echo "Passive scan pending: $REMAINING"
+
+            if [ "$REMAINING" -eq 0 ]; then
+              echo "Passive scanning completed."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "Passive scan timed out."
+          exit 1
+
+      # ======================================================
+      # Security Reports
+      # ======================================================
+
+      - name: Generate ZAP security reports
+        id: zap_reports
+        if: always() && steps.passive_scan.outcome == 'success'
+        run: |
+          curl --noproxy '*' -fsS \
+            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+            "${ZAP_ADDRESS}/OTHER/core/other/htmlreport/" \
+            -o reports/zap_security_report.html
+
+          curl --noproxy '*' -fsS \
+            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
+            "${ZAP_ADDRESS}/OTHER/core/other/jsonreport/" \
+            -o reports/zap_security_report.json
+
+          python -m json.tool \
+            reports/zap_security_report.json \
+            >/dev/null
+
+          echo "Security reports generated."
+
+      # ======================================================
+      # Upload Reports
+      # ======================================================
+
+      - name: Upload security artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pickpro-security-${{ github.run_id }}
+          path: |
+            reports/zap_api_execution.html
+            reports/zap_api_results.xml
+            reports/zap_security_report.html
+            reports/zap_security_report.json
+            reports/pickpro_*_execution_report_*.html
+            reports/pickpro_*_automation_metrics_*.html
+          if-no-files-found: warn
+          retention-days: 7
+
+      # ======================================================
+      # GitHub Execution Summary
+      # ======================================================
+
+      - name: Publish security summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ steps.security_tests.outcome }}
+          TRAFFIC_RESULT: ${{ steps.verify_traffic.outcome }}
+          SCAN_RESULT: ${{ steps.passive_scan.outcome }}
+          REPORT_RESULT: ${{ steps.zap_reports.outcome }}
+        run: |
+          {
+            echo "## PickPro API Security Validation"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| Security-marked Pytest tests | $TEST_RESULT |"
+            echo "| ZAP traffic verification | $TRAFFIC_RESULT |"
+            echo "| Passive scan | $SCAN_RESULT |"
+            echo "| ZAP reports | $REPORT_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$TEST_RESULT" != "success" ||
+                "$TRAFFIC_RESULT" != "success" ||
+                "$SCAN_RESULT" != "success" ||
+                "$REPORT_RESULT" != "success" ]]; then
+            echo "::error::Security validation incomplete."
+            exit 1
+          fi
+
+          echo "Security integration validated successfully."
+
+      # ======================================================
+      # Cleanup
+      # ======================================================
+
+      - name: Stop ZAP container
+        if: always()
+        run: |
+          docker rm -f "$ZAP_CONTAINER" 2>/dev/null || true

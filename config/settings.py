@@ -22,6 +22,24 @@ class Config:
         ).lower()
 
         # --------------------------------------------------------------
+        # OWASP ZAP Security Testing Configuration
+        # --------------------------------------------------------------
+
+        self.use_zap = (
+            os.getenv("USE_ZAP", "false").lower() == "true"
+        )
+
+        self.zap_address = os.getenv(
+            "ZAP_ADDRESS",
+            "http://127.0.0.1:8081",
+        )
+
+        self.zap_ca_bundle = os.getenv(
+            "ZAP_CA_BUNDLE"
+        )
+
+
+        # --------------------------------------------------------------
         # PickPro Frontend Authentication URLs
         # --------------------------------------------------------------
 

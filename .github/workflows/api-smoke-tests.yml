@@ -8,12 +8,12 @@ on:
       - QA
 
   schedule:
-     # Tuesday 8:00 AM IST
+    # Tuesday 8:00 AM IST
     - cron: "30 2 * * 2"
 
     # Friday 8:00 AM IST
     - cron: "30 2 * * 5"
-    
+
   workflow_dispatch:
     inputs:
       python-version:
@@ -30,42 +30,123 @@ permissions:
 
 env:
   PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
-
-
   ENVIRONMENT: qa
 
-  # Order Service
-  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
-
-  # Settings Service
-  BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
-
-  # Inventory Service
-  BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
-
-  # BulkPro API (served through Settings/BulkPro configuration)
-  BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
-
-  # Common QA authentication
+  # ==========================================================
+  # PickPro Service URLs
+  # ==========================================================
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
-  PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
-
-  # Event + Employee Core Service
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
+  BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
+  BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+  BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
+  BASE_URL_BULKPRO_FRONTEND_QA: ${{ secrets.BASE_URL_BULKPRO_FRONTEND_QA }}
   BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
+  BASE_URL_TENANT_QA: ${{ secrets.BASE_URL_TENANT_QA }}
 
-  # Common QA credentials/workstation
+  # ==========================================================
+  # PickPro Authentication
+  # ==========================================================
+  PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
-  PICKPRO_CLIENT_SECRET: ${{ secrets.PICKPRO_CLIENT_SECRET }}
+  PICKPRO_CLIENT_ID: ${{ secrets.PICKPRO_CLIENT_ID }}
+  PICKPRO_CLIENT_SECRET: ""
+  PICKPRO_SCOPE: ${{ secrets.PICKPRO_SCOPE }}
+  PICKPRO_ACR_VALUES: ${{ secrets.PICKPRO_ACR_VALUES }}
+
+  # ==========================================================
+  # PickPro Workstation
+  # ==========================================================
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
+  PICKPRO_WORKSTATION_ID: ${{ secrets.PICKPRO_WORKSTATION_ID }}
+  PICKPRO_WS_NAME: ${{ secrets.PICKPRO_WS_NAME }}
 
+  # ==========================================================
+  # BulkPro Authentication
+  # ==========================================================
+  BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
+  BULKPRO_CLIENT_ID: ${{ secrets.BULKPRO_CLIENT_ID }}
+  BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
+  BULKPRO_SCOPE: ${{ secrets.BULKPRO_SCOPE }}
+  BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
+  BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
+  BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
+
+  # ==========================================================
+  # Core Service - Event and Employee
+  # ==========================================================
+  CORE_SERVICE_CLIENT_ID: ${{ secrets.CORE_SERVICE_CLIENT_ID }}
+  CORE_SERVICE_SCOPE: ${{ secrets.CORE_SERVICE_SCOPE }}
+
+  # ==========================================================
+  # Tenant Service Authentication
+  # ==========================================================
+  TENANT_AUTH_URL: ${{ secrets.TENANT_AUTH_URL }}
+  TENANT_USERNAME: ${{ secrets.TENANT_USERNAME }}
+  TENANT_PASSWORD: ${{ secrets.TENANT_PASSWORD }}
+  TENANT_CLIENT_ID: ${{ secrets.TENANT_CLIENT_ID }}
+  TENANT_CLIENT_SECRET: ${{ secrets.TENANT_CLIENT_SECRET }}
+  TENANT_SCOPE: ${{ secrets.TENANT_SCOPE }}
+  TENANT_ACR_VALUES: ${{ secrets.TENANT_ACR_VALUES }}
+  TENANT_WSID: ""
+
+  # ==========================================================
+  # Optional Static Tokens
+  # ==========================================================
+  AUTH_TOKEN: ""
+  SETTINGS_AUTH_TOKEN: ""
+  ORDER_SERVICE_AUTH_TOKEN: ""
+  API_KEY: ""
+
+  # ==========================================================
+  # Logging
+  # ==========================================================
+  LOG_LEVEL: INFO
+  LOG_TO_FILE: "true"
+
+  # ==========================================================
+  # Performance Thresholds (Seconds)
+  # ==========================================================
+  RESPONSE_TIME_FAST: "30"
+  RESPONSE_TIME_STANDARD: "60"
+  RESPONSE_TIME_SLOW: "90"
+
+  # ==========================================================
+  # Timeout Configuration
+  # ==========================================================
+  REQUEST_TIMEOUT: "60"
+  CONNECTION_TIMEOUT: "10"
+
+  # ==========================================================
+  # Retry Configuration
+  # ==========================================================
+  RETRY_TOTAL: "3"
+  RETRY_BACKOFF_FACTOR: "1.0"
+
+  # ==========================================================
+  # Parallel Execution
+  # ==========================================================
+  PARALLEL_TESTS: "false"
+  MAX_WORKERS: "4"
+
+  # ==========================================================
+  # Database - Optional
+  # ==========================================================
+  DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+  DATABASE_URL: ""
+  REDIS_URL: ""
+
+  # ==========================================================
+  # Python Configuration
+  # ==========================================================
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
   # -------------------------------------------------------------------------
-  # Smoke tests — fast critical-path checks.
+  # Smoke tests - fast critical-path checks.
   # -------------------------------------------------------------------------
   smoke-tests:
     name: Smoke Tests
@@ -97,9 +178,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p reports
-          # JUnit XML is produced solely as machine-readable input for the
-          # GitHub Step Summary step below — it is removed before upload so
-          # the artifact only contains the human-readable HTML reports.
+          # JUnit XML is used for the GitHub summary and Teams notification.
           python -m pytest -m smoke -v \
             --html=reports/smoke_report.html --self-contained-html \
             --junitxml=reports/smoke_results.xml
@@ -131,9 +210,9 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
 
-      # ── Teams — build & send notification (success or failure) ───────────────
-      # Builds the Adaptive Card JSON with jq so per-package rows are dynamic.
-      # No external schema URLs - Power Automate rejects them.
+      # -------------------------------------------------------------------
+      # Teams - build and send notification (success or failure).
+      # -------------------------------------------------------------------
       - name: Notify Teams — Smoke test result
         if: always()
         env:
@@ -145,10 +224,8 @@ jobs:
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
 
-
   # -------------------------------------------------------------------------
-  # Aggregate summary — always runs, even if the smoke job fails.
-  # Provides a single PASS/FAIL gate at the workflow level.
+  # Aggregate summary - always runs, even if smoke job fails.
   # -------------------------------------------------------------------------
   report-summary:
     name: Aggregate Report
@@ -164,9 +241,6 @@ jobs:
           SMOKE_RESULT: ${{ needs.smoke-tests.result }}
           SMOKE_ARTIFACT_URL: ${{ needs.smoke-tests.outputs.artifact-url }}
         run: |
-          # Build a per-row artifact link. Falls back to the run-level
-          # #artifacts deep link when the per-artifact URL is unavailable
-          # (for example, when the upload step itself was skipped).
           smoke_link="[smoke-test-report](${SMOKE_ARTIFACT_URL:-${RUN_URL}#artifacts})"
 
           {
