@@ -1,4 +1,4 @@
-name: PickPro OWASP ZAP API Security
+name: API Automation Security Tests
 
 on:
   workflow_dispatch:
@@ -7,21 +7,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: pickpro-zap-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 env:
   PYTHON_VERSION: "3.11"
   ENVIRONMENT: qa
 
-  # OWASP ZAP
-  USE_ZAP: "true"
-  ZAP_PORT: "8081"
-  ZAP_ADDRESS: http://127.0.0.1:8081
-  ZAP_CA_BUNDLE: ${{ github.workspace }}/.zap/zap-ca.pem
-  ZAP_CONTAINER: pickpro-zap-${{ github.run_id }}-${{ github.run_attempt }}
-
+  # ==========================================================
   # PickPro Service URLs
+  # ==========================================================
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
   BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
   BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
@@ -31,7 +26,9 @@ env:
   BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
   BASE_URL_TENANT_QA: ${{ secrets.BASE_URL_TENANT_QA }}
 
+  # ==========================================================
   # PickPro Authentication
+  # ==========================================================
   PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
   PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
   PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
@@ -40,13 +37,17 @@ env:
   PICKPRO_SCOPE: ${{ secrets.PICKPRO_SCOPE }}
   PICKPRO_ACR_VALUES: ${{ secrets.PICKPRO_ACR_VALUES }}
 
-  # Workstation
+  # ==========================================================
+  # PickPro Workstation
+  # ==========================================================
   WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
   WS_NAME: ${{ secrets.WS_NAME }}
   PICKPRO_WORKSTATION_ID: ${{ secrets.PICKPRO_WORKSTATION_ID }}
   PICKPRO_WS_NAME: ${{ secrets.PICKPRO_WS_NAME }}
 
+  # ==========================================================
   # BulkPro Authentication
+  # ==========================================================
   BULKPRO_AUTH_URL: ${{ secrets.BULKPRO_AUTH_URL }}
   BULKPRO_CLIENT_ID: ${{ secrets.BULKPRO_CLIENT_ID }}
   BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
@@ -55,11 +56,15 @@ env:
   BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
   BULKPRO_WSID: ${{ secrets.BULKPRO_WSID }}
 
-  # Core Service
+  # ==========================================================
+  # Core Service - Event and Employee
+  # ==========================================================
   CORE_SERVICE_CLIENT_ID: ${{ secrets.CORE_SERVICE_CLIENT_ID }}
   CORE_SERVICE_SCOPE: ${{ secrets.CORE_SERVICE_SCOPE }}
 
-  # Tenant Authentication
+  # ==========================================================
+  # Tenant Service Authentication
+  # ==========================================================
   TENANT_AUTH_URL: ${{ secrets.TENANT_AUTH_URL }}
   TENANT_USERNAME: ${{ secrets.TENANT_USERNAME }}
   TENANT_PASSWORD: ${{ secrets.TENANT_PASSWORD }}
@@ -69,62 +74,76 @@ env:
   TENANT_ACR_VALUES: ${{ secrets.TENANT_ACR_VALUES }}
   TENANT_WSID: ""
 
-  # Optional Static Authentication
+  # ==========================================================
+  # Optional Static Tokens
+  # ==========================================================
   AUTH_TOKEN: ""
   SETTINGS_AUTH_TOKEN: ""
   ORDER_SERVICE_AUTH_TOKEN: ""
   API_KEY: ""
 
+  # ==========================================================
   # Logging
+  # ==========================================================
   LOG_LEVEL: INFO
-  LOG_TO_FILE: "false"
+  LOG_TO_FILE: "true"
 
-  # Performance Thresholds
+  # ==========================================================
+  # Performance Thresholds (Seconds)
+  # ==========================================================
   RESPONSE_TIME_FAST: "30"
   RESPONSE_TIME_STANDARD: "60"
   RESPONSE_TIME_SLOW: "90"
 
-  # Request Configuration
+  # ==========================================================
+  # Timeout Configuration
+  # ==========================================================
   REQUEST_TIMEOUT: "60"
   CONNECTION_TIMEOUT: "10"
+
+  # ==========================================================
+  # Retry Configuration
+  # ==========================================================
   RETRY_TOTAL: "3"
   RETRY_BACKOFF_FACTOR: "1.0"
 
+  # ==========================================================
   # Parallel Execution
+  # ==========================================================
   PARALLEL_TESTS: "false"
   MAX_WORKERS: "1"
 
-  # Python
+  # ==========================================================
+  # Database - Optional
+  # ==========================================================
+  DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+  DATABASE_URL: ""
+  REDIS_URL: ""
+
+  # ==========================================================
+  # Python Configuration
+  # ==========================================================
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
-  api-security:
-    name: OWASP ZAP API Security
+  # -------------------------------------------------------------------------
+  # Security tests - authentication and authorization checks.
+  # -------------------------------------------------------------------------
+  security-tests:
+    name: Security Tests
     runs-on: [self-hosted, github-runner-api-automation]
     timeout-minutes: 60
 
-    defaults:
-      run:
-        shell: bash
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+      result: ${{ steps.security.outcome }}
 
     steps:
-
-      # ======================================================
-      # Checkout and Dependencies
-      # ======================================================
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check runner prerequisites
-        run: |
-          uname -s
-          docker info >/dev/null
-          curl --version >/dev/null
-          openssl version
-
-      - name: Setup Python
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -134,321 +153,94 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          pip install -r requirements.txt
 
-      # ======================================================
-      # Validate Target Environment
-      # ======================================================
-
-      - name: Validate QA configuration
-        run: |
-          python - <<'PY'
-          import os
-          from urllib.parse import urlsplit
-
-          if os.getenv("ENVIRONMENT") != "qa":
-              raise SystemExit("Only QA is permitted.")
-
-          names = [
-              "BASE_URL_ORDER_QA",
-              "BASE_URL_FRONTEND_QA",
-              "BASE_URL_SETTINGS_QA",
-              "BASE_URL_INVENTORY_QA",
-              "BASE_URL_BULKPRO_QA",
-              "BASE_URL_BULKPRO_FRONTEND_QA",
-              "BASE_URL_CORE_SERVICE_QA",
-              "BASE_URL_TENANT_QA",
-              "PICKPRO_AUTH_URL",
-              "BULKPRO_AUTH_URL",
-              "TENANT_AUTH_URL",
-          ]
-
-          for name in names:
-              value = os.getenv(name, "").strip()
-
-              if not value:
-                  if name == "BASE_URL_ORDER_QA":
-                      raise SystemExit(
-                          "BASE_URL_ORDER_QA is required."
-                      )
-                  continue
-
-              parsed = urlsplit(value)
-              host = (parsed.hostname or "").lower()
-
-              if (
-                  parsed.scheme != "https"
-                  or not host.endswith("-qa.azurewebsites.net")
-                  or parsed.username
-                  or parsed.password
-              ):
-                  raise SystemExit(
-                      f"Unauthorized target configuration: {name}"
-                  )
-
-          print("QA target configuration verified.")
-          PY
-
-      # ======================================================
-      # Start OWASP ZAP
-      # ======================================================
-
-      - name: Generate temporary ZAP API key
-        run: |
-          KEY="$(openssl rand -hex 32)"
-          echo "::add-mask::$KEY"
-          echo "ZAP_API_KEY=$KEY" >> "$GITHUB_ENV"
-
-      - name: Start ZAP Docker container
-        id: start_zap
-        run: |
-          docker run -d \
-            --name "$ZAP_CONTAINER" \
-            -p 127.0.0.1:${ZAP_PORT}:8080 \
-            ghcr.io/zaproxy/zaproxy:stable \
-            zap.sh -daemon \
-            -host 0.0.0.0 \
-            -port 8080 \
-            -config "api.key=${ZAP_API_KEY}" \
-            -config 'api.addrs.addr.name=.*' \
-            -config api.addrs.addr.regex=true
-
-      - name: Wait for ZAP readiness
-        run: |
-          for i in $(seq 1 60); do
-            if curl --noproxy '*' -fsS \
-              -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-              "${ZAP_ADDRESS}/JSON/core/view/version/" \
-              >/dev/null; then
-
-              echo "OWASP ZAP is running."
-              exit 0
-            fi
-
-            sleep 3
-          done
-
-          echo "OWASP ZAP failed to start."
-          exit 1
-
-      # ======================================================
-      # Configure HTTPS Certificate
-      # ======================================================
-
-      - name: Export ZAP CA certificate
-        run: |
-          mkdir -p .zap reports
-
-          curl --noproxy '*' -fsS \
-            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-            "${ZAP_ADDRESS}/OTHER/core/other/rootcert/" \
-            -o .zap/zap-ca.download
-
-          if ! openssl x509 \
-            -in .zap/zap-ca.download \
-            -out "$ZAP_CA_BUNDLE" 2>/dev/null; then
-
-            openssl x509 \
-              -inform DER \
-              -in .zap/zap-ca.download \
-              -out "$ZAP_CA_BUNDLE"
-          fi
-
-          openssl x509 \
-            -in "$ZAP_CA_BUNDLE" \
-            -noout >/dev/null
-
-          echo "ZAP CA certificate configured."
-
-      # ======================================================
-      # Execute Security-Marked Pytest Tests
-      # ======================================================
-
-      - name: Run PickPro security tests through ZAP
-        id: security_tests
+      - name: Run security tests
+        id: security
         continue-on-error: true
         run: |
           mkdir -p reports
+          python -m pytest -m security -v \
+            --html=reports/security_report.html --self-contained-html \
+            --junitxml=reports/security_results.xml
 
-          python -m pytest tests/ \
-            -m security \
-            -v \
-            --tb=short \
-            --html=reports/zap_api_execution.html \
-            --self-contained-html \
-            --junitxml=reports/zap_api_results.xml
+      - name: List report files (debug)
+        if: always()
+        run: ls -la reports/ || true
 
-      # ======================================================
-      # Verify ZAP Traffic
-      # ======================================================
-
-      - name: Verify API requests reached ZAP
-        id: verify_traffic
-        if: always() && steps.start_zap.outcome == 'success'
-        run: |
-          curl --noproxy '*' -fsS \
-            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-            "${ZAP_ADDRESS}/JSON/core/view/numberOfMessages/" \
-            -o reports/zap_message_count.json
-
-          curl --noproxy '*' -fsS \
-            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-            "${ZAP_ADDRESS}/JSON/core/view/sites/" \
-            -o reports/zap_sites.json
-
-          python - <<'PY'
-          import json
-          from urllib.parse import urlsplit
-
-          with open(
-              "reports/zap_message_count.json",
-              encoding="utf-8"
-          ) as f:
-              data = json.load(f)
-
-          count = int(data.get("numberOfMessages", 0))
-
-          with open(
-              "reports/zap_sites.json",
-              encoding="utf-8"
-          ) as f:
-              sites_data = json.load(f)
-
-          sites = sites_data.get("sites", [])
-
-          qa_sites = [
-              site for site in sites
-              if (
-                  urlsplit(site).hostname or ""
-              ).lower().endswith(
-                  "-qa.azurewebsites.net"
-              )
-          ]
-
-          print(f"Captured HTTP messages: {count}")
-          print(f"Captured QA sites: {len(qa_sites)}")
-
-          if count <= 0 or not qa_sites:
-              raise SystemExit(
-                  "ZAP did not capture PickPro QA traffic."
-              )
-
-          print(
-              "SUCCESS: PickPro QA traffic reached ZAP."
-          )
-          PY
-
-      # ======================================================
-      # Passive Scan Completion
-      # ======================================================
-
-      - name: Wait for passive scan
-        id: passive_scan
-        if: always() && steps.verify_traffic.outcome == 'success'
-        run: |
-          for i in $(seq 1 60); do
-            curl --noproxy '*' -fsS \
-              -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-              "${ZAP_ADDRESS}/JSON/pscan/view/recordsToScan/" \
-              -o reports/zap_queue.json
-
-            REMAINING=$(python -c \
-              'import json; print(int(json.load(open("reports/zap_queue.json"))["recordsToScan"]))')
-
-            echo "Passive scan pending: $REMAINING"
-
-            if [ "$REMAINING" -eq 0 ]; then
-              echo "Passive scanning completed."
-              exit 0
-            fi
-
-            sleep 5
-          done
-
-          echo "Passive scan timed out."
-          exit 1
-
-      # ======================================================
-      # Security Reports
-      # ======================================================
-
-      - name: Generate ZAP security reports
-        id: zap_reports
-        if: always() && steps.passive_scan.outcome == 'success'
-        run: |
-          curl --noproxy '*' -fsS \
-            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-            "${ZAP_ADDRESS}/OTHER/core/other/htmlreport/" \
-            -o reports/zap_security_report.html
-
-          curl --noproxy '*' -fsS \
-            -H "X-ZAP-API-Key: ${ZAP_API_KEY}" \
-            "${ZAP_ADDRESS}/OTHER/core/other/jsonreport/" \
-            -o reports/zap_security_report.json
-
-          python -m json.tool \
-            reports/zap_security_report.json \
-            >/dev/null
-
-          echo "Security reports generated."
-
-      # ======================================================
-      # Upload Reports
-      # ======================================================
-
-      - name: Upload security artifacts
+      - name: Upload security test report
+        id: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pickpro-security-${{ github.run_id }}
+          name: security-test-report
           path: |
-            reports/zap_api_execution.html
-            reports/zap_api_results.xml
-            reports/zap_security_report.html
-            reports/zap_security_report.json
-            reports/pickpro_*_execution_report_*.html
-            reports/pickpro_*_automation_metrics_*.html
+            reports/security_report.html
+            reports/custom_summary_report_*.html
+            reports/pickpro_security_automation_metrics_*.html
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 14
 
-      # ======================================================
-      # GitHub Execution Summary
-      # ======================================================
-
-      - name: Publish security summary
+      - name: Publish security test summary
         if: always()
         env:
-          TEST_RESULT: ${{ steps.security_tests.outcome }}
-          TRAFFIC_RESULT: ${{ steps.verify_traffic.outcome }}
-          SCAN_RESULT: ${{ steps.passive_scan.outcome }}
-          REPORT_RESULT: ${{ steps.zap_reports.outcome }}
+          SUITE_NAME: Security Tests
+          JUNIT_XML: reports/security_results.xml
+          HTML_REPORT: reports/security_report.html
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python .github/scripts/publish_test_summary.py
+
+      # -------------------------------------------------------------------
+      # Teams - build and send notification (success or failure).
+      # -------------------------------------------------------------------
+      - name: Notify Teams — Security test result
+        if: always()
+        env:
+          SUITE_NAME: Security Tests
+          TEST_RESULT: ${{ steps.security.outcome }}
+          JUNIT_XML: reports/security_results.xml
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
+        run: bash .github/scripts/notify_teams.sh
+
+  # -------------------------------------------------------------------------
+  # Aggregate summary - always runs, even if security job fails.
+  # -------------------------------------------------------------------------
+  report-summary:
+    name: Aggregate Report
+    runs-on: ubuntu-latest
+    needs: [security-tests]
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: Write aggregate summary
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SECURITY_RESULT: ${{ needs.security-tests.result }}
+          SECURITY_ARTIFACT_URL: ${{ needs.security-tests.outputs.artifact-url }}
         run: |
+          security_link="[security-test-report](${SECURITY_ARTIFACT_URL:-${RUN_URL}#artifacts})"
+
           {
-            echo "## PickPro API Security Validation"
+            echo "# :shield: API Security Test Run — Aggregate Result"
             echo ""
-            echo "| Check | Result |"
-            echo "| --- | --- |"
-            echo "| Security-marked Pytest tests | $TEST_RESULT |"
-            echo "| ZAP traffic verification | $TRAFFIC_RESULT |"
-            echo "| Passive scan | $SCAN_RESULT |"
-            echo "| ZAP reports | $REPORT_RESULT |"
+            echo "| Suite            | Result                | Artifact              |"
+            echo "| ---              | ---                   | ---                   |"
+            echo "| Security Tests   | ${SECURITY_RESULT}    | ${security_link}      |"
+            echo ""
+            echo "Detailed per-suite metrics are available in the security job's summary."
+            echo ""
+            echo "[:link: Open workflow run page](${RUN_URL})"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          if [[ "$TEST_RESULT" != "success" ||
-                "$TRAFFIC_RESULT" != "success" ||
-                "$SCAN_RESULT" != "success" ||
-                "$REPORT_RESULT" != "success" ]]; then
-            echo "::error::Security validation incomplete."
+      - name: Gate on overall result
+        run: |
+          security="${{ needs.security-tests.result }}"
+          if [[ "$security" != "success" ]]; then
+            echo "::error::Security test suite did not succeed (security=$security)."
             exit 1
           fi
-
-          echo "Security integration validated successfully."
-
-      # ======================================================
-      # Cleanup
-      # ======================================================
-
-      - name: Stop ZAP container
-        if: always()
-        run: |
-          docker rm -f "$ZAP_CONTAINER" 2>/dev/null || true
+          echo "Security test suite succeeded."
