@@ -279,24 +279,63 @@ jobs:
       - name: Install OWASP ZAP ${{ env.ZAP_VERSION }}
         run: |
           ZAP_DIR="${{ env.ZAP_INSTALL_DIR }}"
-          ZAP_TARBALL="ZAP_${ZAP_VERSION}_Linux.tar.gz"
-          ZAP_DOWNLOAD_URL="https://github.com/zaproxy/zaproxy/releases/download/v${ZAP_VERSION}/${ZAP_TARBALL}"
-          ZAP_BIN="${ZAP_DIR}/ZAP_${ZAP_VERSION}/zap.sh"
 
-          # Re-use cached installation if version already present
-          if [ -f "${ZAP_BIN}" ]; then
-            echo "✅  ZAP ${ZAP_VERSION} already installed at ${ZAP_DIR} — skipping download."
-          else
-            echo "📥  Downloading ZAP ${ZAP_VERSION}..."
-            mkdir -p "${ZAP_DIR}"
-            curl -fsSL "${ZAP_DOWNLOAD_URL}" -o "${ZAP_DIR}/${ZAP_TARBALL}"
-            tar -xzf "${ZAP_DIR}/${ZAP_TARBALL}" -C "${ZAP_DIR}"
-            rm -f "${ZAP_DIR}/${ZAP_TARBALL}"
-            chmod +x "${ZAP_BIN}"
-            echo "✅  ZAP ${ZAP_VERSION} installed."
+          # Discover the installed zap.sh — it may sit one level inside an
+          # extracted subdirectory whose name varies by release asset format.
+          find_zap_bin() {
+            find "${ZAP_DIR}" -maxdepth 3 -name "zap.sh" 2>/dev/null | head -1
+          }
+
+          # Re-use cached installation if zap.sh already present
+          CACHED_BIN=$(find_zap_bin)
+          if [ -n "${CACHED_BIN}" ]; then
+            echo "✅  ZAP already installed — skipping download."
+            echo "ZAP_BIN=${CACHED_BIN}" >> "$GITHUB_ENV"
+            exit 0
           fi
 
-          # Expose the ZAP binary path for subsequent steps
+          echo "📥  Resolving ZAP ${ZAP_VERSION} download URL..."
+          mkdir -p "${ZAP_DIR}"
+
+          # Resolve the correct download URL dynamically from the GitHub release
+          # API via a dedicated helper script.  This keeps the workflow YAML free
+          # of embedded multi-line Python and stays resilient to ZAP filename
+          # changes between versions (prefers .tar.gz, falls back to _unix.sh).
+          DOWNLOAD_URL=$(python .github/scripts/resolve_zap_url.py "${ZAP_VERSION}")
+
+          if [ -z "${DOWNLOAD_URL}" ]; then
+            echo "::error::Could not resolve ZAP ${ZAP_VERSION} download URL."
+            exit 1
+          fi
+
+          FILENAME=$(basename "${DOWNLOAD_URL}" | cut -d'?' -f1)
+          echo "Downloading: ${FILENAME}"
+          curl -fsSL "${DOWNLOAD_URL}" -o "${ZAP_DIR}/${FILENAME}"
+
+          # Extract or run installer depending on file type
+          if [[ "${FILENAME}" == *.tar.gz ]]; then
+            tar -xzf "${ZAP_DIR}/${FILENAME}" -C "${ZAP_DIR}"
+            rm -f "${ZAP_DIR}/${FILENAME}"
+          elif [[ "${FILENAME}" == *.sh ]]; then
+            chmod +x "${ZAP_DIR}/${FILENAME}"
+            # IzPack-based installer: -q = silent, -dir = target directory
+            "${ZAP_DIR}/${FILENAME}" -q -dir "${ZAP_DIR}/ZAP_${ZAP_VERSION}"
+            rm -f "${ZAP_DIR}/${FILENAME}"
+          else
+            echo "::error::Unknown ZAP package format: ${FILENAME}"
+            exit 1
+          fi
+
+          # Locate zap.sh after extraction
+          ZAP_BIN=$(find_zap_bin)
+          if [ -z "${ZAP_BIN}" ]; then
+            echo "::error::zap.sh not found after extraction. Check ZAP package structure."
+            ls -lR "${ZAP_DIR}" || true
+            exit 1
+          fi
+
+          chmod +x "${ZAP_BIN}"
+          echo "✅  ZAP ${ZAP_VERSION} installed at: ${ZAP_BIN}"
           echo "ZAP_BIN=${ZAP_BIN}" >> "$GITHUB_ENV"
 
       # ── 6. Start ZAP daemon (no Docker) ───────────────────────────────────
