@@ -108,6 +108,9 @@ concurrency:
 
 permissions:
   contents: read
+  # Required so secrets.GITHUB_TOKEN can be used to authenticate GitHub API
+  # calls in resolve_zap_url.py (avoids unauthenticated rate-limit 403s).
+  packages: read
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Shared environment — mirrors the existing api-security.yml convention
@@ -121,7 +124,7 @@ env:
   # ZAP_VERSION must match a release tag at:
   #   https://github.com/zaproxy/zaproxy/releases
   ZAP_PORT:    "8081"
-  ZAP_VERSION: "2.15.0"
+  ZAP_VERSION: "2.14.0"
   # Installation directory — runner-local, not committed to the repo.
   ZAP_INSTALL_DIR: "${{ github.workspace }}/.zap"
 
@@ -277,6 +280,8 @@ jobs:
           echo "✅  Java found: ${java_version}"
 
       - name: Install OWASP ZAP ${{ env.ZAP_VERSION }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ZAP_DIR="${{ env.ZAP_INSTALL_DIR }}"
 
