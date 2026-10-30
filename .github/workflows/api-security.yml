@@ -258,20 +258,21 @@ jobs:
 
       # ── 5. Install OWASP ZAP (no Docker) ──────────────────────────────────
       #
-      # Downloads the ZAP cross-platform package (.tar.gz) from the official
-      # GitHub release.  Extracts to ZAP_INSTALL_DIR.  Skips download if the
-      # same version is already cached on the runner from a previous run.
+      # ZAP is Java-based.  We install Java 21 (LTS) automatically using the
+      # standard actions/setup-java action — no pre-installation on the runner
+      # is required.  The JDK is cached by the action between runs.
       #
-      # ZAP is Java-based — Java 11+ must be available on the self-hosted
-      # runner.  The workflow verifies this before proceeding.
-      - name: Verify Java is available
+      # After Java is ready, we download the ZAP cross-platform Linux tarball
+      # from the official GitHub release, extract it to ZAP_INSTALL_DIR, and
+      # cache the extracted directory so subsequent runs skip the download.
+      - name: Set up Java 21 (for OWASP ZAP)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Verify Java installation
         run: |
-          if ! command -v java &>/dev/null; then
-            echo "::error::Java is not installed on this runner."
-            echo "::error::OWASP ZAP requires Java 11+."
-            echo "::error::Install Java on the self-hosted runner and retry."
-            exit 1
-          fi
           java_version=$(java -version 2>&1 | head -1)
           echo "✅  Java found: ${java_version}"
 
