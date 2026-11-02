@@ -14,6 +14,48 @@ from config.settings import config
 class Logger:
     """Centralized logging utility."""
 
+    _SENSITIVE_FIELDS = {
+        "password",
+        "client_secret",
+        "access_token",
+        "refresh_token",
+        "id_token",
+        "authorization",
+        "proxy-authorization",
+        "x-api-key",
+        "api_key",
+        "x-auth-token",
+        "token",
+        "cookie",
+        "set-cookie",
+        "username",
+        "client_id",
+        "wsid",
+    }
+
+    @classmethod
+    def _mask_sensitive_data(cls, value):
+        """Mask sensitive fields before logging."""
+
+        if isinstance(value, dict):
+            return {
+                key: (
+                    "***MASKED***"
+                    if str(key).lower() in cls._SENSITIVE_FIELDS
+                    else cls._mask_sensitive_data(item)
+                )
+                for key, item in value.items()
+            }
+
+        if isinstance(value, (list, tuple)):
+            masked = [
+                cls._mask_sensitive_data(item)
+                for item in value
+            ]
+            return tuple(masked) if isinstance(value, tuple) else masked
+
+        return value
+
     def __init__(self, name: str = __name__):
         self.name = name
         self.logger = logging.getLogger(name)
@@ -99,55 +141,78 @@ class Logger:
         headers: dict = None,
         payload: dict = None,
     ) -> None:
-        """Log API request details."""
+        """Log request metadata without exposing credentials."""
 
-        self.info(f"{method.upper()} Request | URL: {url}")
+        from urllib.parse import urlsplit, urlunsplit
+
+        parsed = urlsplit(url)
+
+        # Exclude query strings because they may contain secrets.
+        safe_url = urlunsplit((
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            "",
+            "",
+        ))
+
+        self.info(
+            f"{method.upper()} Request | URL: {safe_url}"
+        )
 
         if headers:
-            safe_headers = {
-                key: value
-                for key, value in headers.items()
-                if key.lower() not in [
-                    "authorization",
-                    "x-api-key",
-                    "cookie",
-                ]
-            }
-
+            safe_headers = self._mask_sensitive_data(headers)
             self.info(f"Headers: {safe_headers}")
 
-        if payload:
-            self.info(f"Payload: {payload}")
+        if payload is not None:
+            # Avoid logging arbitrary bodies containing secrets.
+            if isinstance(payload, (dict, list, tuple)):
+                safe_payload = self._mask_sensitive_data(payload)
+                self.info(f"Payload: {safe_payload}")
+            else:
+                self.info("Payload: [REDACTED]")
 
     def log_response(
         self,
         response,
         duration: float = None,
     ) -> None:
-        """Log API response details."""
+        """Log response metadata without exposing sensitive bodies."""
 
-        status_code = getattr(response, "status_code", "Unknown")
+        from urllib.parse import urlsplit, urlunsplit
+
+        status_code = getattr(
+            response,
+            "status_code",
+            "Unknown"
+        )
+
         url = getattr(response, "url", "Unknown")
+
+        parsed = urlsplit(str(url))
+
+        safe_url = urlunsplit((
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            "",
+            "",
+        ))
 
         duration_text = (
             f" | Duration: {duration:.3f}s"
-            if duration
+            if duration is not None
             else ""
         )
 
         self.info(
-            f"Response | Status Code: {status_code} | URL: {url}{duration_text}"
+            f"Response | Status Code: {status_code} "
+            f"| URL: {safe_url}{duration_text}"
         )
 
-        try:
-            response_data = response.json()
-
-            self.info(f"Response JSON: {response_data}")
-
-        except Exception:
-            content = response.text[:500]
-
-            self.info(f"Response Content: {content}")
+        # Never log arbitrary response bodies.
+        # OAuth responses can contain access/refresh tokens.
+        self.info("Response Body: [REDACTED]")
 
     def log_test_result(
         self,
