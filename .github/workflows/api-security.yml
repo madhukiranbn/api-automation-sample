@@ -72,6 +72,12 @@ name: OWASP ZAP Security Scan
 # ═══════════════════════════════════════════════════════════════════════════════
 
 on:
+  push:
+    branches:
+      - main
+      - Development
+      - QA
+
   workflow_dispatch:
     inputs:
       active_scan:
