@@ -29,7 +29,7 @@ name: OWASP ZAP Security Scan
 # Triggers
 # ────────
 #   workflow_dispatch   Manual trigger (supports active_scan toggle).
-#   schedule            Every Monday at 06:00 UTC (11:30 AM IST) — passive
+#   schedule            Every Friday at 03:00 UTC (8:30 AM IST) — passive
 #                       scan only.  Active scan is never scheduled
 #                       automatically.
 #
@@ -99,8 +99,8 @@ on:
         default: "all"
 
   schedule:
-    # Every Monday at 06:00 UTC (11:30 AM IST) — passive scan only
-    - cron: "0 6 * * 1"
+    # Friday 8:30 AM IST (03:00 UTC) — passive scan only
+    - cron: "30 3 * * 5"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -531,7 +531,7 @@ jobs:
           RUN_URL:           ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ARTIFACT_URL:      ${{ steps.upload.outputs.artifact-url }}
           ARTIFACT_NAME:     owasp-zap-security-report
-          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_SECURITY_SCAN_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
 
       # ── 16. Dump ZAP daemon log on failure ────────────────────────────────
