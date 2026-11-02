@@ -1,37 +1,38 @@
-name: API Automation Regression Tests
 
+name: API Automation Regression Tests
+ 
 on:
   push:
     branches:
       - main
       - Development
       - QA
-
+ 
   schedule:
     # Tuesday 8:00 AM IST
     - cron: "30 2 * * 2"
-
+ 
     # Friday 8:00 AM IST
     - cron: "30 2 * * 5"
-
+ 
   workflow_dispatch:
     inputs:
       python-version:
         description: "Python version to use"
         required: false
         default: "3.11"
-
+ 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
-
+ 
 permissions:
   contents: read
-
+ 
 env:
   PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
   ENVIRONMENT: qa
-
+ 
   # ==========================================================
   # PickPro Service URLs
   # ==========================================================
@@ -43,7 +44,7 @@ env:
   BASE_URL_BULKPRO_FRONTEND_QA: ${{ vars.BASE_URL_BULKPRO_FRONTEND_QA }}
   BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
   BASE_URL_TENANT_QA: ${{ vars.BASE_URL_TENANT_QA }}
-
+ 
   # ==========================================================
   # PickPro Authentication
   # ==========================================================
@@ -54,7 +55,7 @@ env:
   PICKPRO_CLIENT_SECRET: ""
   PICKPRO_SCOPE: ${{ vars.PICKPRO_SCOPE }}
   PICKPRO_ACR_VALUES: ${{ vars.PICKPRO_ACR_VALUES }}
-
+ 
   # ==========================================================
   # PickPro Workstation
   # ==========================================================
@@ -62,7 +63,7 @@ env:
   WS_NAME: ${{ secrets.WS_NAME }}
   PICKPRO_WORKSTATION_ID: ${{ vars.PICKPRO_WORKSTATION_ID }}
   PICKPRO_WS_NAME: ${{ vars.PICKPRO_WS_NAME }}
-
+ 
   # ==========================================================
   # BulkPro Authentication
   # ==========================================================
@@ -73,13 +74,13 @@ env:
   BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
   BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
   BULKPRO_WSID: ${{ vars.BULKPRO_WSID }}
-
+ 
   # ==========================================================
   # Core Service - Event and Employee
   # ==========================================================
   CORE_SERVICE_CLIENT_ID: ${{ vars.CORE_SERVICE_CLIENT_ID }}
   CORE_SERVICE_SCOPE: ${{ vars.CORE_SERVICE_SCOPE }}
-
+ 
   # ==========================================================
   # Tenant Service Authentication
   # ==========================================================
@@ -91,7 +92,7 @@ env:
   TENANT_SCOPE: ${{ vars.TENANT_SCOPE }}
   TENANT_ACR_VALUES: ${{ vars.TENANT_ACR_VALUES }}
   TENANT_WSID: ""
-
+ 
   # ==========================================================
   # Optional Static Tokens
   # ==========================================================
@@ -99,51 +100,51 @@ env:
   SETTINGS_AUTH_TOKEN: ""
   ORDER_SERVICE_AUTH_TOKEN: ""
   API_KEY: ""
-
+ 
   # ==========================================================
   # Logging
   # ==========================================================
   LOG_LEVEL: INFO
   LOG_TO_FILE: "true"
-
+ 
   # ==========================================================
   # Performance Thresholds (Seconds)
   # ==========================================================
   RESPONSE_TIME_FAST: "30"
   RESPONSE_TIME_STANDARD: "60"
   RESPONSE_TIME_SLOW: "90"
-
+ 
   # ==========================================================
   # Timeout
   # ==========================================================
   REQUEST_TIMEOUT: "60"
   CONNECTION_TIMEOUT: "10"
-
+ 
   # ==========================================================
   # Retry Configuration
   # ==========================================================
   RETRY_TOTAL: "3"
   RETRY_BACKOFF_FACTOR: "1.0"
-
+ 
   # ==========================================================
   # Parallel Execution
   # ==========================================================
   PARALLEL_TESTS: "false"
   MAX_WORKERS: "4"
-
+ 
   # ==========================================================
   # Database - Optional
   # ==========================================================
   DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
   DATABASE_URL: ""
   REDIS_URL: ""
-
+ 
   # ==========================================================
   # Python Configuration
   # ==========================================================
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONDONTWRITEBYTECODE: "1"
-
+ 
 jobs:
   # -------------------------------------------------------------------------
   # Regression tests - full API surface.
@@ -152,38 +153,38 @@ jobs:
     name: Regression Tests
     runs-on: [self-hosted, github-runner-api-automation]
     timeout-minutes: 150
-
+ 
     outputs:
       artifact-url: ${{ steps.upload.outputs.artifact-url }}
       result: ${{ steps.regression.outcome }}
-
+ 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
+ 
       - name: Set up Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements.txt
-
+ 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
+ 
       - name: Run regression tests
         id: regression
         continue-on-error: true
         run: |
           mkdir -p reports
           python -m pytest tests/ -v -rxX -rs --tb=short --html=reports/full_regression_report.html --self-contained-html --junitxml=reports/full_regression.xml
-
+ 
       - name: List report files (debug)
         if: always()
         run: ls -la reports/ || true
-
+ 
       - name: Upload regression test report
         id: upload
         if: always()
@@ -196,7 +197,7 @@ jobs:
             reports/pickpro_regression_automation_metrics_*.html
           if-no-files-found: warn
           retention-days: 14
-
+ 
       - name: Publish regression test summary
         if: always()
         env:
@@ -206,7 +207,7 @@ jobs:
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
-
+ 
       # -------------------------------------------------------------------
       # Teams - build and send notification (success or failure).
       # -------------------------------------------------------------------
@@ -220,7 +221,7 @@ jobs:
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
-
+ 
   # -------------------------------------------------------------------------
   # Aggregate summary - always runs, even if regression job fails.
   # -------------------------------------------------------------------------
@@ -230,7 +231,7 @@ jobs:
     needs: [regression-tests]
     if: always()
     timeout-minutes: 5
-
+ 
     steps:
       - name: Write aggregate summary
         env:
@@ -239,7 +240,7 @@ jobs:
           REGRESSION_ARTIFACT_URL: ${{ needs.regression-tests.outputs.artifact-url }}
         run: |
           regression_link="[regression-test-report](${REGRESSION_ARTIFACT_URL:-${RUN_URL}#artifacts})"
-
+ 
           {
             echo "# :clipboard: API Regression Test Run — Aggregate Result"
             echo ""
@@ -251,7 +252,7 @@ jobs:
             echo ""
             echo "[:link: Open workflow run page](${RUN_URL})"
           } >> "$GITHUB_STEP_SUMMARY"
-
+ 
       - name: Report overall result (non-blocking)
         run: |
           regression="${{ needs.regression-tests.result }}"
