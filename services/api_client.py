@@ -1,15 +1,22 @@
+
 """
 Reusable API client for PickPro 2.0 API Automation Framework.
+
+Supports:
+- Standard API automation
+- Dynamic authentication
+- HTTP retries
+- Secure request/response logging
+- Optional OWASP ZAP proxy integration
+
+OWASP ZAP is disabled by default and is enabled only
+when USE_ZAP=true in the QA environment.
 """
 
 import time
+from pathlib import Path
 from typing import Any, Dict, Optional
-from urllib.parse import (
-    parse_qsl,
-    urlencode,
-    urlsplit,
-    urlunsplit,
-)
+from urllib.parse import urlsplit, urlunsplit
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -17,6 +24,7 @@ from urllib3.util.retry import Retry
 
 from config.settings import Config, config
 from utils.logger import get_logger
+
 
 logger = get_logger(__name__)
 
@@ -31,9 +39,16 @@ class APIClient:
         "refresh_token",
         "id_token",
         "authorization",
+        "proxy-authorization",
         "x-api-key",
         "api_key",
+        "x-auth-token",
         "token",
+        "cookie",
+        "set-cookie",
+        "username",
+        "client_id",
+        "wsid",
     }
 
     _MAX_LOG_BODY_LENGTH = 3000
@@ -51,6 +66,9 @@ class APIClient:
         ).rstrip("/")
 
         self.session = requests.Session()
+
+        # Configure ZAP centrally for every APIClient.
+        self._configure_zap_proxy()
 
         self.session.headers.update(
             self.config.get_headers()
@@ -96,22 +114,99 @@ class APIClient:
         )
 
         logger.info(
-            f"APIClient initialized with base URL: {self.base_url}"
+            "APIClient initialized with base URL: "
+            f"{self._sanitize_url(self.base_url)}"
         )
+
+    # ========================================================
+    # OWASP ZAP Configuration
+    # ========================================================
+
+    def _configure_zap_proxy(self) -> None:
+        """
+        Configure OWASP ZAP only for QA security testing.
+
+        Normal automation remains unchanged when USE_ZAP
+        is disabled.
+        """
+
+        if not getattr(self.config, "use_zap", False):
+            return
+
+        if self.config.environment.lower() != "qa":
+            raise ValueError(
+                "OWASP ZAP is permitted only in QA."
+            )
+
+        ca_bundle = getattr(
+            self.config,
+            "zap_ca_bundle",
+            None,
+        )
+
+        if not ca_bundle:
+            raise ValueError(
+                "ZAP_CA_BUNDLE must be configured "
+                "when USE_ZAP=true."
+            )
+
+        ca_path = Path(ca_bundle)
+
+        if not ca_path.is_file():
+            raise ValueError(
+                f"ZAP CA certificate not found: {ca_path}"
+            )
+
+        zap_address = getattr(
+            self.config,
+            "zap_address",
+            None,
+        )
+
+        if not zap_address:
+            raise ValueError(
+                "ZAP_ADDRESS must be configured."
+            )
+
+        parsed_proxy = urlsplit(zap_address)
+
+        if (
+            parsed_proxy.scheme not in ("http", "https")
+            or not parsed_proxy.hostname
+        ):
+            raise ValueError(
+                "ZAP_ADDRESS must be a valid proxy URL."
+            )
+
+        self.session.proxies.update({
+            "http": zap_address,
+            "https": zap_address,
+        })
+
+        # Trust the exported ZAP root CA certificate.
+        self.session.verify = str(ca_path)
+
+        # Prevent environmental proxy overrides.
+        self.session.trust_env = False
+
+        logger.info(
+            "OWASP ZAP proxy enabled for QA security testing."
+        )
+
+    # ========================================================
+    # URL Handling
+    # ========================================================
 
     def _build_url(
         self,
         endpoint: str,
     ) -> str:
-        """Build full request URL."""
+        """Build full API request URL."""
 
         endpoint = endpoint.strip()
 
         if endpoint.startswith(
-            (
-                "http://",
-                "https://",
-            )
+            ("http://", "https://")
         ):
             return endpoint
 
@@ -119,6 +214,43 @@ class APIClient:
             f"{self.base_url}/"
             f"{endpoint.lstrip('/')}"
         )
+
+    def _sanitize_url(
+        self,
+        url: str,
+    ) -> str:
+        """
+        Remove query parameters, fragments and URL credentials
+        from logged URLs.
+        """
+
+        try:
+            parsed = urlsplit(str(url))
+
+            hostname = parsed.hostname or ""
+
+            if ":" in hostname:
+                hostname = f"[{hostname}]"
+
+            netloc = hostname
+
+            if parsed.port:
+                netloc += f":{parsed.port}"
+
+            return urlunsplit((
+                parsed.scheme,
+                netloc,
+                parsed.path,
+                "",
+                "",
+            ))
+
+        except Exception:
+            return "[REDACTED URL]"
+
+    # ========================================================
+    # Sensitive Data Masking
+    # ========================================================
 
     def _mask_sensitive_data(
         self,
@@ -151,74 +283,25 @@ class APIClient:
 
         return value
 
-    def _sanitize_url(
-        self,
-        url: str,
-    ) -> str:
-        """Mask sensitive query parameters before logging."""
-
-        try:
-            parsed = urlsplit(url)
-
-            query_items = parse_qsl(
-                parsed.query,
-                keep_blank_values=True,
-            )
-
-            safe_query = []
-
-            for key, value in query_items:
-                if (
-                    key.lower()
-                    in self._SENSITIVE_FIELDS
-                ):
-                    safe_query.append(
-                        (
-                            key,
-                            "***MASKED***",
-                        )
-                    )
-                else:
-                    safe_query.append(
-                        (
-                            key,
-                            value,
-                        )
-                    )
-
-            return urlunsplit(
-                (
-                    parsed.scheme,
-                    parsed.netloc,
-                    parsed.path,
-                    urlencode(safe_query),
-                    parsed.fragment,
-                )
-            )
-
-        except Exception:
-            return url
-
     def _truncate_log_value(
         self,
         value: Any,
     ) -> str:
-        """Limit large values written to logs."""
+        """Limit large logged values."""
 
         text = str(value)
 
-        if (
-            len(text)
-            <= self._MAX_LOG_BODY_LENGTH
-        ):
+        if len(text) <= self._MAX_LOG_BODY_LENGTH:
             return text
 
         return (
-            text[
-                : self._MAX_LOG_BODY_LENGTH
-            ]
+            text[:self._MAX_LOG_BODY_LENGTH]
             + "... [TRUNCATED]"
         )
+
+    # ========================================================
+    # HTTP Request Execution
+    # ========================================================
 
     def _make_request(
         self,
@@ -226,13 +309,11 @@ class APIClient:
         endpoint: str,
         **kwargs,
     ) -> requests.Response:
-        """Execute HTTP request with safe logging."""
+        """Execute an API request with safe logging."""
 
         method = method.upper()
 
-        url = self._build_url(
-            endpoint
-        )
+        url = self._build_url(endpoint)
 
         headers = kwargs.pop(
             "headers",
@@ -245,89 +326,63 @@ class APIClient:
         )
 
         request_headers = {
-            **dict(
-                self.session.headers
-            ),
+            **dict(self.session.headers),
             **headers,
         }
 
-        safe_headers = {
-            key: (
-                "***MASKED***"
-                if key.lower()
-                in self._SENSITIVE_FIELDS
-                else value
-            )
-            for key, value
-            in request_headers.items()
-        }
+        zap_enabled = getattr(
+            self.config,
+            "use_zap",
+            False,
+        )
+
+        # Ensure requests cannot override the security proxy.
+        if zap_enabled:
+            if "proxies" in kwargs or "verify" in kwargs:
+                raise ValueError(
+                    "Per-request proxy or TLS overrides "
+                    "are not allowed during ZAP testing."
+                )
 
         logger.info(
             f"{method} Request | "
             f"URL: {self._sanitize_url(url)}"
         )
 
+        # Log header names, not potentially sensitive values.
         logger.info(
-            f"Request Headers: {safe_headers}"
+            "Request Header Names: "
+            f"{list(request_headers.keys())}"
         )
 
-        params = kwargs.get(
-            "params"
-        )
-
-        if params:
+        # Avoid logging query parameter values.
+        if kwargs.get("params"):
             logger.info(
-                "Request Params: "
-                f"{self._mask_sensitive_data(params)}"
+                "Request Params: [REDACTED]"
             )
 
-        payload = None
-
+        # Avoid logging credentials or arbitrary request bodies.
         if (
-            kwargs.get("json")
-            is not None
+            kwargs.get("json") is not None
+            or kwargs.get("data") is not None
+            or kwargs.get("files") is not None
         ):
-            payload = kwargs.get(
-                "json"
-            )
-
-        elif (
-            kwargs.get("data")
-            is not None
-        ):
-            payload = kwargs.get(
-                "data"
-            )
-
-        if payload is not None:
-            safe_payload = (
-                self._mask_sensitive_data(
-                    payload
-                )
-            )
-
             logger.info(
-                "Request Payload: "
-                f"{self._truncate_log_value(safe_payload)}"
+                "Request Payload: [REDACTED]"
             )
 
         start_time = time.time()
 
         try:
-            response = (
-                self.session.request(
-                    method=method,
-                    url=url,
-                    headers=request_headers,
-                    timeout=timeout,
-                    **kwargs,
-                )
+            response = self.session.request(
+                method=method,
+                url=url,
+                headers=request_headers,
+                timeout=timeout,
+                **kwargs,
             )
 
-            duration = (
-                time.time()
-                - start_time
-            )
+            duration = time.time() - start_time
 
             logger.info(
                 "Response | "
@@ -336,53 +391,34 @@ class APIClient:
                 f"Duration: {duration:.3f}s"
             )
 
-            try:
-                response_data = (
-                    response.json()
-                )
-
-                safe_response = (
-                    self._mask_sensitive_data(
-                        response_data
-                    )
-                )
-
-                logger.info(
-                    "Response Body: "
-                    f"{self._truncate_log_value(safe_response)}"
-                )
-
-            except ValueError:
-                logger.info(
-                    "Response Text: "
-                    f"{self._truncate_log_value(response.text)}"
-                )
+            # Do not log arbitrary response bodies.
+            # OAuth responses can contain authentication tokens.
+            logger.info(
+                "Response Body: [REDACTED]"
+            )
 
             return response
 
-        except (
-            requests.exceptions.RequestException
-        ) as error:
-            duration = (
-                time.time()
-                - start_time
-            )
+        except requests.exceptions.RequestException:
+            duration = time.time() - start_time
 
             logger.error(
                 f"{method} request failed "
                 f"after {duration:.3f}s | "
                 f"URL: {self._sanitize_url(url)} | "
-                f"Error: {error}"
+                "RequestException raised; details suppressed."
             )
 
             raise
 
+    # ========================================================
+    # Common HTTP Methods
+    # ========================================================
+
     def get(
         self,
         endpoint: str,
-        params: Optional[
-            Dict[str, Any]
-        ] = None,
+        params: Optional[Dict[str, Any]] = None,
         **kwargs,
     ) -> requests.Response:
         """Execute GET request."""
@@ -397,9 +433,7 @@ class APIClient:
     def post(
         self,
         endpoint: str,
-        json: Optional[
-            Dict[str, Any]
-        ] = None,
+        json: Optional[Dict[str, Any]] = None,
         data: Optional[Any] = None,
         **kwargs,
     ) -> requests.Response:
@@ -416,9 +450,7 @@ class APIClient:
     def put(
         self,
         endpoint: str,
-        json: Optional[
-            Dict[str, Any]
-        ] = None,
+        json: Optional[Dict[str, Any]] = None,
         data: Optional[Any] = None,
         **kwargs,
     ) -> requests.Response:
@@ -435,9 +467,7 @@ class APIClient:
     def patch(
         self,
         endpoint: str,
-        json: Optional[
-            Dict[str, Any]
-        ] = None,
+        json: Optional[Dict[str, Any]] = None,
         data: Optional[Any] = None,
         **kwargs,
     ) -> requests.Response:
@@ -464,6 +494,10 @@ class APIClient:
             **kwargs,
         )
 
+    # ========================================================
+    # Authentication Methods
+    # ========================================================
+
     def set_auth_token(
         self,
         token: str,
@@ -476,13 +510,9 @@ class APIClient:
                 "Authorization token cannot be empty."
             )
 
-        self.session.headers.update(
-            {
-                "Authorization": (
-                    f"{token_type} {token}"
-                )
-            }
-        )
+        self.session.headers.update({
+            "Authorization": f"{token_type} {token}"
+        })
 
         logger.info(
             "Authorization token updated"
@@ -500,11 +530,9 @@ class APIClient:
                 "API key cannot be empty."
             )
 
-        self.session.headers.update(
-            {
-                header_name: api_key,
-            }
-        )
+        self.session.headers.update({
+            header_name: api_key,
+        })
 
         logger.info(
             f"API key updated in header: {header_name}"
@@ -519,17 +547,17 @@ class APIClient:
         if not headers:
             return
 
-        self.session.headers.update(
-            headers
-        )
+        self.session.headers.update(headers)
 
         logger.info(
             f"Headers updated: {list(headers.keys())}"
         )
 
-    def close(
-        self,
-    ) -> None:
+    # ========================================================
+    # Session Cleanup
+    # ========================================================
+
+    def close(self) -> None:
         """Close API session."""
 
         self.session.close()

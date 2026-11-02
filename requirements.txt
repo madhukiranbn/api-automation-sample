@@ -19,3 +19,6 @@ colorlog==6.8.2
 
 # Database
 pyodbc==5.2.0
+
+# Security Testing - OWASP ZAP
+zaproxy==0.6.0

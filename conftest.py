@@ -26,12 +26,14 @@ Endpoint attribution example:
 CoverageMetricsReport receives this endpoint value automatically.
 """
 
+# import os
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Generator
 
 import pytest
+
 
 from config.settings import config
 from services.api_client import APIClient
@@ -42,6 +44,71 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+
+
+# # ============================================================
+# # OWASP ZAP Security Testing Configuration
+# # ============================================================
+
+# USE_ZAP = os.getenv("USE_ZAP", "false").lower() == "true"
+
+# ZAP_ADDRESS = os.getenv(
+#     "ZAP_ADDRESS",
+#     "http://127.0.0.1:8081"
+# )
+
+# ZAP_CA_BUNDLE = os.getenv("ZAP_CA_BUNDLE")
+
+
+def configure_zap_proxy(client: APIClient) -> APIClient:
+    """
+    Configure OWASP ZAP proxy for API security testing.
+
+    ZAP remains disabled for normal automation executions.
+    """
+
+    if not USE_ZAP:
+        return client
+
+    if str(config.environment).lower() in ("prod", "production"):
+        pytest.fail(
+            "OWASP ZAP execution is blocked in production."
+        )
+
+    if not ZAP_CA_BUNDLE:
+        pytest.fail(
+            "ZAP_CA_BUNDLE is required when USE_ZAP=true."
+        )
+
+    ca_path = Path(ZAP_CA_BUNDLE)
+
+    if not ca_path.is_file():
+        pytest.fail(
+            f"ZAP CA certificate not found: {ca_path}"
+        )
+
+    session = getattr(client, "session", None)
+
+    if session is None:
+        pytest.fail(
+            "APIClient does not expose a session attribute. "
+            "Review services/api_client.py."
+        )
+
+    session.proxies.update({
+        "http": ZAP_ADDRESS,
+        "https": ZAP_ADDRESS,
+    })
+
+    session.verify = str(ca_path)
+
+    session.trust_env = False
+
+    logger.info(
+        "OWASP ZAP proxy enabled for API security testing"
+    )
+
+    return client
 
 # ============================================================
 # Session Setup
@@ -414,9 +481,10 @@ def api_client_session() -> Generator[
 
     client = APIClient()
 
-    yield client
-
-    client.close()
+    try:
+        yield client
+    finally:
+        client.close()
 
 
 @pytest.fixture(scope="function")
@@ -429,9 +497,10 @@ def api_client_function() -> Generator[
 
     client = APIClient()
 
-    yield client
-
-    client.close()
+    try:
+        yield client
+    finally:
+        client.close()
 
 
 @pytest.fixture(scope="function")
