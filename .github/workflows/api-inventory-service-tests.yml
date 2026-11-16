@@ -1,6 +1,12 @@
 name: Inventory Service Tests
 
 on:
+  push:
+    branches:
+      - main
+      - Development
+      - QA
+
   workflow_dispatch:
     inputs:
       python-version:
@@ -10,7 +16,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: read
@@ -23,7 +29,13 @@ env:
   # PickPro Service URLs
   # ==========================================================
   BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+  BASE_URL_ORDER_QA: ${{ secrets.BASE_URL_ORDER_QA }}
+  BASE_URL_SETTINGS_QA: ${{ secrets.BASE_URL_SETTINGS_QA }}
   BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+  BASE_URL_BULKPRO_QA: ${{ secrets.BASE_URL_BULKPRO_QA }}
+  BASE_URL_BULKPRO_FRONTEND_QA: ${{ vars.BASE_URL_BULKPRO_FRONTEND_QA }}
+  BASE_URL_CORE_SERVICE_QA: ${{ secrets.BASE_URL_CORE_SERVICE_QA }}
+  BASE_URL_TENANT_QA: ${{ vars.BASE_URL_TENANT_QA }}
 
   # ==========================================================
   # PickPro Authentication
@@ -45,9 +57,41 @@ env:
   PICKPRO_WS_NAME: ${{ vars.PICKPRO_WS_NAME }}
 
   # ==========================================================
-  # Database - Optional
+  # BulkPro Authentication
   # ==========================================================
-  DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+  BULKPRO_AUTH_URL: ${{ vars.BULKPRO_AUTH_URL }}
+  BULKPRO_CLIENT_ID: ${{ vars.BULKPRO_CLIENT_ID }}
+  BULKPRO_CLIENT_SECRET: ${{ secrets.BULKPRO_CLIENT_SECRET }}
+  BULKPRO_SCOPE: ${{ vars.BULKPRO_SCOPE }}
+  BULKPRO_USERNAME: ${{ secrets.BULKPRO_USERNAME }}
+  BULKPRO_PASSWORD: ${{ secrets.BULKPRO_PASSWORD }}
+  BULKPRO_WSID: ${{ vars.BULKPRO_WSID }}
+
+  # ==========================================================
+  # Core Service - Event and Employee
+  # ==========================================================
+  CORE_SERVICE_CLIENT_ID: ${{ vars.CORE_SERVICE_CLIENT_ID }}
+  CORE_SERVICE_SCOPE: ${{ vars.CORE_SERVICE_SCOPE }}
+
+  # ==========================================================
+  # Tenant Service Authentication
+  # ==========================================================
+  TENANT_AUTH_URL: ${{ vars.TENANT_AUTH_URL }}
+  TENANT_USERNAME: ${{ secrets.TENANT_USERNAME }}
+  TENANT_PASSWORD: ${{ secrets.TENANT_PASSWORD }}
+  TENANT_CLIENT_ID: ${{ vars.TENANT_CLIENT_ID }}
+  TENANT_CLIENT_SECRET: ${{ secrets.TENANT_CLIENT_SECRET }}
+  TENANT_SCOPE: ${{ vars.TENANT_SCOPE }}
+  TENANT_ACR_VALUES: ${{ vars.TENANT_ACR_VALUES }}
+  TENANT_WSID: ""
+
+  # ==========================================================
+  # Optional Static Tokens
+  # ==========================================================
+  AUTH_TOKEN: ""
+  SETTINGS_AUTH_TOKEN: ""
+  ORDER_SERVICE_AUTH_TOKEN: ""
+  API_KEY: ""
 
   # ==========================================================
   # Logging
@@ -75,20 +119,36 @@ env:
   RETRY_BACKOFF_FACTOR: "1.0"
 
   # ==========================================================
+  # Parallel Execution
+  # ==========================================================
+  PARALLEL_TESTS: "false"
+  MAX_WORKERS: "4"
+
+  # ==========================================================
+  # Database - Optional
+  # ==========================================================
+  DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+  DATABASE_URL: ""
+  REDIS_URL: ""
+
+  # ==========================================================
   # Python Configuration
   # ==========================================================
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
-  inventory-service-tests:
+  # -------------------------------------------------------------------------
+  # Inventory Service tests.
+  # -------------------------------------------------------------------------
+  regression-tests:
     name: Inventory Service Tests
     runs-on: [self-hosted, github-runner-api-automation]
-    timeout-minutes: 90
+    timeout-minutes: 150
 
     outputs:
       artifact-url: ${{ steps.upload.outputs.artifact-url }}
-      result: ${{ steps.test.outcome }}
+      result: ${{ steps.regression.outcome }}
 
     steps:
       - name: Checkout repository
@@ -107,45 +167,85 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run Inventory Service tests
-        id: test
+        id: regression
         continue-on-error: true
         run: |
           mkdir -p reports
-          python -m pytest tests/inventory_service/ -v -rxX --tb=short --html=reports/inventory_service_report.html --self-contained-html --junitxml=reports/inventory_service_regression.xml
+          python -m pytest tests/inventory_service/ -v -rxX -rs --tb=short --html=reports/full_regression_report.html --self-contained-html --junitxml=reports/full_regression.xml
 
       - name: List report files (debug)
         if: always()
         run: ls -la reports/ || true
 
-      - name: Upload test report
+      - name: Upload Inventory Service test report
         id: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: inventory-service-report
+          name: inventory-service-test-report
           path: |
-            reports/inventory_service_report.html
-            reports/inventory_service_regression.xml
+            reports/full_regression_report.html
+            reports/custom_summary_report_*.html
+            reports/pickpro_regression_automation_metrics_*.html
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Publish test summary
+      - name: Publish Inventory Service test summary
         if: always()
         env:
           SUITE_NAME: Inventory Service Tests
-          JUNIT_XML: reports/inventory_service_regression.xml
-          HTML_REPORT: reports/inventory_service_report.html
+          JUNIT_XML: reports/full_regression.xml
+          HTML_REPORT: reports/full_regression_report.html
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python .github/scripts/publish_test_summary.py
 
+      # -------------------------------------------------------------------
+      # Teams - build and send notification (success or failure).
+      # -------------------------------------------------------------------
       - name: Notify Teams — Inventory Service test result
         if: always()
         env:
           SUITE_NAME: Inventory Service Tests
-          TEST_RESULT: ${{ steps.test.outcome }}
-          JUNIT_XML: reports/inventory_service_regression.xml
+          TEST_RESULT: ${{ steps.regression.outcome }}
+          JUNIT_XML: reports/full_regression.xml
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
         run: bash .github/scripts/notify_teams.sh
+
+  # -------------------------------------------------------------------------
+  # Aggregate summary - always runs, even if the test job fails.
+  # -------------------------------------------------------------------------
+  report-summary:
+    name: Aggregate Report
+    runs-on: ubuntu-latest
+    needs: [regression-tests]
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: Write aggregate summary
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REGRESSION_RESULT: ${{ needs.regression-tests.result }}
+          REGRESSION_ARTIFACT_URL: ${{ needs.regression-tests.outputs.artifact-url }}
+        run: |
+          regression_link="[inventory-service-test-report](${REGRESSION_ARTIFACT_URL:-${RUN_URL}#artifacts})"
+
+          {
+            echo "# :clipboard: Inventory Service Test Run — Aggregate Result"
+            echo ""
+            echo "| Suite                   | Result               | Artifact            |"
+            echo "| ---                     | ---                  | ---                 |"
+            echo "| Inventory Service Tests | ${REGRESSION_RESULT} | ${regression_link}  |"
+            echo ""
+            echo "Detailed per-suite metrics are available in the test job's summary."
+            echo ""
+            echo "[:link: Open workflow run page](${RUN_URL})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report overall result (non-blocking)
+        run: |
+          regression="${{ needs.regression-tests.result }}"
+          echo "Inventory Service suite result: $regression (non-blocking)"
