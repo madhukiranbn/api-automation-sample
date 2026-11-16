@@ -1,0 +1,151 @@
+name: Inventory Service Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      python-version:
+        description: "Python version to use"
+        required: false
+        default: "3.11"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: ${{ github.event.inputs.python-version || '3.11' }}
+  ENVIRONMENT: qa
+
+  # ==========================================================
+  # PickPro Service URLs
+  # ==========================================================
+  BASE_URL_FRONTEND_QA: ${{ secrets.BASE_URL_FRONTEND_QA }}
+  BASE_URL_INVENTORY_QA: ${{ secrets.BASE_URL_INVENTORY_QA }}
+
+  # ==========================================================
+  # PickPro Authentication
+  # ==========================================================
+  PICKPRO_AUTH_URL: ${{ secrets.PICKPRO_AUTH_URL }}
+  PICKPRO_USERNAME: ${{ secrets.PICKPRO_USERNAME }}
+  PICKPRO_PASSWORD: ${{ secrets.PICKPRO_PASSWORD }}
+  PICKPRO_CLIENT_ID: ${{ secrets.PICKPRO_CLIENT_ID }}
+  PICKPRO_CLIENT_SECRET: ""
+  PICKPRO_SCOPE: ${{ vars.PICKPRO_SCOPE }}
+  PICKPRO_ACR_VALUES: ${{ vars.PICKPRO_ACR_VALUES }}
+
+  # ==========================================================
+  # PickPro Workstation
+  # ==========================================================
+  WORKSTATION_ID: ${{ secrets.WORKSTATION_ID }}
+  WS_NAME: ${{ secrets.WS_NAME }}
+  PICKPRO_WORKSTATION_ID: ${{ vars.PICKPRO_WORKSTATION_ID }}
+  PICKPRO_WS_NAME: ${{ vars.PICKPRO_WS_NAME }}
+
+  # ==========================================================
+  # Database - Optional
+  # ==========================================================
+  DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+
+  # ==========================================================
+  # Logging
+  # ==========================================================
+  LOG_LEVEL: INFO
+  LOG_TO_FILE: "true"
+
+  # ==========================================================
+  # Performance Thresholds (Seconds)
+  # ==========================================================
+  RESPONSE_TIME_FAST: "30"
+  RESPONSE_TIME_STANDARD: "60"
+  RESPONSE_TIME_SLOW: "90"
+
+  # ==========================================================
+  # Timeout
+  # ==========================================================
+  REQUEST_TIMEOUT: "60"
+  CONNECTION_TIMEOUT: "10"
+
+  # ==========================================================
+  # Retry Configuration
+  # ==========================================================
+  RETRY_TOTAL: "3"
+  RETRY_BACKOFF_FACTOR: "1.0"
+
+  # ==========================================================
+  # Python Configuration
+  # ==========================================================
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  inventory-service-tests:
+    name: Inventory Service Tests
+    runs-on: [self-hosted, github-runner-api-automation]
+    timeout-minutes: 90
+
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+      result: ${{ steps.test.outcome }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Inventory Service tests
+        id: test
+        continue-on-error: true
+        run: |
+          mkdir -p reports
+          python -m pytest tests/inventory_service/ -v -rxX --tb=short --html=reports/inventory_service_report.html --self-contained-html --junitxml=reports/inventory_service_regression.xml
+
+      - name: List report files (debug)
+        if: always()
+        run: ls -la reports/ || true
+
+      - name: Upload test report
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventory-service-report
+          path: |
+            reports/inventory_service_report.html
+            reports/inventory_service_regression.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish test summary
+        if: always()
+        env:
+          SUITE_NAME: Inventory Service Tests
+          JUNIT_XML: reports/inventory_service_regression.xml
+          HTML_REPORT: reports/inventory_service_report.html
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python .github/scripts/publish_test_summary.py
+
+      - name: Notify Teams — Inventory Service test result
+        if: always()
+        env:
+          SUITE_NAME: Inventory Service Tests
+          TEST_RESULT: ${{ steps.test.outcome }}
+          JUNIT_XML: reports/inventory_service_regression.xml
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_PP20_BUILD_WEBHOOK_URL }}
+        run: bash .github/scripts/notify_teams.sh
