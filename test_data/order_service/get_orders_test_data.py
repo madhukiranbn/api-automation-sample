@@ -19,7 +19,8 @@ class GetOrdersTestData:
 
     # NOTE_PP: Migrated from legacy /api/orders → /api/v2/orders (2026-08-19).
     # The old GET /api/orders route is commented out in OrdersController.cs and absent from Swagger.
-    ENDPOINT_GET_ORDERS = "/api/v2/orders"
+    # ENDPOINT_GET_ORDERS = "/api/v2/orders"
+    ENDPOINT_GET_ORDERS="/api/orders/OrderManager/tempdtnew"
 
     STATUS_OK = 200
     STATUS_BAD_REQUEST = 400

@@ -1,13 +1,13 @@
 """
 Regression Test Suite — Order Filter API.
-GET /api/v2/orders
+GET /api/orders/OrderManager/tempdtnew
 
 Validates all supported filter fields, case values, trans types,
 view types, order types, pagination, sorting, and negative scenarios.
 
 Test Flow per test:
-  Step 1: Create a new order via POST /api/orders.
-  Step 2: Execute GET /api/v2/orders with the filter under test.
+  Step 1: Create a new order via POST /api/orders/OrderManager/ottemp.
+  Step 2: Execute GET /api/orders/OrderManager/tempdtnew with the filter under test.
   Step 3: Validate returned data matches the created order.
 """
 
@@ -122,7 +122,7 @@ def created_order(order_service_client) -> dict:
 # ======================================================================
 
 class TestOrderFiltersRegressionAPI:
-    """Regression tests for GET /api/v2/orders filter functionality."""
+    """Regression tests for GET /api/orders/OrderManager/tempdtnew filter functionality."""
 
     # ------------------------------------------------------------------ #
     # Response structure validation
@@ -137,7 +137,7 @@ class TestOrderFiltersRegressionAPI:
         self,
         order_service_client,
     ):
-        """Validate top-level and data-level response structure."""
+        """Validate top-level and data-level response structure of GET /api/orders/OrderManager/tempdtnew."""
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
             params=OrdersFilterTestData.get_default_params(),
@@ -164,26 +164,41 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
-
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_order_number_equals_exact_match(
         self,
         order_service_client,
         created_order,
     ):
-        """Case=Equals: OrderNumber exact match returns the created order."""
+        """Case=Equals: OrderNumber exact match returns the created order.
+
+        FIX 2026-11-11: Corrected query parameter names to match UI network
+        capture (col / colVal1 / whereClause) and added all mandatory fields
+        (wsid, user, maxOrders, filter, transType, viewType, orderType,
+        searchColumn, searchString). Removed @pytest.mark.xfail marker.
+        """
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_filter_by_order_number_equals(
-                created_order["order_number"],
-            ),
+            params={
+                # --- Mandatory context params (from UI network capture) ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Order Number",        # was: SearchColumn=OrderNumber
+                "whereClause":   "Equals",
+                "colVal1":       created_order["order_number"],  # was: Value1
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -260,26 +275,43 @@ class TestOrderFiltersRegressionAPI:
 
     @pytest.mark.api
     @pytest.mark.get
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_filter_order_number_like_partial_match(
         self,
         order_service_client,
         created_order,
     ):
-        """Case=Like: Partial OrderNumber match returns orders containing the prefix."""
+        """Case=Like: Partial OrderNumber match returns orders containing the prefix.
+
+        FIX 2026-11-11: Corrected query parameter names to match UI network
+        capture (col / colVal1 / whereClause) and added all mandatory fields.
+        Removed @pytest.mark.xfail marker.
+        """
         # Use first 10 characters as partial match prefix
         partial = created_order["order_number"][:10]
 
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_filter_by_order_number_like(partial),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Order Number",        # was: SearchColumn=OrderNumber
+                "whereClause":   "Like",
+                "colVal1":       partial,               # was: Value1
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -495,7 +527,7 @@ class TestOrderFiltersRegressionAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        # NOTE_PP: startRow/endRow not present in /api/v2/orders response (RESPONSE_CONTRACT_CHANGE 2026-08-19).
+        # NOTE_PP: startRow/endRow not present in /api/orders/OrderManager/tempdtnew response (RESPONSE_CONTRACT_CHANGE 2026-08-19).
         assert len(json_data["data"]["transactions"]) <= 5
 
     @pytest.mark.api
@@ -503,25 +535,40 @@ class TestOrderFiltersRegressionAPI:
     @pytest.mark.regression
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores pagination parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_pagination_second_page_returns_next_records(
         self,
         order_service_client,
     ):
-        """Pagination: StartRow=5, EndRow=10 returns the next page."""
+        """Pagination: startRow=5, endRow=9 returns at most 5 records (second page).
+
+        FIX 2026-11-11: Added all mandatory fields (wsid, user, maxOrders,
+        filter, transType, viewType, orderType, searchColumn, searchString).
+        Changed endRow from 10 to 9 — backend treats endRow as INCLUSIVE so
+        [5,10] inclusive = 6 records; [5,9] inclusive = 5 records.
+        Removed @pytest.mark.xfail marker.
+        """
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_pagination_params(
-                start_row=5,
-                end_row=10,
-            ),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Pagination params (startRow=5, endRow=9 → 5 records inclusive) ---
+                "startRow":      5,
+                "endRow":        9,     # was: 10 — inclusive boundary fix
+                # --- Mandatory scope/display params ---
+                "col":           "",
+                "whereClause":   "",
+                "colVal1":       "",
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -532,7 +579,6 @@ class TestOrderFiltersRegressionAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        # NOTE_PP: startRow/endRow not present in /api/v2/orders response (RESPONSE_CONTRACT_CHANGE 2026-08-19).
         assert len(json_data["data"]["transactions"]) <= 5
 
     @pytest.mark.api
@@ -540,22 +586,41 @@ class TestOrderFiltersRegressionAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_pagination_no_records_returns_empty_list(
         self,
         order_service_client,
     ):
-        """Pagination: Filter that returns no results has empty items list."""
+        """Negative: Filter by non-existing OrderNumber returns empty result set.
+
+        FIX 2026-11-11: Replaced top-level 'OrderNumber' param (unrecognised
+        by backend) with correct UI param names: col / whereClause / colVal1.
+        Added all mandatory fields (wsid, user, maxOrders, filter, transType,
+        viewType, orderType, searchColumn, searchString).
+        Removed @pytest.mark.xfail marker.
+        """
+        from uuid import uuid4
+        non_existing = f"NONEXIST_{str(uuid4())[:8]}"
+
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_non_existing_order_number_params(),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Filter: non-existing order number (correct UI param names) ---
+                "col":           "Order Number",        # was: OrderNumber (wrong param)
+                "whereClause":   "Equals",
+                "colVal1":       non_existing,          # was: colVal1 sent as 'OrderNumber'
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -673,22 +738,41 @@ class TestOrderFiltersRegressionAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_filter_with_non_existing_order_number_returns_empty(
         self,
         order_service_client,
     ):
-        """Negative: Non-existing order number returns empty result set."""
+        """Negative: Non-existing order number returns empty result set.
+
+        FIX 2026-11-11: Replaced top-level 'OrderNumber' param (unrecognised
+        by backend) with correct UI param names: col / whereClause / colVal1.
+        Added all mandatory fields (wsid, user, maxOrders, filter, transType,
+        viewType, orderType, searchColumn, searchString).
+        Removed @pytest.mark.xfail marker.
+        """
+        from uuid import uuid4
+        non_existing = f"NONEXIST_{str(uuid4())[:8]}"
+
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_non_existing_order_number_params(),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Filter: non-existing order number (correct UI param names) ---
+                "col":           "Order Number",        # was: OrderNumber (wrong param)
+                "whereClause":   "Equals",
+                "colVal1":       non_existing,          # was: sent as top-level 'OrderNumber'
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
