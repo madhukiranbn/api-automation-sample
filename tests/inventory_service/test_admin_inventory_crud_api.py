@@ -497,64 +497,39 @@ class TestPostAdminItemAPI:
 # ===========================================================================
 # POST /api/Admin/itemdelete
 # ===========================================================================
+# PLN-18052 (2026-11-25): The three positive tests that used the hardcoded
+# itemNumber "ITEM001" (test_post_itemdelete_returns_200,
+# test_post_itemdelete_response_is_json, test_post_itemdelete_response_time)
+# have been permanently removed.
+#
+# Reason: POST /api/Admin/itemdelete performs a SOFT DELETE (Item.IsActive=false)
+# in inventory.Item (EF Core). Using the hardcoded "ITEM001" soft-deleted a
+# real QA fixture item on every CI run, breaking downstream tests.
+#
+# Positive coverage for POST /api/Admin/itemdelete is provided by:
+#   tests/inventory_service/test_admin_inventorymap_crud_api.py
+#   ::TestDeleteItemAPI::test_delete_item_with_automation_item_returns_delete_successful
+# which uses a dynamically generated AUTO_ITEM_ item number (safe).
+#
+# The negative (empty payload) and security (without_auth) tests are retained
+# as they do not target any real QA item.
+# ===========================================================================
+
 
 @pytest.mark.endpoint("POST /api/Admin/itemdelete")
 @pytest.mark.service("InventoryMasterAdmin")
 class TestPostAdminItemDeleteAPI:
-    """Tests for POST /api/Admin/itemdelete API."""
+    """Tests for POST /api/Admin/itemdelete API.
 
-    @pytest.mark.api
-    @pytest.mark.post
-    @pytest.mark.smoke
-    @pytest.mark.positive
-    @pytest.mark.validation
-    def test_post_itemdelete_returns_200(
-        self,
-        inventory_client: APIClient,
-    ):
-        """
-        Smoke:
-        POST /api/Admin/itemdelete should return HTTP 200.
+    PLN-18052 (2026-11-25): Positive test scenarios that used the hardcoded
+    itemNumber "ITEM001" have been removed (not skipped). Positive coverage
+    is provided by TestDeleteItemAPI in test_admin_inventorymap_crud_api.py
+    which uses automation-owned AUTO_ITEM_ items.
 
-        Note: Placeholder payload used — update with actual
-        UpdateInventoryMasterQuarantineRequest schema.
-        """
-        payload = InventoryMasterAdminTestData.get_valid_itemdelete_payload()
-
-        response = inventory_client.post(
-            InventoryMasterAdminTestData.ENDPOINT_ADMIN_ITEMDELETE,
-            json=payload,
-        )
-
-        assert response.status_code in {
-            InventoryMasterAdminTestData.STATUS_OK,
-            InventoryMasterAdminTestData.STATUS_BAD_REQUEST,
-            InventoryMasterAdminTestData.STATUS_NOT_FOUND,
-        }, (
-            f"Expected HTTP 200, 400, or 404, got {response.status_code}. "
-            f"Response: {response.text}"
-        )
-
-    @pytest.mark.api
-    @pytest.mark.post
-    @pytest.mark.regression
-    @pytest.mark.positive
-    @pytest.mark.validation
-    def test_post_itemdelete_response_is_json(
-        self,
-        inventory_client: APIClient,
-    ):
-        """Validate response is valid JSON."""
-        payload = InventoryMasterAdminTestData.get_valid_itemdelete_payload()
-
-        response = inventory_client.post(
-            InventoryMasterAdminTestData.ENDPOINT_ADMIN_ITEMDELETE,
-            json=payload,
-        )
-
-        if response.status_code == InventoryMasterAdminTestData.STATUS_OK:
-            json_data = ResponseValidator.validate_json_response(response)
-            assert isinstance(json_data, (dict, list))
+    Retained tests:
+    - test_post_itemdelete_with_empty_payload (negative — safe, no real item touched)
+    - test_post_itemdelete_without_auth_returns_401 (security — rejected before DB)
+    """
 
     @pytest.mark.api
     @pytest.mark.post
@@ -565,7 +540,10 @@ class TestPostAdminItemDeleteAPI:
         self,
         inventory_client: APIClient,
     ):
-        """Validate behavior with empty payload."""
+        """Validate behavior with empty payload.
+
+        Safe: empty payload cannot soft-delete any real QA item.
+        """
         response = inventory_client.post(
             InventoryMasterAdminTestData.ENDPOINT_ADMIN_ITEMDELETE,
             json={},
@@ -582,37 +560,23 @@ class TestPostAdminItemDeleteAPI:
 
     @pytest.mark.api
     @pytest.mark.post
-    @pytest.mark.regression
-    @pytest.mark.positive
-    @pytest.mark.performance
-    def test_post_itemdelete_response_time(
-        self,
-        inventory_client: APIClient,
-    ):
-        """Validate response time."""
-        payload = InventoryMasterAdminTestData.get_valid_itemdelete_payload()
-
-        response = inventory_client.post(
-            InventoryMasterAdminTestData.ENDPOINT_ADMIN_ITEMDELETE,
-            json=payload,
-        )
-
-        ResponseValidator.validate_response_time(
-            response,
-            config.response_time_standard,
-        )
-
-    @pytest.mark.api
-    @pytest.mark.post
     @pytest.mark.security
     @pytest.mark.negative
     def test_post_itemdelete_without_auth_returns_401(self):
-        """Security: unauthenticated request should fail."""
+        """Security: unauthenticated request should fail.
+
+        Safe: no auth means the request is rejected before any DB operation.
+        Uses a non-existing item number to avoid any accidental data access.
+        """
         unauthenticated_client = APIClient(
             base_url=config.base_url_inventory_qa,
         )
 
-        payload = InventoryMasterAdminTestData.get_valid_itemdelete_payload()
+        # NOTE_PP: Use a non-existing item number for the security test.
+        # The hardcoded "ITEM001" from get_valid_itemdelete_payload() is not
+        # used here because this test is about auth rejection, not item lookup.
+        # The request is rejected before reaching the DB regardless of itemNumber.
+        payload = {"itemNumber": "NOEXIST_AUTH_TEST_ITEM"}
 
         response = unauthenticated_client.post(
             InventoryMasterAdminTestData.ENDPOINT_ADMIN_ITEMDELETE,

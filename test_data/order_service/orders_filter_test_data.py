@@ -4,11 +4,19 @@ GET /api/v2/orders
 
 Covers all filter combinations, case values, trans types,
 view types, order types, pagination, and sorting scenarios.
+
+PLN-18052 (2026-11-25): get_create_order_payload() now resolves itemId at
+runtime via _resolve_item_id() (imported from create_order_test_data) instead
+of str(uuid4()).  A random UUID is never validated against Inventory and
+produces orphaned OrderLine records that return 404 on subsequent lookups.
+See docs/PLN-18052-fix-summary.md.
 """
 
 from datetime import datetime, timedelta, timezone
 from random import choice
 from uuid import uuid4
+
+from test_data.order_service.create_order_test_data import _resolve_item_id
 
 
 class OrdersFilterTestData:
@@ -199,7 +207,12 @@ class OrdersFilterTestData:
             priority:      Order priority (default 5 — easily filterable).
             source_id:     Source ID (default 2 for filter test isolation).
         """
-        item_id = str(uuid4())
+        # PLN-18052 (2026-11-25): Resolve a valid Inventory Item ID at runtime
+        # instead of str(uuid4()). A random UUID is never validated against
+        # Inventory and produces orphaned OrderLine records that return 404.
+        # NOTE: generate_order_number() intentionally keeps str(uuid4())[:8]
+        # for uniqueness — do NOT change that call.
+        item_id = _resolve_item_id()
 
         return {
             "orderNumber":      order_number or OrdersFilterTestData.generate_order_number(),
@@ -216,7 +229,7 @@ class OrdersFilterTestData:
             "lines": [
                 {
                     "lineNumber":        1,
-                    "itemId":            item_id,
+                    "itemId":            item_id,  # PLN-18052: resolved via _resolve_item_id()
                     "requestedQuantity": 1,
                     # unitOfMeasureId: JMeter recording (2026-10-13) used null.
                     # Backend now expects null or integer — UUID string causes
