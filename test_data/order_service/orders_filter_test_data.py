@@ -1,32 +1,24 @@
 """
 Test data for Order Filter API.
-GET /api/v2/orders
+GET /api/orders/OrderManager/tempdtnew
 
 Covers all filter combinations, case values, trans types,
 view types, order types, pagination, and sorting scenarios.
-
-PLN-18052 (2026-11-25): get_create_order_payload() now resolves itemId at
-runtime via _resolve_item_id() (imported from create_order_test_data) instead
-of str(uuid4()).  A random UUID is never validated against Inventory and
-produces orphaned OrderLine records that return 404 on subsequent lookups.
-See docs/PLN-18052-fix-summary.md.
 """
 
 from datetime import datetime, timedelta, timezone
 from random import choice
 from uuid import uuid4
 
-from test_data.order_service.create_order_test_data import _resolve_item_id
-
 
 class OrdersFilterTestData:
-    """Test data for GET /api/v2/orders filter scenarios."""
+    """Test data for GET /api/orders/OrderManager/tempdtnew filter scenarios."""
 
     # ------------------------------------------------------------------ #
     # Endpoints
     # ------------------------------------------------------------------ #
 
-    ENDPOINT_GET_ORDERS_V2 = "/api/v2/orders"
+    ENDPOINT_GET_ORDERS_V2 = "api/orders/OrderManager/tempdtnew"
 
     # NOTE_PP: Migrated from legacy POST /api/orders → POST /api/orders/OrderManager/ottemp (2026-08-19).
     # The old POST /api/orders route does not exist in the current Swagger or backend.
@@ -132,11 +124,11 @@ class OrdersFilterTestData:
         "errorCode",
     ]
 
-    # NOTE_PP: Response contract for /api/v2/orders (2026-08-19 migration):
+    # NOTE_PP: Response contract for /api/orders/OrderManager/tempdtnew (2026-08-19 migration):
     #   data.transactions  (replaces old data.items)
     #   data.totalRecords  (replaces old data.totalCount)
     #   data.recordsFiltered (replaces old data.filteredCount)
-    #   startRow / endRow are NOT present in the /api/v2/orders data envelope.
+    #   startRow / endRow are NOT present in the /api/orders/OrderManager/tempdtnew data envelope.
     EXPECTED_DATA_FIELDS = [
         "transactions",
         "totalRecords",
@@ -207,12 +199,7 @@ class OrdersFilterTestData:
             priority:      Order priority (default 5 — easily filterable).
             source_id:     Source ID (default 2 for filter test isolation).
         """
-        # PLN-18052 (2026-11-25): Resolve a valid Inventory Item ID at runtime
-        # instead of str(uuid4()). A random UUID is never validated against
-        # Inventory and produces orphaned OrderLine records that return 404.
-        # NOTE: generate_order_number() intentionally keeps str(uuid4())[:8]
-        # for uniqueness — do NOT change that call.
-        item_id = _resolve_item_id()
+        item_id = str(uuid4())
 
         return {
             "orderNumber":      order_number or OrdersFilterTestData.generate_order_number(),
@@ -229,7 +216,7 @@ class OrdersFilterTestData:
             "lines": [
                 {
                     "lineNumber":        1,
-                    "itemId":            item_id,  # PLN-18052: resolved via _resolve_item_id()
+                    "itemId":            item_id,
                     "requestedQuantity": 1,
                     # unitOfMeasureId: JMeter recording (2026-10-13) used null.
                     # Backend now expects null or integer — UUID string causes
@@ -248,12 +235,12 @@ class OrdersFilterTestData:
         }
 
     # ------------------------------------------------------------------ #
-    # GET /api/v2/orders query param factory methods
+    # GET /api/orders/OrderManager/tempdtnew query param factory methods
     # ------------------------------------------------------------------ #
 
     @staticmethod
     def get_default_params() -> dict:
-        """Return minimal default params for GET /api/v2/orders."""
+        """Return minimal default params for GET /api/orders/OrderManager/tempdtnew."""
         return {
             "StartRow":           0,
             "EndRow":             25,

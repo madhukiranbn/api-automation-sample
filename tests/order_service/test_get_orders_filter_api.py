@@ -151,30 +151,40 @@ class TestGetOrdersAPI:
 
     @pytest.mark.api
     @pytest.mark.get
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT 2026-08-19: GET /api/v2/orders does not filter by OrderNumber "
-            "query param — the API returns all records regardless of the OrderNumber value. "
-            "The old GET /api/orders honored OrderNumber filtering. "
-            "Classification: BACKEND_API_DEFECT — the filter param is accepted but ignored. "
-            "This test is kept as a defect-detection scenario per playbook G3/G12. "
-            "Do not remove until backend confirms OrderNumber filtering is supported."
-        ),
-        strict=False,
-    )
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.validation
     def test_get_orders_by_order_number_returns_matching_order(
         self,
         order_service_client,
         created_order,
     ):
-        # TODO_PP: CONTRACT_DRIFT — /api/v2/orders ignores OrderNumber filter param (2026-08-19).
-        # The created order number is sent as a query param but the API returns all orders.
-        # Kept as a defect-detection scenario. Mark BACKEND_API_DEFECT if confirmed.
+        """FIX 2026-11-11: Replaced wrong param names (OrderNumber param ignored by backend)
+        with correct UI param names confirmed from DevTools network capture:
+          col / whereClause / colVal1 + mandatory params wsid, user, maxOrders, filter,
+          transType, viewType, orderType, searchColumn, searchString.
+        Removed @pytest.mark.xfail marker.
+        """
         response = order_service_client.get(
             GetOrdersTestData.ENDPOINT_GET_ORDERS,
-            params=GetOrdersTestData.get_order_number_params(
-                created_order["order_number"],
-            ),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Order Number",                    # was: OrderNumber (wrong param)
+                "whereClause":   "Equals",
+                "colVal1":       created_order["order_number"],     # was: sent as 'OrderNumber'
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -185,7 +195,6 @@ class TestGetOrdersAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        # NOTE_PP: /api/v2/orders uses recordsFiltered (not filteredCount) — RESPONSE_CONTRACT_CHANGE
         assert json_data["data"]["recordsFiltered"] >= 1
 
         order_numbers = [
@@ -286,28 +295,39 @@ class TestGetOrdersAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT 2026-08-19: GET /api/v2/orders does not filter by OrderNumber "
-            "query param — the API returns all records (recordsFiltered > 0) instead of 0 "
-            "when an invalid/non-existing OrderNumber is supplied. "
-            "Classification: BACKEND_API_DEFECT — OrderNumber filter is ignored. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_get_orders_with_invalid_order_number_returns_empty_result(
         self,
         order_service_client,
     ):
-        # TODO_PP: CONTRACT_DRIFT — /api/v2/orders ignores OrderNumber filter (2026-08-19).
-        # Expected: recordsFiltered == 0 for non-existing order number.
-        # Actual: returns full result set (all records).
+        """Negative: filtering by an invalid/non-existing OrderNumber returns 0 records.
+
+        FIX 2026-11-17: Replaced wrong param name 'OrderNumber' (ignored by backend)
+        with the correct UI param names confirmed from DevTools network capture:
+          col / whereClause / colVal1 + all mandatory params
+          (wsid, user, maxOrders, filter, transType, viewType, orderType,
+          searchColumn, searchString).
+        Removed @pytest.mark.xfail marker.
+        """
         response = order_service_client.get(
             GetOrdersTestData.ENDPOINT_GET_ORDERS,
-            params=GetOrdersTestData.get_order_number_params(
-                "INVALID_ORDER_NUMBER_999",
-            ),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Order Number",          # was: OrderNumber (wrong param — ignored)
+                "whereClause":   "Equals",
+                "colVal1":       "INVALID_ORDER_NUMBER_999",  # was: sent as top-level 'OrderNumber'
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -318,8 +338,6 @@ class TestGetOrdersAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         assert json_data["success"] is True
-        # NOTE_PP: /api/v2/orders returns data.transactions (not data.items) and
-        # data.recordsFiltered (not data.filteredCount) — RESPONSE_CONTRACT_CHANGE
         assert isinstance(json_data["data"]["transactions"], list)
         assert json_data["data"]["recordsFiltered"] == 0
 

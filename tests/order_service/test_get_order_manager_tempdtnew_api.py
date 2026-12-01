@@ -193,30 +193,39 @@ class TestGetOrderManagerTempdtnewAPI:
     @pytest.mark.regression
     @pytest.mark.negative
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "BACKEND_API_DEFECT: GET /api/orders/OrderManager/tempdtnew "
-            "accepts OrderNumber but does not apply the filter. "
-            "The API returns unfiltered records instead of the matching order."
-        ),
-        strict=False,
-    )
     def test_get_tempdtnew_order_number_filter_returns_matching_order(
         self,
         order_service_client,
         created_order,
     ):
-        """N (OrderNumber filter probe): GET tempdtnew with exact OrderNumber should return
-        only the matching order. Currently xfail — same CONTRACT_DRIFT as /api/v2/orders.
-        The OrderNumber filter is accepted but ignored by the shared GetOrdersV2 handler.
-        """
-        params = GetOrdersTestData.get_order_number_params(
-            created_order["order_number"]
-        )
+        """N (OrderNumber filter probe): GET tempdtnew with exact OrderNumber returns the matching order.
 
+        FIX 2026-11-11: Replaced wrong param names (OrderNumber param ignored by backend)
+        with correct UI param names confirmed from DevTools network capture:
+          col / whereClause / colVal1 + mandatory params wsid, user, maxOrders, filter,
+          transType, viewType, orderType, searchColumn, searchString.
+        Removed @pytest.mark.xfail marker.
+        """
         response = order_service_client.get(
             ENDPOINT_TEMPDTNEW,
-            params=params,
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Order Number",                    # was: OrderNumber (wrong param)
+                "whereClause":   "Equals",
+                "colVal1":       created_order["order_number"],     # was: sent as 'OrderNumber'
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -227,8 +236,7 @@ class TestGetOrderManagerTempdtnewAPI:
         json_data = ResponseValidator.validate_json_response(response)
         transactions = json_data["data"]["transactions"]
 
-        # Should return exactly 1 record matching the created order number.
-        # Currently fails because the handler ignores the OrderNumber filter.
+        # Should return at least 1 record matching the created order number.
         assert len(transactions) >= 1, (
             "Expected at least 1 transaction when filtering by OrderNumber"
         )
