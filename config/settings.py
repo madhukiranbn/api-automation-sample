@@ -4,6 +4,23 @@ Configuration management for PickPro 2.0 API Automation Framework.
 
 All credentials and secrets must be provided through environment
 variables or a local .env file excluded from source control.
+
+Supported environments:
+  - qa  (default) — existing QA environment; all behaviour unchanged.
+  - dev            — DEV environment; uses DEV-specific service URLs
+                     and credentials supplied via environment variables.
+
+Environment selector:
+  ENVIRONMENT=qa   (default when omitted)
+  ENVIRONMENT=dev
+
+DEV requires the following variables to be set (see .env.example):
+  BASE_URL_ORDER_DEV, BASE_URL_FRONTEND_DEV,
+  BASE_URL_SETTINGS_DEV, BASE_URL_INVENTORY_DEV,
+  BASE_URL_BULKPRO_DEV, BASE_URL_BULKPRO_FRONTEND_DEV,
+  BASE_URL_CORE_SERVICE_DEV, BASE_URL_TENANT_DEV,
+  PICKPRO_USERNAME, PICKPRO_PASSWORD, WORKSTATION_ID, WS_NAME
+  (and service-specific credentials where applicable)
 """
 
 import os
@@ -17,9 +34,18 @@ class Config:
     """Central configuration class."""
 
     def __init__(self):
-        self.environment = os.getenv(
-            "ENVIRONMENT", "qa"
-        ).lower()
+        # Environment selector. QA is the default when omitted.
+        #
+        # The environment label drives:
+        #   - BASE_URL_ORDER_<ENV> resolution (via _get_base_url), and
+        #   - which per-service active URL is selected (qa vs dev).
+        #
+        # No hard whitelist is enforced here so that existing behaviour
+        # for other labels (e.g. staging/prod driven purely by
+        # BASE_URL_ORDER_<ENV>) is preserved. Unknown labels still fail
+        # clearly in _get_base_url() when their Order URL is absent.
+        self.environment = os.getenv("ENVIRONMENT", "qa").lower()
+
 
         # --------------------------------------------------------------
         # OWASP ZAP Security Testing Configuration
@@ -43,10 +69,25 @@ class Config:
         # PickPro Frontend Authentication URLs
         # --------------------------------------------------------------
 
+        # QA frontend URL — unchanged default for backward compatibility.
         self.base_url_frontend_qa = os.getenv(
             "BASE_URL_FRONTEND_QA",
             "https://peaklogix-logixpro-qa.azurewebsites.net",
         ).rstrip("/")
+
+        # DEV frontend URL — required when ENVIRONMENT=dev.
+        self.base_url_frontend_dev = os.getenv(
+            "BASE_URL_FRONTEND_DEV",
+            "",
+        ).rstrip("/")
+
+        # Active frontend URL — resolved from the selected environment.
+        # Used by AuthService, CoreServiceAuthService, and auth fixtures.
+        self.base_url_frontend = (
+            self.base_url_frontend_dev
+            if self.environment == "dev"
+            else self.base_url_frontend_qa
+        )
 
         # --------------------------------------------------------------
         # PickPro Workstation Details
@@ -67,24 +108,64 @@ class Config:
         # Resolved from BASE_URL_ORDER_<ENVIRONMENT>.
         self.base_url = self._get_base_url()
 
+        # --- Settings Service ---
+
         self.base_url_settings_qa = os.getenv(
             "BASE_URL_SETTINGS_QA",
             "https://pickpro-settings-service-qa.azurewebsites.net",
         ).rstrip("/")
+
+        self.base_url_settings_dev = os.getenv(
+            "BASE_URL_SETTINGS_DEV",
+            "",
+        ).rstrip("/")
+
+        # Active Settings URL — resolved from the selected environment.
+        self.base_url_settings = (
+            self.base_url_settings_dev
+            if self.environment == "dev"
+            else self.base_url_settings_qa
+        )
+
+        # --- Inventory Service ---
 
         self.base_url_inventory_qa = os.getenv(
             "BASE_URL_INVENTORY_QA",
             "https://pickpro-inventory-service-qa.azurewebsites.net",
         ).rstrip("/")
 
+        self.base_url_inventory_dev = os.getenv(
+            "BASE_URL_INVENTORY_DEV",
+            "",
+        ).rstrip("/")
+
+        # Active Inventory URL — resolved from the selected environment.
+        self.base_url_inventory = (
+            self.base_url_inventory_dev
+            if self.environment == "dev"
+            else self.base_url_inventory_qa
+        )
+
         # --------------------------------------------------------------
-        # Tenant Onboarding Service QA
+        # Tenant Onboarding Service
         # --------------------------------------------------------------
 
         self.base_url_tenant_qa = os.getenv(
             "BASE_URL_TENANT_QA",
             "https://pickpro-tenant-onboarding-service-qa.azurewebsites.net",
         ).rstrip("/")
+
+        self.base_url_tenant_dev = os.getenv(
+            "BASE_URL_TENANT_DEV",
+            "",
+        ).rstrip("/")
+
+        # Active Tenant URL — resolved from the selected environment.
+        self.base_url_tenant = (
+            self.base_url_tenant_dev
+            if self.environment == "dev"
+            else self.base_url_tenant_qa
+        )
 
         # Tenant authentication uses a dedicated frontend/BFF.
         # Token endpoint: /auth-api/connect/token
@@ -134,7 +215,7 @@ class Config:
         )
 
         # --------------------------------------------------------------
-        # Core Service QA (Event + Employee APIs)
+        # Core Service (Event + Employee APIs)
         # --------------------------------------------------------------
 
         self.base_url_core_service_qa = os.getenv(
@@ -142,10 +223,21 @@ class Config:
             "https://pickpro-core-service-qa.azurewebsites.net",
         ).rstrip("/")
 
-        # Existing Core Service authentication flow retained.
-        self.base_url_core_service_auth = (
-            self.base_url_frontend_qa
+        self.base_url_core_service_dev = os.getenv(
+            "BASE_URL_CORE_SERVICE_DEV",
+            "",
+        ).rstrip("/")
+
+        # Active Core Service URL — resolved from the selected environment.
+        self.base_url_core_service = (
+            self.base_url_core_service_dev
+            if self.environment == "dev"
+            else self.base_url_core_service_qa
         )
+
+        # Existing Core Service authentication flow retained.
+        # Auth is performed via the active frontend URL.
+        self.base_url_core_service_auth = self.base_url_frontend
 
         self.core_service_client_id = os.getenv(
             "CORE_SERVICE_CLIENT_ID",
@@ -169,6 +261,18 @@ class Config:
             self.base_url_settings_qa,
         ).rstrip("/")
 
+        self.base_url_bulkpro_dev = os.getenv(
+            "BASE_URL_BULKPRO_DEV",
+            self.base_url_settings_dev,
+        ).rstrip("/")
+
+        # Active BulkPro URL — resolved from the selected environment.
+        self.base_url_bulkpro = (
+            self.base_url_bulkpro_dev
+            if self.environment == "dev"
+            else self.base_url_bulkpro_qa
+        )
+
         # --------------------------------------------------------------
         # BulkPro Frontend (UI only)
         # --------------------------------------------------------------
@@ -177,6 +281,18 @@ class Config:
             "BASE_URL_BULKPRO_FRONTEND_QA",
             "https://peaklogix-bulkpro-qa.azurewebsites.net",
         ).rstrip("/")
+
+        self.base_url_bulkpro_frontend_dev = os.getenv(
+            "BASE_URL_BULKPRO_FRONTEND_DEV",
+            "",
+        ).rstrip("/")
+
+        # Active BulkPro Frontend URL.
+        self.base_url_bulkpro_frontend = (
+            self.base_url_bulkpro_frontend_dev
+            if self.environment == "dev"
+            else self.base_url_bulkpro_frontend_qa
+        )
 
         # --------------------------------------------------------------
         # BulkPro Authentication Configuration
@@ -354,6 +470,66 @@ class Config:
         self.db_connection_string = os.getenv(
             "DB_CONNECTION_STRING"
         )
+
+        # --------------------------------------------------------------
+        # DEV environment safety note
+        # --------------------------------------------------------------
+        #
+        # When ENVIRONMENT=dev, each per-service active URL
+        # (base_url_settings, base_url_inventory, base_url_core_service,
+        # base_url_bulkpro, base_url_frontend, base_url_tenant) resolves
+        # from its own BASE_URL_*_DEV variable with an EMPTY-STRING
+        # default — NOT the QA value. This guarantees that a missing DEV
+        # URL can never silently fall back to a QA endpoint.
+        #
+        # For an explicit fail-fast guard that lists every missing DEV
+        # URL in one message, call validate_dev_config() — e.g. from CI
+        # preflight or a conftest session hook. It is intentionally NOT
+        # invoked during __init__ so that lightweight Config() usage
+        # (including existing unit tests that only set BASE_URL_ORDER_DEV)
+        # is not broken.
+
+    def validate_dev_config(self) -> None:
+        """
+        Explicit fail-fast guard for DEV runs (opt-in).
+
+        Raises ValueError listing every required DEV service URL that is
+        not configured. Call this from CI preflight or a conftest hook
+        when ENVIRONMENT=dev to surface all missing configuration at once.
+
+        QA defaults are intentionally NOT used as fallbacks — silent
+        cross-environment URL substitution must be prevented.
+
+        No-op when ENVIRONMENT != 'dev'.
+        """
+
+        if self.environment != "dev":
+            return
+
+        required_dev_vars = {
+            "BASE_URL_ORDER_DEV": self.base_url,
+            "BASE_URL_FRONTEND_DEV": self.base_url_frontend_dev,
+            "BASE_URL_SETTINGS_DEV": self.base_url_settings_dev,
+            "BASE_URL_INVENTORY_DEV": self.base_url_inventory_dev,
+            "BASE_URL_CORE_SERVICE_DEV": self.base_url_core_service_dev,
+        }
+
+        missing = [
+            var_name
+            for var_name, value in required_dev_vars.items()
+            if not value
+        ]
+
+        if missing:
+            raise ValueError(
+                "ENVIRONMENT=dev is selected but the following required "
+                "DEV service URL variables are not configured:\n"
+                + "\n".join(f"  - {v}" for v in missing)
+                + "\n\nSet these variables in your .env file or CI "
+                "environment before running DEV tests. "
+                "See .env.example for the full DEV configuration template."
+            )
+
 
     def _get_base_url(self) -> str:
         """Return environment-specific Order Service base URL."""
