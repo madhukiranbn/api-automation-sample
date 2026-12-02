@@ -213,14 +213,6 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_filter_by_order_number_equals_returns_created_order(
         self,
         order_service_client,
@@ -228,13 +220,33 @@ class TestOrderFiltersSmokeAPI:
     ):
         """
         Smoke 3: Filter by OrderNumber Equals — should return the created order.
-        Validates: SearchColumn=OrderNumber, WhereClause=Equals, Value1=<order_number>
+
+        FIX 2026-11-13: Replaced wrong param names (SearchColumn / Value1 — ignored by backend)
+        with correct UI param names confirmed from DevTools network capture:
+          col / whereClause / colVal1 + mandatory params wsid, user, maxOrders, filter,
+          transType, viewType, orderType, searchColumn, searchString.
+        Removed @pytest.mark.xfail marker.
         """
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_filter_by_order_number_equals(
-                created_order["order_number"],
-            ),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Order Number",                    # was: SearchColumn=OrderNumber
+                "whereClause":   "Equals",
+                "colVal1":       created_order["order_number"],     # was: Value1
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(
@@ -295,14 +307,6 @@ class TestOrderFiltersSmokeAPI:
     @pytest.mark.smoke
     @pytest.mark.positive
     @pytest.mark.validation
-    @pytest.mark.xfail(
-        reason=(
-            "CONTRACT_DRIFT / BACKEND_API_DEFECT 2026-08-19: "
-            "GET /api/v2/orders ignores filter parameters and returns all records regardless. "
-            "Kept as defect-detection scenario per playbook G3/G12."
-        ),
-        strict=False,
-    )
     def test_filter_by_priority_equals_returns_orders_with_matching_priority(
         self,
         order_service_client,
@@ -310,13 +314,31 @@ class TestOrderFiltersSmokeAPI:
     ):
         """
         Smoke 5: Filter by Priority Equals — all returned orders must have matching priority.
-        Validates: SearchColumn=Priority, WhereClause=Equals, Value1=<priority>
+
+        FIX 2026-11-13: Replaced wrong param names (SearchColumn / Value1 — ignored by backend)
+        with correct UI param names: col / whereClause / colVal1 + all mandatory params.
+        Removed @pytest.mark.xfail marker.
         """
         response = order_service_client.get(
             OrdersFilterTestData.ENDPOINT_GET_ORDERS_V2,
-            params=OrdersFilterTestData.get_filter_by_priority_equals(
-                created_order["priority"],
-            ),
+            params={
+                # --- Mandatory context params ---
+                "wsid":          config.workstation_id,
+                "user":          config.username,
+                # --- Mandatory filter params (correct UI param names) ---
+                "col":           "Priority",                        # was: SearchColumn=Priority
+                "whereClause":   "Equals",
+                "colVal1":       str(created_order["priority"]),    # was: Value1
+                "colVal2":       "",
+                "searchColumn":  "Allocated Picks",
+                "searchString":  "",
+                # --- Mandatory scope/display params ---
+                "maxOrders":     10,
+                "transType":     1,
+                "viewType":      "headers",
+                "orderType":     "open",
+                "filter":        "1 = 1 AND 1 = 1",
+            },
         )
 
         ResponseValidator.validate_status_code(

@@ -2,8 +2,9 @@
 Test cases for PUT /api/orders/OrderManager/userfielddata API.
 
 Current Swagger KEY: order|PUT|/api/orders/ordermanager/userfielddata
-Backend: OrderManagerController.UserFieldDataUpdate() (no orderLineId path)
-  -> IOrderManagerService.UpdateUserFieldLabelsAsync()
+Backend: OrderManagerController.UserFieldDataUpdate()
+  -> IOrderManagerService.UpdateUserFieldLabelsAsync()  (no orderLineId — WSID label config)
+  -> IOrderManagerService.UpdateOrderLineUserFieldsAsync() (with orderLineId — line-level data)
   -> LegacyCommonResponse<OrderManagerUserFeildModel>
 
 Request body: UpdateOrderLineUserFieldsRequest { userField1..userField10 } (all optional)
@@ -12,17 +13,17 @@ Response envelope: LegacyCommonResponse<T>
 data: the echoed UpdateOrderLineUserFieldsRequest (same shape as request)
 
 Two behaviors (from OrderManagerController.cs):
-  - No orderLineId query param -> updates WSID-scoped user-field label config (this test)
-  - With orderLineId -> upserts line-level user fields (different path, needs order line)
-  This test uses the label-config path (no orderLineId) — no order line prerequisite needed.
+  - No orderLineId query param -> updates WSID-scoped user-field LABEL config
+  - With orderLineId -> upserts/reads line-level user-field DATA values  ← persistence test
 
-Data integrity: GET before PUT to capture current values, then restore via try/finally.
+Data integrity (line-level path):
+  GET before PUT using orderLineId to capture current line values,
+  PUT with orderLineId to write new values,
+  GET after PUT with same orderLineId to verify persistence,
+  Restore via try/finally.
 
-Developer scenario reconciliation:
-  - No directly applicable developer controller test for this PUT path.
-    NOT_APPLICABLE: No developer test for label-config PUT path.
-
-Coverage: H (happy path + envelope), S (schema/contract), P (persists via GET), N (empty payload), A (auth).
+Coverage: H (happy path + envelope), S (schema/contract), P (persists via GET with orderLineId),
+          N (empty payload), A (auth).
 """
 
 import pytest
@@ -30,6 +31,7 @@ import pytest
 from config.settings import config
 from services.api_client import APIClient
 from services.auth_service import AuthService
+from test_data.order_service.create_order_test_data import CreateOrderTestData
 from test_data.order_service.order_manager_test_data import OrderManagerTestData
 from utils.validators import ResponseValidator
 
@@ -47,6 +49,56 @@ def order_service_client() -> APIClient:
 
     client.close()
     auth_service.close()
+
+
+@pytest.fixture(scope="function")
+def existing_order_line_id(order_service_client) -> str:
+    """
+    Create an automation-owned order and return its first order line ID.
+
+    The tempdtnew endpoint returns ORDER HEADER ids, not ORDER LINE ids.
+    The only reliable way to get a real orderLineId is to create an order
+    via POST /api/orders/OrderManager/ottemp and extract data.lines[0]
+    from the 201 response — the backend returns the created line UUIDs there.
+
+    The order is bulk-deleted after the fixture yields.
+    """
+    payload = CreateOrderTestData.get_valid_create_order_payload()
+
+    response = order_service_client.post(
+        CreateOrderTestData.ENDPOINT_CREATE_ORDER,
+        json=payload,
+    )
+
+    ResponseValidator.validate_status_code(response, CreateOrderTestData.STATUS_CREATED)
+    json_data = ResponseValidator.validate_json_response(response)
+
+    assert json_data["success"] is True
+    data = json_data["data"]
+    assert isinstance(data, dict)
+
+    order_id = data.get("id")
+    assert order_id, "Created order must return a non-empty order id"
+
+    # data.lines contains the list of created order line UUIDs.
+    lines = data.get("lines", [])
+    assert lines, (
+        "Created order must return at least one line id in data.lines. "
+        f"Got data keys: {list(data.keys())}"
+    )
+    order_line_id = lines[0]
+    assert order_line_id, "Order line id must not be empty"
+
+    yield order_line_id
+
+    # Cleanup: delete the automation-owned order after the test.
+    try:
+        order_service_client.delete(
+            "/api/orders/bulk-delete",
+            json={"items": [{"orderId": order_id, "orderLineIds": []}]},
+        )
+    except Exception:
+        pass  # Best-effort cleanup.
 
 
 class TestPutOrderManagerUserFieldDataAPI:
@@ -123,23 +175,43 @@ class TestPutOrderManagerUserFieldDataAPI:
     @pytest.mark.backend_bug
     @pytest.mark.xfail(
         reason=(
-            "Backend defect: PUT /api/orders/OrderManager/userfielddata returns "
-            "200 with isExecuted=true and 'Record updated successfully.', "
-            "but subsequent GET /api/orders/OrderManager/userfielddata does not "
-            "return the updated user-field values."
+            "CONFIRMED BACKEND DEFECT 2026-11-17: "
+            "PUT /api/orders/OrderManager/userfielddata?orderLineId=<id> returns "
+            "HTTP 200 with isExecuted=true and 'User field data updated successfully.' "
+            "but subsequent GET ?orderLineId=<id> returns null for all userField values. "
+            "The backend handler accepts the write and reports success but does NOT "
+            "persist the data to the database. "
+            "Investigation scope: UpdateOrderLineUserFieldsAsync() in OrderManagerService.cs — "
+            "verify SaveChanges()/CommitAsync() is called after the EF entity update, "
+            "and that the entity is correctly scoped to the orderLineId before writing."
         ),
         strict=True,
     )
     def test_put_userfielddata_persists_via_get(
         self,
         order_service_client,
+        existing_order_line_id,
     ):
-        """P: PUT values must be observable through subsequent GET.
-        Original configuration is always restored.
+        """P: PUT values with orderLineId must be observable through subsequent GET.
+
+        2026-11-17 investigation confirmed:
+          - Correct orderLineId sourced from POST /api/orders/OrderManager/ottemp (data.lines[0])
+          - All GET and PUT calls use the same ?orderLineId=<id> query param
+          - PUT returns HTTP 200, isExecuted=true, 'User field data updated successfully.'
+          - GET read-back returns null for all userField values → backend persistence bug
+
+        Flow:
+          1. GET ?orderLineId=<id>  — capture current line-level values
+          2. PUT ?orderLineId=<id>  — write new values to that specific line
+          3. GET ?orderLineId=<id>  — verify the written values are returned (fails — backend bug)
+          4. Restore PUT             — always restores original values via try/finally
         """
 
-        # Capture original state.
-        get_before = order_service_client.get(self.ENDPOINT)
+        # --- Step 1: Capture original line-level values ---
+        get_before = order_service_client.get(
+            self.ENDPOINT,
+            params={"orderLineId": existing_order_line_id},   # FIX: added orderLineId
+        )
 
         ResponseValidator.validate_status_code(
             get_before,
@@ -149,24 +221,28 @@ class TestPutOrderManagerUserFieldDataAPI:
         before_json = ResponseValidator.validate_json_response(get_before)
         original_data = before_json["data"]
 
-        assert isinstance(original_data, list)
-
-        if original_data:
-            restore_payload = {
-                field: original_data[0].get(field)
-                for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS
-            }
+        # NOTE: When orderLineId is supplied the backend returns data as a SINGLE DICT
+        # (line-level path), not a list (label-config path).
+        # Normalise to a dict so restore_payload can be built consistently.
+        if isinstance(original_data, list):
+            # Fallback: list returned — take first item (should not happen on line-level path)
+            original_item = original_data[0] if original_data else {}
         else:
-            restore_payload = {
-                field: None
-                for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS
-            }
+            # Expected: dict returned for line-level path
+            original_item = original_data or {}
+
+        restore_payload = {
+            field: original_item.get(field)
+            for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS
+        }
 
         payload = OrderManagerTestData.get_valid_userfielddata_payload()
 
         try:
+            # --- Step 2: PUT new values to the specific order line ---
             put_response = order_service_client.put(
                 self.ENDPOINT,
+                params={"orderLineId": existing_order_line_id},   # FIX: added orderLineId
                 json=payload,
             )
 
@@ -178,13 +254,22 @@ class TestPutOrderManagerUserFieldDataAPI:
             put_json = ResponseValidator.validate_json_response(put_response)
 
             assert put_json["isExecuted"] is True
-            assert (
-                put_json["responseMessage"]
-                == OrderManagerTestData.EXPECTED_RESPONSE_MESSAGE_UPDATED
+            # NOTE: The line-level path (with orderLineId) returns a different
+            # responseMessage than the label-config path (no orderLineId).
+            # Line-level:   "User field data updated successfully."
+            # Label-config: "Record updated successfully."
+            assert put_json["responseMessage"] in (
+                OrderManagerTestData.EXPECTED_RESPONSE_MESSAGE_UPDATED,
+                OrderManagerTestData.EXPECTED_RESPONSE_MESSAGE_USERFIELD_UPDATED,
+            ), (
+                f"Unexpected responseMessage: {put_json['responseMessage']!r}"
             )
 
-            # Actual read-back verification.
-            get_after = order_service_client.get(self.ENDPOINT)
+            # --- Step 3: Read back via the same orderLineId to verify persistence ---
+            get_after = order_service_client.get(
+                self.ENDPOINT,
+                params={"orderLineId": existing_order_line_id},   # FIX: added orderLineId
+            )
 
             ResponseValidator.validate_status_code(
                 get_after,
@@ -194,10 +279,13 @@ class TestPutOrderManagerUserFieldDataAPI:
             after_json = ResponseValidator.validate_json_response(get_after)
             after_data = after_json["data"]
 
-            assert isinstance(after_data, list)
-            assert len(after_data) > 0
-
-            actual = after_data[0]
+            # Normalise: line-level path returns a dict; label-config path returns a list.
+            if isinstance(after_data, list):
+                assert len(after_data) > 0, "Expected non-empty data list"
+                actual = after_data[0]
+            else:
+                assert after_data is not None, "Expected non-null data dict"
+                actual = after_data
 
             for field in OrderManagerTestData.EXPECTED_USERFIELD_ITEM_FIELDS:
                 assert actual[field] == payload[field], (
@@ -206,8 +294,10 @@ class TestPutOrderManagerUserFieldDataAPI:
                 )
 
         finally:
+            # --- Step 4: Always restore original values ---
             restore_response = order_service_client.put(
                 self.ENDPOINT,
+                params={"orderLineId": existing_order_line_id},   # FIX: added orderLineId
                 json=restore_payload,
             )
 

@@ -40,7 +40,7 @@ class LocationAssignmentTestData(APIStatusCodes):
     ENDPOINT_LOCASS_COUNT_TABLE = "/api/Admin/locasscounttable"
     ENDPOINT_LOCATION_ASSIGNMENT_PICK = "/api/Admin/locationassignmentpick"
     ENDPOINT_LOCASS_PUTAWAY_TABLE = "/api/Admin/locassputawaytable"
-    ENDPOINT_ORDER_MANAGER_MENU_INDEX = "/api/orders/OrderManager/menuindex"
+    # ENDPOINT_ORDER_MANAGER_MENU_INDEX = "/api/orders/OrderManager/menuindex"
 
     # ------------------------------------------------------------------ #
     # Legacy response envelope fields (LegacyCommonResponse<T>)

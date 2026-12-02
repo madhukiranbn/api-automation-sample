@@ -1,5 +1,121 @@
 # AGENTS.md — PickPro 2.0 API Automation Framework
 
+---
+
+## Task: OWASP ZAP Security Scan Integration
+**Date:** 2026-10-30
+
+### What was done
+
+Integrated OWASP ZAP into the PickPro 2.0 API Automation Framework as a dedicated
+GitHub Actions workflow. No Docker is used — ZAP is installed directly on the
+self-hosted runner using its cross-platform Linux tarball (Java-based).
+
+### Files created
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/owasp-zap.yml` | New GitHub Actions workflow — 2-job pipeline (ZAP scan + aggregate report) |
+| `zap_scan.py` | Python script that drives ZAP post-pytest: spider, optional active scan, alert collection, HTML+JSON report, GitHub Step Summary, build gate |
+| `.github/scripts/resolve_zap_url.py` | Helper that resolves the correct ZAP release-asset download URL via the GitHub release API (version-agnostic — prefers `.tar.gz`, falls back to `_unix.sh`) |
+
+### Post-execution fixes (self-hosted runner)
+
+Three runner-environment issues were discovered and fixed after the first CI runs:
+
+| Issue | Root cause | Fix |
+|-------|-----------|-----|
+| Docker not available on runner | Self-hosted runner has no Docker | Replaced Docker container with direct ZAP install via Java (no Docker) |
+| `Java is not installed on this runner` | Java not pre-installed on the self-hosted runner | Added `actions/setup-java@v4` (Temurin 21) — installs + caches Java automatically; no manual check |
+| `curl: (22) 404` on ZAP download | Hard-coded `ZAP_2.15.0_Linux.tar.gz` filename; ZAP 2.14+ renamed the Linux asset | Added `.github/scripts/resolve_zap_url.py` which queries the GitHub release API and selects the correct asset (`.tar.gz` preferred, `_unix.sh` IzPack installer fallback). Workflow extracts tar.gz or runs the `.sh` installer accordingly, then locates `zap.sh` via `find` |
+| `HTTP Error 404: Not Found` from GitHub API for ZAP release | ZAP tag `v2.15.0` does not exist; unauthenticated GitHub API calls may also be rate-limited (403) | (1) Downgraded `ZAP_VERSION` to `2.14.0` (confirmed release exists). (2) Rewrote `resolve_zap_url.py` with a two-tier strategy: first tries the GitHub API (authenticated via `GITHUB_TOKEN` to avoid rate limits), then falls back to probing well-known direct download URLs via HTTP HEAD. Workflow now passes `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the install step and grants `packages: read` permission. |
+
+**Important YAML lesson:** Embedding a multi-line Python heredoc (`python3 - <<'PYEOF'`)
+directly in a `run:` block only works if every heredoc line is indented to stay inside the
+YAML block scalar. The URL-resolution logic was moved to a standalone `.py` file (called with
+a one-line `run:`) to keep the workflow YAML clean and parseable.
+
+### Architecture
+
+```
+Self-hosted runner (github-runner-api-automation)
+│
+├─ Step 1-3  : Checkout → Python setup → pip install (zaproxy==0.6.0 already in requirements.txt)
+├─ Step 4    : Generate one-time ZAP API key (openssl rand -hex 16, ::add-mask::)
+├─ Step 5    : Verify Java 11+ → Download ZAP 2.15.0 tarball → Extract → Cache for re-use
+├─ Step 6    : Launch ZAP daemon (nohup zap.sh -daemon) → ZAP_PID saved
+├─ Step 7    : Poll ZAP /JSON/core/view/version until ready (40 × 3s = 120s max)
+├─ Step 8    : Export ZAP root CA cert → reports/zap-ca.cer → ZAP_CA_BUNDLE env var
+├─ Step 9    : Build ZAP_TARGET_URLS from BASE_URL_* secrets (Python inline)
+├─ Step 10   : pytest -m security (USE_ZAP=true, proxied through ZAP → populates site tree)
+├─ Step 11   : python zap_scan.py (spider → optional active scan → alerts → reports)
+├─ Step 12   : ls reports/ (debug)
+├─ Step 13   : Upload artifact: zap-report.html, zap-report.json, zap-pytest-report.html,
+│              zap-pytest-results.xml, zap-daemon.log, pickpro_security_automation_metrics_*.html
+├─ Step 14   : publish_test_summary.py (pytest JUnit XML → GitHub Step Summary)
+├─ Step 15   : notify_teams.sh (Teams Adaptive Card notification)
+├─ Step 16   : Dump ZAP daemon log on failure (tail -100 reports/zap-daemon.log)
+└─ Step 17   : Stop ZAP — graceful API shutdown → SIGTERM fallback
+```
+
+### zap_scan.py design
+
+| Responsibility | Detail |
+|----------------|--------|
+| ZAP connection | `zaproxy.ZAPv2(apikey, proxies)` — verifies version endpoint |
+| Spider | `zap.spider.scan(url)` per target — polls to 100% with configurable timeout |
+| Active scan | `zap.ascan.scan(url)` — opt-in only (`ACTIVE_SCAN=true`), never scheduled |
+| Alert collection | `zap.core.alerts()` — evidence/param/attack fields intentionally omitted from output |
+| HTML report | `zap.core.htmlreport()` → `reports/zap-report.html` |
+| JSON report | Custom dict with `generated`, `total_alerts`, `alerts_by_risk`, `alerts` → `reports/zap-report.json` |
+| GitHub Step Summary | Alert table appended to `GITHUB_STEP_SUMMARY` |
+| Build gate | `FAIL_ON` threshold (High/Medium/Low/Informational) — exits 1 if any alert ≥ threshold |
+
+### Environment variables consumed by zap_scan.py
+
+| Variable | Source | Purpose |
+|----------|--------|---------|
+| `ZAP_ADDRESS` | Set by workflow step 6 | ZAP proxy URL (`http://127.0.0.1:8081`) |
+| `ZAP_API_KEY` | Set by workflow step 4 | One-time masked key |
+| `ZAP_TARGET_URLS` | Set by workflow step 9 | Comma-separated QA service base URLs |
+| `ACTIVE_SCAN` | workflow_dispatch input | Enable attack-payload scanning |
+| `FAIL_ON` | workflow_dispatch input | Risk threshold (default: High) |
+| `ZAP_SPIDER_TIMEOUT_MINUTES` | Hardcoded in workflow | Per-URL spider timeout (default: 5) |
+| `ZAP_ASCAN_TIMEOUT_MINUTES` | Hardcoded in workflow | Per-URL active scan timeout (default: 30) |
+
+### Workflow triggers
+
+| Trigger | Active Scan | Fail On |
+|---------|------------|---------|
+| `workflow_dispatch` | User-selectable (default: false) | User-selectable (default: High) |
+| `schedule` (Monday 06:00 UTC) | Always false | Always High |
+
+### Runner requirement
+
+- `runs-on: [self-hosted, github-runner-api-automation]` (same as all other test workflows)
+- **Docker NOT required**
+- Java 11+ must be installed on the runner (ZAP is Java-based)
+- ZAP is downloaded once and cached at `${{ github.workspace }}/.zap/ZAP_2.15.0/`
+
+### Security design
+
+- ZAP API key: generated fresh per run with `openssl rand -hex 16`, immediately masked
+- ZAP CA cert: exported at runtime, never committed
+- Active scan: disabled by default, never triggered by schedule
+- Alert output: `evidence`, `param`, `attack` fields intentionally excluded from JSON (may contain request data)
+- No credentials, tokens, or service URLs are printed to logs
+
+### Key integration point with existing framework
+
+`services/api_client.py` already contains `_configure_zap_proxy()` which reads:
+- `config.use_zap` (from `USE_ZAP` env var)
+- `config.zap_address` (from `ZAP_ADDRESS` env var)
+- `config.zap_ca_bundle` (from `ZAP_CA_BUNDLE` env var)
+
+The workflow sets all three, so no changes to `api_client.py` were needed.
+
+---
+
 > **Current authoritative handoff — September 2026**
 >
 > This file contains both the CURRENT framework state and a long historical task log.

@@ -213,14 +213,49 @@ def _do_insert_inventorymap(client: APIClient, record: dict) -> int | None:
 
 
 def _do_delete_inventorymap(client: APIClient, map_id: int) -> None:
-    """DELETE /api/Admin/inventorymap?InventoryMapID={map_id}. Best-effort teardown."""
+    """DELETE /api/Admin/inventorymap?InventoryMapID={map_id}. Best-effort teardown.
+
+    PLN-18052 fix (2026-11-20): This function was previously commented out while
+    being called at line 574, causing a NameError during teardown of
+    TestClearInventoryMapAPI.test_clear_inventorymap_returns_200 and leaving
+    automation-created InventoryMap records uncleaned in QA.
+
+    The function is now restored. It deletes only the automation-owned InventoryMap
+    record whose ID was captured from a verified POST /api/Admin/inventorymap
+    creation response in the same test. It does NOT target pre-existing QA records.
+
+    Cleanup failures are logged but do not mask the original test result.
+    """
+    if map_id is None:
+        return
     try:
-        client.delete(
+        response = client.delete(
             _TD.ENDPOINT_ADMIN_DELETE_INVENTORYMAP,
             params={"InventoryMapID": map_id},
         )
-    except Exception:  # noqa: BLE001
-        pass
+        # Log cleanup result for diagnostics — do not assert (cleanup must not
+        # mask the original test failure).
+        try:
+            j = response.json()
+            if not j.get("isExecuted", True):
+                import logging as _logging
+                _logging.getLogger(__name__).warning(
+                    "InventoryMap cleanup: DELETE InventoryMapID=%s returned "
+                    "isExecuted=False (responseMessage=%r). Record may not have "
+                    "been removed.",
+                    map_id,
+                    j.get("responseMessage"),
+                )
+        except Exception:  # noqa: BLE001
+            pass  # Response was not JSON — ignore
+    except Exception as exc:  # noqa: BLE001
+        import logging as _logging
+        _logging.getLogger(__name__).warning(
+            "InventoryMap cleanup: DELETE InventoryMapID=%s raised %s: %s",
+            map_id,
+            type(exc).__name__,
+            exc,
+        )
 
 
 def _get_inventorymasterdata(client: APIClient, item_number: str) -> dict | None:

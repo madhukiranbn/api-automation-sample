@@ -60,6 +60,8 @@ class OrderManagerTestData(APIStatusCodes):
     EXPECTED_RESPONSE_MESSAGE_DATA_AVAILABLE = "Data Available"
     EXPECTED_RESPONSE_MESSAGE_INSERTED = "Record inserted successfully."
     EXPECTED_RESPONSE_MESSAGE_UPDATED = "Record updated successfully."
+    # Line-level PUT path (with orderLineId) returns a different message.
+    EXPECTED_RESPONSE_MESSAGE_USERFIELD_UPDATED = "User field data updated successfully."
     EXPECTED_RESPONSE_MESSAGE_DELETED = "Record deleted successfully."
 
     # ------------------------------------------------------------------ #
