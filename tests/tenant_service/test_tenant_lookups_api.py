@@ -13,6 +13,8 @@ Batch 4 KEY added to this file:
 
 Swagger: https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json
 Controller: TenantOnboarding.API/Controllers/LookupsController.cs (READ ONLY)
+  NOTE(AI 2026-12-09 db6ca67): namespace declaration commented out in LookupsController.cs
+  (cosmetic C# source change only — no API contract, endpoint, or behaviour change; tests unaffected).
 Route prefix: /api/tenant-onboarding/lookups
 Auth: [Authorize] at class level — Bearer token required for all endpoints
 Owner: piyush-dev
@@ -79,7 +81,6 @@ from services.api_client import APIClient
 from services.tenant_auth_service import TenantAuthService
 from test_data.tenant_service.lookups_test_data import LookupsTestData
 from utils.validators import ResponseValidator
-
 
 # ======================================================================
 # Shared fixture
@@ -169,7 +170,9 @@ class TestGetAllLookupsAPI:
         response = lookups_client.get(LookupsTestData.ENDPOINT_LOOKUPS_ALL)
 
         ResponseValidator.validate_status_code(response, LookupsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -193,9 +196,9 @@ class TestGetAllLookupsAPI:
             lookups_client, LookupsTestData.ENDPOINT_LOOKUPS_ALL
         )
 
-        assert json_data["success"] is True, (
-            f"Expected success=True, got {json_data['success']}"
-        )
+        assert (
+            json_data["success"] is True
+        ), f"Expected success=True, got {json_data['success']}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -239,9 +242,9 @@ class TestGetAllLookupsAPI:
         )
 
         data = json_data.get("data")
-        assert isinstance(data, dict), (
-            f"Expected data to be an object (dict), got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, dict
+        ), f"Expected data to be an object (dict), got {type(data).__name__}"
 
         for key in LookupsTestData.ALL_LOOKUPS_DATA_KEYS:
             assert key in data, (
@@ -268,15 +271,15 @@ class TestGetAllLookupsAPI:
         )
 
         data = json_data.get("data", {})
-        assert isinstance(data, dict), (
-            f"Expected data to be a dict, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, dict
+        ), f"Expected data to be a dict, got {type(data).__name__}"
 
         for key in LookupsTestData.ALL_LOOKUPS_DATA_KEYS:
             value = data.get(key)
-            assert isinstance(value, list), (
-                f"Expected data['{key}'] to be a list, got {type(value).__name__}"
-            )
+            assert isinstance(
+                value, list
+            ), f"Expected data['{key}'] to be a list, got {type(value).__name__}"
 
     # ------------------------------------------------------------------
     # A — Auth: missing token
@@ -338,7 +341,9 @@ class TestGetLookupsModulesAPI:
         response = lookups_client.get(LookupsTestData.ENDPOINT_LOOKUPS_MODULES)
 
         ResponseValidator.validate_status_code(response, LookupsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -362,9 +367,9 @@ class TestGetLookupsModulesAPI:
             lookups_client, LookupsTestData.ENDPOINT_LOOKUPS_MODULES
         )
 
-        assert json_data["success"] is True, (
-            f"Expected success=True, got {json_data['success']}"
-        )
+        assert (
+            json_data["success"] is True
+        ), f"Expected success=True, got {json_data['success']}"
         assert json_data.get("message") == LookupsTestData.MSG_MODULES, (
             f"Expected message='{LookupsTestData.MSG_MODULES}', "
             f"got '{json_data.get('message')}'"
@@ -389,9 +394,9 @@ class TestGetLookupsModulesAPI:
         )
 
         data = json_data.get("data")
-        assert isinstance(data, list), (
-            f"Expected data to be a list, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, list
+        ), f"Expected data to be a list, got {type(data).__name__}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -412,7 +417,9 @@ class TestGetLookupsModulesAPI:
         )
 
         items = json_data.get("data", [])
-        assert isinstance(items, list), f"Expected data to be a list, got {type(items).__name__}"
+        assert isinstance(
+            items, list
+        ), f"Expected data to be a list, got {type(items).__name__}"
 
         if len(items) > 0:
             first_item = items[0]
@@ -482,7 +489,9 @@ class TestGetLookupsApplicationsAPI:
         response = lookups_client.get(LookupsTestData.ENDPOINT_LOOKUPS_APPLICATIONS)
 
         ResponseValidator.validate_status_code(response, LookupsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -506,9 +515,9 @@ class TestGetLookupsApplicationsAPI:
             lookups_client, LookupsTestData.ENDPOINT_LOOKUPS_APPLICATIONS
         )
 
-        assert json_data["success"] is True, (
-            f"Expected success=True, got {json_data['success']}"
-        )
+        assert (
+            json_data["success"] is True
+        ), f"Expected success=True, got {json_data['success']}"
         assert json_data.get("message") == LookupsTestData.MSG_APPLICATIONS, (
             f"Expected message='{LookupsTestData.MSG_APPLICATIONS}', "
             f"got '{json_data.get('message')}'"
@@ -533,9 +542,9 @@ class TestGetLookupsApplicationsAPI:
         )
 
         data = json_data.get("data")
-        assert isinstance(data, list), (
-            f"Expected data to be a list, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, list
+        ), f"Expected data to be a list, got {type(data).__name__}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -556,7 +565,9 @@ class TestGetLookupsApplicationsAPI:
         )
 
         items = json_data.get("data", [])
-        assert isinstance(items, list), f"Expected data to be a list, got {type(items).__name__}"
+        assert isinstance(
+            items, list
+        ), f"Expected data to be a list, got {type(items).__name__}"
 
         if len(items) > 0:
             first_item = items[0]
@@ -623,10 +634,14 @@ class TestGetLookupsSubscriptionTiersAPI:
 
         Source: LookupsController.GetSubscriptionTiers (read-only evidence).
         """
-        response = lookups_client.get(LookupsTestData.ENDPOINT_LOOKUPS_SUBSCRIPTION_TIERS)
+        response = lookups_client.get(
+            LookupsTestData.ENDPOINT_LOOKUPS_SUBSCRIPTION_TIERS
+        )
 
         ResponseValidator.validate_status_code(response, LookupsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -650,9 +665,9 @@ class TestGetLookupsSubscriptionTiersAPI:
             lookups_client, LookupsTestData.ENDPOINT_LOOKUPS_SUBSCRIPTION_TIERS
         )
 
-        assert json_data["success"] is True, (
-            f"Expected success=True, got {json_data['success']}"
-        )
+        assert (
+            json_data["success"] is True
+        ), f"Expected success=True, got {json_data['success']}"
         assert json_data.get("message") == LookupsTestData.MSG_SUBSCRIPTION_TIERS, (
             f"Expected message='{LookupsTestData.MSG_SUBSCRIPTION_TIERS}', "
             f"got '{json_data.get('message')}'"
@@ -677,9 +692,9 @@ class TestGetLookupsSubscriptionTiersAPI:
         )
 
         data = json_data.get("data")
-        assert isinstance(data, list), (
-            f"Expected data to be a list, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, list
+        ), f"Expected data to be a list, got {type(data).__name__}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -700,7 +715,9 @@ class TestGetLookupsSubscriptionTiersAPI:
         )
 
         items = json_data.get("data", [])
-        assert isinstance(items, list), f"Expected data to be a list, got {type(items).__name__}"
+        assert isinstance(
+            items, list
+        ), f"Expected data to be a list, got {type(items).__name__}"
 
         if len(items) > 0:
             first_item = items[0]
@@ -770,7 +787,9 @@ class TestGetLookupsStatusesAPI:
         response = lookups_client.get(LookupsTestData.ENDPOINT_LOOKUPS_STATUSES)
 
         ResponseValidator.validate_status_code(response, LookupsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -794,9 +813,9 @@ class TestGetLookupsStatusesAPI:
             lookups_client, LookupsTestData.ENDPOINT_LOOKUPS_STATUSES
         )
 
-        assert json_data["success"] is True, (
-            f"Expected success=True, got {json_data['success']}"
-        )
+        assert (
+            json_data["success"] is True
+        ), f"Expected success=True, got {json_data['success']}"
         assert json_data.get("message") == LookupsTestData.MSG_STATUSES, (
             f"Expected message='{LookupsTestData.MSG_STATUSES}', "
             f"got '{json_data.get('message')}'"
@@ -821,9 +840,9 @@ class TestGetLookupsStatusesAPI:
         )
 
         data = json_data.get("data")
-        assert isinstance(data, list), (
-            f"Expected data to be a list, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, list
+        ), f"Expected data to be a list, got {type(data).__name__}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -844,7 +863,9 @@ class TestGetLookupsStatusesAPI:
         )
 
         items = json_data.get("data", [])
-        assert isinstance(items, list), f"Expected data to be a list, got {type(items).__name__}"
+        assert isinstance(
+            items, list
+        ), f"Expected data to be a list, got {type(items).__name__}"
 
         if len(items) > 0:
             first_item = items[0]
@@ -915,7 +936,9 @@ class TestGetLookupsContactTypesAPI:
         response = lookups_client.get(LookupsTestData.ENDPOINT_LOOKUPS_CONTACT_TYPES)
 
         ResponseValidator.validate_status_code(response, LookupsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -939,9 +962,9 @@ class TestGetLookupsContactTypesAPI:
             lookups_client, LookupsTestData.ENDPOINT_LOOKUPS_CONTACT_TYPES
         )
 
-        assert json_data["success"] is True, (
-            f"Expected success=True, got {json_data['success']}"
-        )
+        assert (
+            json_data["success"] is True
+        ), f"Expected success=True, got {json_data['success']}"
         assert json_data.get("message") == LookupsTestData.MSG_CONTACT_TYPES, (
             f"Expected message='{LookupsTestData.MSG_CONTACT_TYPES}', "
             f"got '{json_data.get('message')}'"
@@ -966,9 +989,9 @@ class TestGetLookupsContactTypesAPI:
         )
 
         data = json_data.get("data")
-        assert isinstance(data, list), (
-            f"Expected data to be a list, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, list
+        ), f"Expected data to be a list, got {type(data).__name__}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -989,7 +1012,9 @@ class TestGetLookupsContactTypesAPI:
         )
 
         items = json_data.get("data", [])
-        assert isinstance(items, list), f"Expected data to be a list, got {type(items).__name__}"
+        assert isinstance(
+            items, list
+        ), f"Expected data to be a list, got {type(items).__name__}"
 
         if len(items) > 0:
             first_item = items[0]
