@@ -13,8 +13,9 @@ Batch 4 KEY added to this file:
 
 Swagger: https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json
 Controller: TenantOnboarding.API/Controllers/LookupsController.cs (READ ONLY)
-  NOTE(AI 2026-12-09 db6ca67): namespace declaration commented out in LookupsController.cs
-  (cosmetic C# source change only — no API contract, endpoint, or behaviour change; tests unaffected).
+  NOTE(AI 2026-12-09 db6ca67): namespace declaration was accidentally commented out in LookupsController.cs.
+  NOTE(AI 2026-12-09 89be130): namespace declaration comment-out fixed (/// → namespace); purely cosmetic
+  C# source change — no API contract, endpoint, or behaviour change; tests unaffected.
 Route prefix: /api/tenant-onboarding/lookups
 Auth: [Authorize] at class level — Bearer token required for all endpoints
 Owner: piyush-dev
