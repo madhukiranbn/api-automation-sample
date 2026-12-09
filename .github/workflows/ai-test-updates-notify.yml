@@ -1,174 +1,523 @@
-name: AI Test Updates — Notify Teams
+name: AI Test Updates — Run Tests & Notify Teams
 
 # Triggers when Atonis pushes AI-generated test changes to a tester's personal
 # branch (pattern: <tester>/ai-test-updates-YYYY-MM-DD).
-# Sends a Teams Adaptive Card notification so the team knows a PR is ready for review.
 #
-# Required repository secret:
-#   TEAMS_WEBHOOK_URL  — Microsoft Teams / Power Automate incoming webhook URL
-#                        (add at: Settings → Secrets and variables → Actions)
+# Pipeline:
+#   1. run-tests  — checkout, install deps, run pytest on tenant_service,
+#                   generate report.md via scripts/ai/report.py, publish
+#                   report.md to branch ai/prompts under ai-reports/<date>-run<run_id>/
+#   2. notify     — sends Teams Adaptive Card with Run + Report buttons and
+#                   a rich fact set matching the QA AI suite execution result card.
 #
-# No test execution is performed here — the tester already ran pytest locally.
-# The test repo's own CI (api-tenant-service-tests.yml etc.) will run when the
-# PR is merged to Development/main.
+# Required repository secrets / vars:
+#   TEAMS_WEBHOOK_URL         — Microsoft Teams / Power Automate incoming webhook URL
+#   PAT_TOKEN                 — PAT with contents:write to push to ai/prompts branch
+#   BASE_URL_TENANT_QA        — Tenant service QA base URL
+#   TENANT_AUTH_URL           — Tenant auth URL
+#   TENANT_USERNAME           — Tenant service QA username
+#   TENANT_PASSWORD           — Tenant service QA password
+#   TENANT_CLIENT_ID          — Tenant OIDC client ID
+#   TENANT_CLIENT_SECRET      — Tenant OIDC client secret
+#   TENANT_SCOPE              — Tenant OIDC scope
+#   TENANT_ACR_VALUES         — Tenant ACR values
 
 on:
-    push:
-        branches:
-            - "*/ai-test-updates-*" # e.g. madhu/ai-test-updates-2026-12-09
+  push:
+    branches:
+      - "*/ai-test-updates-*" # e.g. madhu/ai-test-updates-2026-12-09
 
 concurrency:
-    group: ai-test-updates-notify-${{ github.ref }}
-    cancel-in-progress: true
+  group: ai-test-updates-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
-    contents: read
-    pull-requests: read
+  contents: write
+  pull-requests: read
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Environment — mirrors api-tenant-service-tests.yml for consistency
+# ─────────────────────────────────────────────────────────────────────────────
+env:
+  PYTHON_VERSION: "3.11"
+  ENVIRONMENT: qa
+
+  # Tenant service
+  BASE_URL_TENANT_QA: ${{ vars.BASE_URL_TENANT_QA }}
+  TENANT_AUTH_URL: ${{ vars.TENANT_AUTH_URL }}
+  TENANT_USERNAME: ${{ secrets.TENANT_USERNAME }}
+  TENANT_PASSWORD: ${{ secrets.TENANT_PASSWORD }}
+  TENANT_CLIENT_ID: ${{ vars.TENANT_CLIENT_ID }}
+  TENANT_CLIENT_SECRET: ${{ secrets.TENANT_CLIENT_SECRET }}
+  TENANT_SCOPE: ${{ vars.TENANT_SCOPE }}
+  TENANT_ACR_VALUES: ${{ vars.TENANT_ACR_VALUES }}
+  TENANT_WSID: ""
+
+  # Shared service stubs (unused here but required by config/settings.py)
+  BASE_URL_ORDER_QA: ""
+  BASE_URL_SETTINGS_QA: ""
+  BASE_URL_INVENTORY_QA: ""
+  BASE_URL_BULKPRO_QA: ""
+  BASE_URL_CORE_SERVICE_QA: ""
+  BASE_URL_FRONTEND_QA: ""
+  PICKPRO_AUTH_URL: ""
+  PICKPRO_USERNAME: ""
+  PICKPRO_PASSWORD: ""
+  PICKPRO_CLIENT_ID: ""
+  PICKPRO_CLIENT_SECRET: ""
+  PICKPRO_SCOPE: ""
+  PICKPRO_ACR_VALUES: ""
+  WORKSTATION_ID: ""
+  WS_NAME: ""
+  PICKPRO_WORKSTATION_ID: ""
+  PICKPRO_WS_NAME: ""
+  BULKPRO_AUTH_URL: ""
+  BULKPRO_CLIENT_ID: ""
+  BULKPRO_CLIENT_SECRET: ""
+  BULKPRO_SCOPE: ""
+  BULKPRO_USERNAME: ""
+  BULKPRO_PASSWORD: ""
+  BULKPRO_WSID: ""
+  CORE_SERVICE_CLIENT_ID: ""
+  CORE_SERVICE_SCOPE: ""
+  AUTH_TOKEN: ""
+  SETTINGS_AUTH_TOKEN: ""
+  ORDER_SERVICE_AUTH_TOKEN: ""
+  API_KEY: ""
+  DB_CONNECTION_STRING: ""
+  DATABASE_URL: ""
+  REDIS_URL: ""
+
+  # Runtime
+  LOG_LEVEL: INFO
+  LOG_TO_FILE: "true"
+  RESPONSE_TIME_FAST: "30"
+  RESPONSE_TIME_STANDARD: "60"
+  RESPONSE_TIME_SLOW: "90"
+  REQUEST_TIMEOUT: "60"
+  CONNECTION_TIMEOUT: "10"
+  RETRY_TOTAL: "3"
+  RETRY_BACKOFF_FACTOR: "1.0"
+  PARALLEL_TESTS: "false"
+  MAX_WORKERS: "4"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
-    notify:
-        name: Notify Teams — AI test updates pushed
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
+  # ───────────────────────────────────────────────────────────────────────────
+  # Job 1 — Run tenant_service tests, generate + publish report
+  # ───────────────────────────────────────────────────────────────────────────
+  run-tests:
+    name: Run AI-Updated Tests (tenant_service)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
 
-        steps:
-            - name: Collect push metadata
-              id: meta
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  BRANCH: ${{ github.ref_name }}
-              run: |
-                  # Extract tester slug and date from branch name
-                  # Branch format: <tester-slug>/ai-test-updates-YYYY-MM-DD
-                  TESTER_SLUG=$(echo "$BRANCH" | cut -d'/' -f1)
-                  UPDATE_DATE=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1 || echo "unknown")
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+      test-result: ${{ steps.tests.outcome }}
+      report-url: ${{ steps.publish-report.outputs.report_url }}
+      # Fact-set values forwarded to the notify job
+      total: ${{ steps.metrics.outputs.total }}
+      passed: ${{ steps.metrics.outputs.passed }}
+      failed: ${{ steps.metrics.outputs.failed }}
+      skipped: ${{ steps.metrics.outputs.skipped }}
+      ai-failed: ${{ steps.metrics.outputs.ai_failed }}
+      ai-files: ${{ steps.metrics.outputs.ai_files }}
+      validation: ${{ steps.metrics.outputs.validation }}
+      pr-url: ${{ steps.pr-lookup.outputs.pr_url }}
+      pr-label: ${{ steps.pr-lookup.outputs.pr_label }}
 
-                  echo "tester_slug=$TESTER_SLUG"   >> "$GITHUB_OUTPUT"
-                  echo "update_date=$UPDATE_DATE"   >> "$GITHUB_OUTPUT"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN || github.token }}
+          fetch-depth: 0
 
-                  # Collect commits on this branch not yet on Development/main
-                  git fetch origin Development 2>/dev/null || git fetch origin main 2>/dev/null || true
-                  BASE_REF=$(git rev-parse --verify origin/Development 2>/dev/null || git rev-parse --verify origin/main 2>/dev/null || echo "")
-                  if [ -n "$BASE_REF" ]; then
-                    COMMIT_COUNT=$(git rev-list --count "$BASE_REF..HEAD" 2>/dev/null || echo "1")
-                  else
-                    COMMIT_COUNT="1"
-                  fi
-                  echo "commit_count=$COMMIT_COUNT" >> "$GITHUB_OUTPUT"
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
 
-                  # Look up open PR for this branch (if one was already raised)
-                  PR_URL=$(gh pr list \
-                    --repo "${{ github.repository }}" \
-                    --head "$BRANCH" \
-                    --state open \
-                    --json url \
-                    --jq '.[0].url // ""' 2>/dev/null || echo "")
-                  echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-            - name: Build PR creation URL
-              id: pr_link
-              env:
-                  BRANCH: ${{ github.ref_name }}
-              run: |
-                  # If a PR already exists use it; otherwise build the "create PR" URL
-                  EXISTING_PR="${{ steps.meta.outputs.pr_url }}"
-                  if [ -n "$EXISTING_PR" ]; then
-                    echo "pr_action_url=$EXISTING_PR" >> "$GITHUB_OUTPUT"
-                    echo "pr_action_label=View Pull Request" >> "$GITHUB_OUTPUT"
-                  else
-                    CREATE_URL="${{ github.server_url }}/${{ github.repository }}/compare/Development...${BRANCH}?expand=1"
-                    echo "pr_action_url=$CREATE_URL" >> "$GITHUB_OUTPUT"
-                    echo "pr_action_label=Raise Pull Request" >> "$GITHUB_OUTPUT"
-                  fi
+      # ── Determine which test files were changed by this push ──────────────
+      - name: Identify AI-changed test files
+        id: changed-files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git fetch origin Development 2>/dev/null || git fetch origin main 2>/dev/null || true
+          BASE_REF=$(git rev-parse --verify origin/Development 2>/dev/null \
+                     || git rev-parse --verify origin/main 2>/dev/null || echo "")
 
-            - name: Send Teams notification
-              env:
-                  TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
-                  BRANCH: ${{ github.ref_name }}
-                  TESTER: ${{ steps.meta.outputs.tester_slug }}
-                  UPDATE_DATE: ${{ steps.meta.outputs.update_date }}
-                  COMMIT_COUNT: ${{ steps.meta.outputs.commit_count }}
-                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-                  PR_ACTION_URL: ${{ steps.pr_link.outputs.pr_action_url }}
-                  PR_ACTION_LABEL: ${{ steps.pr_link.outputs.pr_action_label }}
-                  ACTOR: ${{ github.actor }}
-              run: |
-                  if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then
-                    echo "⚠️  TEAMS_WEBHOOK_URL not set — skipping Teams notification."
-                    echo "    Add it at: Settings → Secrets and variables → Actions → New repository secret"
-                    exit 0
-                  fi
+          if [ -n "$BASE_REF" ]; then
+            CHANGED=$(git diff --name-only "$BASE_REF..HEAD" -- \
+                        'tests/tenant_service/*.py' \
+                        'test_data/tenant_service/*.py' 2>/dev/null || echo "")
+          else
+            CHANGED=$(git diff --name-only HEAD~1..HEAD -- \
+                        'tests/tenant_service/*.py' \
+                        'test_data/tenant_service/*.py' 2>/dev/null || echo "")
+          fi
 
-                  # Build Adaptive Card payload using jq
-                  PAYLOAD=$(jq -n \
-                    --arg branch       "$BRANCH"          \
-                    --arg tester       "$TESTER"          \
-                    --arg update_date  "$UPDATE_DATE"     \
-                    --arg commits      "$COMMIT_COUNT"    \
-                    --arg actor        "$ACTOR"           \
-                    --arg run_url      "$RUN_URL"         \
-                    --arg pr_url       "$PR_ACTION_URL"   \
-                    --arg pr_label     "$PR_ACTION_LABEL" \
-                    '{
-                      "type": "message",
-                      "attachments": [{
-                        "contentType": "application/vnd.microsoft.card.adaptive",
-                        "contentUrl": null,
-                        "content": {
-                          "type":    "AdaptiveCard",
-                          "version": "1.2",
-                          "body": [
-                            {
-                              "type":  "Container",
-                              "style": "accent",
-                              "items": [{
-                                "type":   "TextBlock",
-                                "text":   ("🤖 AI Test Updates — " + $update_date),
-                                "weight": "Bolder",
-                                "size":   "Large",
-                                "wrap":   true
-                              }]
-                            },
-                            {
-                              "type":    "FactSet",
-                              "spacing": "Medium",
-                              "facts": [
-                                { "title": "Tester:",       "value": $tester      },
-                                { "title": "Branch:",       "value": $branch      },
-                                { "title": "Pushed by:",    "value": $actor       },
-                                { "title": "Commits:",      "value": $commits     },
-                                { "title": "Status:",       "value": "✅ Ready for review — please raise or review the PR" }
-                              ]
-                            }
-                          ],
-                          "actions": [
-                            {
-                              "type":  "Action.OpenUrl",
-                              "title": $pr_label,
-                              "url":   $pr_url
-                            },
-                            {
-                              "type":  "Action.OpenUrl",
-                              "title": "View Push Run",
-                              "url":   $run_url
-                            }
-                          ]
-                        }
+          # Write the changed-files list for report.py
+          mkdir -p out
+          echo "$CHANGED" | grep -v '^$' > out/ai_changed_files.txt || true
+          AI_FILES=$(echo "$CHANGED" | grep -c 'tests/tenant_service/' || echo "0")
+          echo "ai_files=$AI_FILES" >> "$GITHUB_OUTPUT"
+          echo "Changed test files ($AI_FILES):"
+          cat out/ai_changed_files.txt || echo "(none)"
+
+      # ── Look up open PR for this branch ──────────────────────────────────
+      - name: Look up pull request
+        id: pr-lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          PR_URL=$(gh pr list \
+            --repo "${{ github.repository }}" \
+            --head "$BRANCH" \
+            --state open \
+            --json url \
+            --jq '.[0].url // ""' 2>/dev/null || echo "")
+
+          if [ -n "$PR_URL" ]; then
+            PR_NUM=$(gh pr list \
+              --repo "${{ github.repository }}" \
+              --head "$BRANCH" \
+              --state open \
+              --json number \
+              --jq '.[0].number // ""' 2>/dev/null || echo "")
+            echo "pr_url=$PR_URL"   >> "$GITHUB_OUTPUT"
+            echo "pr_label=#${PR_NUM} (open)" >> "$GITHUB_OUTPUT"
+          else
+            CREATE_URL="${{ github.server_url }}/${{ github.repository }}/compare/Development...$BRANCH?expand=1"
+            echo "pr_url=$CREATE_URL" >> "$GITHUB_OUTPUT"
+            echo "pr_label=none yet"  >> "$GITHUB_OUTPUT"
+          fi
+
+      # ── Run pytest ────────────────────────────────────────────────────────
+      - name: Run tenant_service tests
+        id: tests
+        continue-on-error: true
+        run: |
+          mkdir -p reports out
+          python -m pytest tests/tenant_service/ -v -rxX -rs --tb=short \
+            --html=reports/ai_test_report.html --self-contained-html \
+            --junitxml=reports/ai_test_results.xml 2>&1 | tee out/test_output.log
+          # pytest exit code is captured by continue-on-error; outcome is set automatically
+
+      # ── Extract metrics from JUnit XML ────────────────────────────────────
+      - name: Extract test metrics
+        id: metrics
+        if: always()
+        run: |
+          python3 - <<'PYEOF'
+          import os, sys, xml.etree.ElementTree as ET, json
+
+          xml_path = "reports/ai_test_results.xml"
+          total = failures = errors = skipped = 0
+          try:
+              root = ET.parse(xml_path).getroot()
+              suites = root.findall("testsuite") if root.tag == "testsuites" else [root]
+              for s in suites:
+                  total    += int(s.get("tests",    0) or 0)
+                  failures += int(s.get("failures", 0) or 0)
+                  errors   += int(s.get("errors",   0) or 0)
+                  skipped  += int(s.get("skipped",  0) or 0)
+          except Exception as e:
+              print(f"::warning::Could not parse JUnit XML: {e}")
+
+          passed = max(total - failures - errors - skipped, 0)
+          failed = failures + errors
+
+          # Count AI-linked failures: test class/name contains a stem from changed files
+          ai_failed = 0
+          changed_file = "out/ai_changed_files.txt"
+          stems = set()
+          if os.path.exists(changed_file):
+              for line in open(changed_file, encoding="utf-8"):
+                  stem = os.path.basename(line.strip()).split(".")[0].lower()
+                  if len(stem) >= 4:
+                      stems.add(stem)
+
+          if stems and os.path.exists(xml_path):
+              try:
+                  root = ET.parse(xml_path).getroot()
+                  for tc in root.iter("testcase"):
+                      bad = tc.find("failure") or tc.find("error")
+                      if bad is not None:
+                          hay = f"{tc.get('classname','')} {tc.get('name','')}".lower()
+                          if any(s in hay for s in stems):
+                              ai_failed += 1
+              except Exception:
+                  pass
+
+          validation = "passed" if failed == 0 and total > 0 else ("failed" if failed > 0 else "no tests run")
+
+          ai_files = 0
+          if os.path.exists(changed_file):
+              ai_files = sum(1 for l in open(changed_file, encoding="utf-8") if l.strip())
+
+          env_file = os.environ.get("GITHUB_OUTPUT", "")
+          with open(env_file, "a", encoding="utf-8") as f:
+              f.write(f"total={total}\n")
+              f.write(f"passed={passed}\n")
+              f.write(f"failed={failed}\n")
+              f.write(f"skipped={skipped}\n")
+              f.write(f"ai_failed={ai_failed}\n")
+              f.write(f"ai_files={ai_files}\n")
+              f.write(f"validation={validation}\n")
+
+          print(f"Total:{total} Passed:{passed} Failed:{failed} Skipped:{skipped} AI-failed:{ai_failed} Validation:{validation}")
+          PYEOF
+
+      # ── Upload HTML + XML report artifact ─────────────────────────────────
+      - name: Upload test report artifact
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-test-report-${{ github.run_id }}
+          path: |
+            reports/ai_test_report.html
+            reports/ai_test_results.xml
+            reports/custom_summary_report_*.html
+            reports/pickpro_regression_automation_metrics_*.html
+          if-no-files-found: warn
+          retention-days: 14
+
+      # ── Generate report.md via report.py ─────────────────────────────────
+      - name: Generate report.md
+        id: gen-report
+        if: always()
+        env:
+          REPORT_TITLE: "Automation test report (qa)"
+          REPORT_BRANCH: ${{ github.ref_name }}
+          REPORT_SHA: ${{ github.sha }}
+          REPORT_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REPORT_ACTOR: ${{ github.actor }}
+          REPORT_EVENT: "push of test changes"
+          REPORT_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_BASE: Development
+        run: |
+          # Write ai_pr.txt so report.py can embed the PR link
+          PR_LABEL="${{ steps.pr-lookup.outputs.pr_label }}"
+          PR_URL="${{ steps.pr-lookup.outputs.pr_url }}"
+          if [[ "$PR_LABEL" == "none yet" ]]; then
+            : # leave ai_pr.txt absent — report.py handles missing file
+          else
+            PR_NUM=$(echo "$PR_LABEL" | grep -oE '[0-9]+' | head -1 || echo "")
+            [ -n "$PR_NUM" ] && echo "${PR_NUM}|${PR_URL}" > out/ai_pr.txt
+          fi
+
+          python3 scripts/ai/report.py out/reports out/ai_changed_files.txt out
+
+      # ── Publish report.md to ai/prompts branch ───────────────────────────
+      - name: Publish report to ai/prompts branch
+        id: publish-report
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
+        run: |
+          set -e
+          git config user.name "qa-ai-bot"
+          git config user.email "qa-ai-bot@users.noreply.github.com"
+
+          DATE=$(date -u +%Y-%m-%d)
+          FOLDER="ai-reports/${DATE}-run${{ github.run_id }}"
+
+          git worktree prune
+          if git ls-remote --exit-code --heads origin ai/prompts >/dev/null 2>&1; then
+            git fetch origin ai/prompts
+            git worktree add -B ai/prompts ../ai-prompts-work origin/ai/prompts
+          else
+            git worktree add --detach ../ai-prompts-work
+            (cd ../ai-prompts-work && git checkout --orphan ai/prompts && git rm -rf . -q)
+          fi
+
+          mkdir -p "../ai-prompts-work/$FOLDER"
+          [ -f out/report.md ]   && cp out/report.md   "../ai-prompts-work/$FOLDER/report.md"
+          [ -f out/report.json ] && cp out/report.json  "../ai-prompts-work/$FOLDER/report.json"
+          [ -f out/ai_changed_files.txt ] && cp out/ai_changed_files.txt "../ai-prompts-work/$FOLDER/ai_changed_files.txt"
+
+          cd ../ai-prompts-work
+          git add -A
+          git commit -m "Test report run ${{ github.run_id }}" || true
+          git push origin ai/prompts || { git pull --rebase origin ai/prompts && git push origin ai/prompts; }
+
+          REPORT_URL="${{ github.server_url }}/${{ github.repository }}/blob/ai/prompts/$FOLDER/report.md"
+          echo "report_url=$REPORT_URL" >> "$GITHUB_OUTPUT"
+          echo "Report published: $REPORT_URL"
+
+      # ── Publish GitHub step summary ───────────────────────────────────────
+      - name: Publish step summary
+        if: always()
+        env:
+          SUITE_NAME: "AI Test Updates — Tenant Service"
+          JUNIT_XML: reports/ai_test_results.xml
+          HTML_REPORT: reports/ai_test_report.html
+          ARTIFACT_NAME: ai-test-report-${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/scripts/publish_test_summary.py
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Job 2 — Send Teams notification (waits for run-tests)
+  # ───────────────────────────────────────────────────────────────────────────
+  notify:
+    name: Notify Teams
+    runs-on: ubuntu-latest
+    needs: run-tests
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: Send Teams notification
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          BRANCH: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          COMMIT: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_URL: ${{ needs.run-tests.outputs.report-url }}
+          ARTIFACT_URL: ${{ needs.run-tests.outputs.artifact-url }}
+          TEST_RESULT: ${{ needs.run-tests.outputs.test-result }}
+          TOTAL: ${{ needs.run-tests.outputs.total }}
+          PASSED: ${{ needs.run-tests.outputs.passed }}
+          FAILED: ${{ needs.run-tests.outputs.failed }}
+          SKIPPED: ${{ needs.run-tests.outputs.skipped }}
+          AI_FAILED: ${{ needs.run-tests.outputs.ai-failed }}
+          AI_FILES: ${{ needs.run-tests.outputs.ai-files }}
+          VALIDATION: ${{ needs.run-tests.outputs.validation }}
+          PR_LABEL: ${{ needs.run-tests.outputs.pr-label }}
+        run: |
+          if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then
+            echo "⚠️  TEAMS_WEBHOOK_URL not set — skipping Teams notification."
+            echo "    Add it at: Settings → Secrets and variables → Actions → New repository secret"
+            exit 0
+          fi
+
+          # Extract tester slug and date from branch name
+          TESTER_SLUG=$(echo "$BRANCH" | cut -d'/' -f1)
+          UPDATE_DATE=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1 || echo "unknown")
+
+          # Short commit SHA
+          SHORT_SHA=$(echo "$COMMIT" | cut -c1-8)
+
+          # Validation status with icon
+          if [ "$VALIDATION" = "passed" ]; then
+            VALIDATION_DISPLAY="✅ passed"
+            HEADER_STYLE="good"
+          elif [ "$VALIDATION" = "failed" ]; then
+            VALIDATION_DISPLAY="❌ failed"
+            HEADER_STYLE="attention"
+          else
+            VALIDATION_DISPLAY="⚠️ no tests run"
+            HEADER_STYLE="warning"
+          fi
+
+          # Results summary line
+          RESULTS="${TOTAL} tests, ${PASSED} passed, ${FAILED} failed"
+
+          # Report button URL: prefer published report.md, fall back to artifact, then run
+          if [ -n "${REPORT_URL:-}" ]; then
+            REPORT_BTN_URL="$REPORT_URL"
+          elif [ -n "${ARTIFACT_URL:-}" ]; then
+            REPORT_BTN_URL="$ARTIFACT_URL"
+          else
+            REPORT_BTN_URL="$RUN_URL"
+          fi
+
+          # Build Adaptive Card — matches the QA AI suite execution result screenshot:
+          #   Header container (colour-coded), FactSet, Run + Report buttons
+          PAYLOAD=$(jq -n \
+            --arg update_date    "$UPDATE_DATE"         \
+            --arg header_style   "$HEADER_STYLE"        \
+            --arg branch         "$BRANCH"              \
+            --arg pr_label       "$PR_LABEL"            \
+            --arg commit         "$SHORT_SHA"           \
+            --arg actor          "$ACTOR"               \
+            --arg tester         "$TESTER_SLUG"         \
+            --arg validation     "$VALIDATION_DISPLAY"  \
+            --arg results        "$RESULTS"             \
+            --arg ai_failed      "$AI_FAILED"           \
+            --arg ai_files       "$AI_FILES"            \
+            --arg run_url        "$RUN_URL"             \
+            --arg report_url     "$REPORT_BTN_URL"      \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "contentUrl": null,
+                "content": {
+                  "type":    "AdaptiveCard",
+                  "version": "1.2",
+                  "body": [
+                    {
+                      "type":  "Container",
+                      "style": $header_style,
+                      "items": [{
+                        "type":   "TextBlock",
+                        "text":   ("🤖 QA AI - suite execution result (qa) — " + $update_date),
+                        "weight": "Bolder",
+                        "size":   "Large",
+                        "wrap":   true
                       }]
-                    }')
+                    },
+                    {
+                      "type":    "FactSet",
+                      "spacing": "Medium",
+                      "facts": [
+                        { "title": "Branch:",                        "value": $branch     },
+                        { "title": "Pull request:",                  "value": $pr_label   },
+                        { "title": "Commit:",                        "value": $commit     },
+                        { "title": "Pushed by (QA):",               "value": $actor      },
+                        { "title": "Developer change:",              "value": ($tester + " — AI-modified test push") },
+                        { "title": "Validation:",                    "value": $validation },
+                        { "title": "Results:",                       "value": $results    },
+                        { "title": "Failures in AI-modified tests:", "value": $ai_failed  },
+                        { "title": "AI-modified files:",             "value": $ai_files   }
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type":  "Action.OpenUrl",
+                      "title": "Run",
+                      "url":   $run_url
+                    },
+                    {
+                      "type":  "Action.OpenUrl",
+                      "title": "Report",
+                      "url":   $report_url
+                    }
+                  ]
+                }
+              }]
+            }')
 
-                  echo "📤 Sending Teams notification for branch: $BRANCH"
-                  RESPONSE=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
-                    -H 'Content-Type: application/json' \
-                    -d "$PAYLOAD" \
-                    -w "\n%{http_code}")
+          echo "📤 Sending Teams notification for branch: $BRANCH"
+          RESPONSE=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
+            -H 'Content-Type: application/json' \
+            -d "$PAYLOAD" \
+            -w "\n%{http_code}")
 
-                  HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
-                  BODY=$(echo "$RESPONSE" | head -n-1)
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | head -n-1)
 
-                  # Power Automate webhooks return 202; standard webhooks return 200
-                  if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "202" ]; then
-                    echo "✅ Teams notification sent successfully (HTTP $HTTP_CODE)"
-                  else
-                    echo "⚠️  Teams notification may have failed (HTTP $HTTP_CODE) — Response: $BODY"
-                  fi
+          # Power Automate webhooks return 202; standard webhooks return 200
+          if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "202" ]; then
+            echo "✅ Teams notification sent successfully (HTTP $HTTP_CODE)"
+          else
+            echo "⚠️  Teams notification may have failed (HTTP $HTTP_CODE) — Response: $BODY"
+          fi
