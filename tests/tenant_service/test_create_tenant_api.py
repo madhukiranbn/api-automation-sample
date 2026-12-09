@@ -21,6 +21,14 @@ SWAGGER_GAP SG-003:
   Backend returns BuildCreateEchoPayload() which includes:
     id, tenantName, tenantCode, status (="Draft"), createdBy, createdDate, etc.
 
+TODO(AI) 2026-12-09: TenantsController's [Produces("application/json")] attribute was
+  commented out (commit b07c740, QA Local). The controller no longer explicitly enforces
+  the application/json response media type. ASP.NET Core's default output formatter still
+  returns application/json for object responses, so no existing test assertions are
+  broken. If a future test needs to verify the Content-Type response header, note that
+  this constraint is no longer enforced at the controller level.
+  Backend diff: src/TenantOnboarding.API/Controllers/TenantsController.cs
+
 Cleanup: DELETE /api/tenants/{id} (GUID from Location header or response body).
   Resources created by automation are deleted in fixture teardown.
   Only automation-owned resources (AUTO_* prefix) are deleted.
@@ -40,7 +48,6 @@ from services.api_client import APIClient
 from services.tenant_auth_service import TenantAuthService
 from test_data.tenant_service.tenants_test_data import TenantsTestData
 from utils.validators import ResponseValidator
-
 
 # ======================================================================
 # Fixtures
@@ -117,6 +124,7 @@ def created_tenant_id(tenant_client: APIClient) -> Generator[str, None, None]:
             # NOTE_PP: Cleanup failures are logged but do not fail the test.
             # The test result reflects the test assertion, not cleanup.
             import warnings
+
             warnings.warn(
                 f"Cleanup failed for tenant GUID {tenant_guid}: {cleanup_exc}",
                 RuntimeWarning,
@@ -384,7 +392,9 @@ class TestCreateTenantAPI:
             )
 
             # Step 2: Attempt duplicate
-            duplicate_payload = TenantsTestData.get_duplicate_code_payload(existing_code)
+            duplicate_payload = TenantsTestData.get_duplicate_code_payload(
+                existing_code
+            )
             dup_response = tenant_client.post(
                 TenantsTestData.ENDPOINT_TENANTS,
                 json=duplicate_payload,
