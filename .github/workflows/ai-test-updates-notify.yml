@@ -1,0 +1,174 @@
+name: AI Test Updates — Notify Teams
+
+# Triggers when Atonis pushes AI-generated test changes to a tester's personal
+# branch (pattern: <tester>/ai-test-updates-YYYY-MM-DD).
+# Sends a Teams Adaptive Card notification so the team knows a PR is ready for review.
+#
+# Required repository secret:
+#   TEAMS_WEBHOOK_URL  — Microsoft Teams / Power Automate incoming webhook URL
+#                        (add at: Settings → Secrets and variables → Actions)
+#
+# No test execution is performed here — the tester already ran pytest locally.
+# The test repo's own CI (api-tenant-service-tests.yml etc.) will run when the
+# PR is merged to Development/main.
+
+on:
+    push:
+        branches:
+            - "*/ai-test-updates-*" # e.g. madhu/ai-test-updates-2026-12-09
+
+concurrency:
+    group: ai-test-updates-notify-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+    pull-requests: read
+
+jobs:
+    notify:
+        name: Notify Teams — AI test updates pushed
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+
+        steps:
+            - name: Collect push metadata
+              id: meta
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  BRANCH: ${{ github.ref_name }}
+              run: |
+                  # Extract tester slug and date from branch name
+                  # Branch format: <tester-slug>/ai-test-updates-YYYY-MM-DD
+                  TESTER_SLUG=$(echo "$BRANCH" | cut -d'/' -f1)
+                  UPDATE_DATE=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1 || echo "unknown")
+
+                  echo "tester_slug=$TESTER_SLUG"   >> "$GITHUB_OUTPUT"
+                  echo "update_date=$UPDATE_DATE"   >> "$GITHUB_OUTPUT"
+
+                  # Collect commits on this branch not yet on Development/main
+                  git fetch origin Development 2>/dev/null || git fetch origin main 2>/dev/null || true
+                  BASE_REF=$(git rev-parse --verify origin/Development 2>/dev/null || git rev-parse --verify origin/main 2>/dev/null || echo "")
+                  if [ -n "$BASE_REF" ]; then
+                    COMMIT_COUNT=$(git rev-list --count "$BASE_REF..HEAD" 2>/dev/null || echo "1")
+                  else
+                    COMMIT_COUNT="1"
+                  fi
+                  echo "commit_count=$COMMIT_COUNT" >> "$GITHUB_OUTPUT"
+
+                  # Look up open PR for this branch (if one was already raised)
+                  PR_URL=$(gh pr list \
+                    --repo "${{ github.repository }}" \
+                    --head "$BRANCH" \
+                    --state open \
+                    --json url \
+                    --jq '.[0].url // ""' 2>/dev/null || echo "")
+                  echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+
+            - name: Build PR creation URL
+              id: pr_link
+              env:
+                  BRANCH: ${{ github.ref_name }}
+              run: |
+                  # If a PR already exists use it; otherwise build the "create PR" URL
+                  EXISTING_PR="${{ steps.meta.outputs.pr_url }}"
+                  if [ -n "$EXISTING_PR" ]; then
+                    echo "pr_action_url=$EXISTING_PR" >> "$GITHUB_OUTPUT"
+                    echo "pr_action_label=View Pull Request" >> "$GITHUB_OUTPUT"
+                  else
+                    CREATE_URL="${{ github.server_url }}/${{ github.repository }}/compare/Development...${BRANCH}?expand=1"
+                    echo "pr_action_url=$CREATE_URL" >> "$GITHUB_OUTPUT"
+                    echo "pr_action_label=Raise Pull Request" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Send Teams notification
+              env:
+                  TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+                  BRANCH: ${{ github.ref_name }}
+                  TESTER: ${{ steps.meta.outputs.tester_slug }}
+                  UPDATE_DATE: ${{ steps.meta.outputs.update_date }}
+                  COMMIT_COUNT: ${{ steps.meta.outputs.commit_count }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+                  PR_ACTION_URL: ${{ steps.pr_link.outputs.pr_action_url }}
+                  PR_ACTION_LABEL: ${{ steps.pr_link.outputs.pr_action_label }}
+                  ACTOR: ${{ github.actor }}
+              run: |
+                  if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then
+                    echo "⚠️  TEAMS_WEBHOOK_URL not set — skipping Teams notification."
+                    echo "    Add it at: Settings → Secrets and variables → Actions → New repository secret"
+                    exit 0
+                  fi
+
+                  # Build Adaptive Card payload using jq
+                  PAYLOAD=$(jq -n \
+                    --arg branch       "$BRANCH"          \
+                    --arg tester       "$TESTER"          \
+                    --arg update_date  "$UPDATE_DATE"     \
+                    --arg commits      "$COMMIT_COUNT"    \
+                    --arg actor        "$ACTOR"           \
+                    --arg run_url      "$RUN_URL"         \
+                    --arg pr_url       "$PR_ACTION_URL"   \
+                    --arg pr_label     "$PR_ACTION_LABEL" \
+                    '{
+                      "type": "message",
+                      "attachments": [{
+                        "contentType": "application/vnd.microsoft.card.adaptive",
+                        "contentUrl": null,
+                        "content": {
+                          "type":    "AdaptiveCard",
+                          "version": "1.2",
+                          "body": [
+                            {
+                              "type":  "Container",
+                              "style": "accent",
+                              "items": [{
+                                "type":   "TextBlock",
+                                "text":   ("🤖 AI Test Updates — " + $update_date),
+                                "weight": "Bolder",
+                                "size":   "Large",
+                                "wrap":   true
+                              }]
+                            },
+                            {
+                              "type":    "FactSet",
+                              "spacing": "Medium",
+                              "facts": [
+                                { "title": "Tester:",       "value": $tester      },
+                                { "title": "Branch:",       "value": $branch      },
+                                { "title": "Pushed by:",    "value": $actor       },
+                                { "title": "Commits:",      "value": $commits     },
+                                { "title": "Status:",       "value": "✅ Ready for review — please raise or review the PR" }
+                              ]
+                            }
+                          ],
+                          "actions": [
+                            {
+                              "type":  "Action.OpenUrl",
+                              "title": $pr_label,
+                              "url":   $pr_url
+                            },
+                            {
+                              "type":  "Action.OpenUrl",
+                              "title": "View Push Run",
+                              "url":   $run_url
+                            }
+                          ]
+                        }
+                      }]
+                    }')
+
+                  echo "📤 Sending Teams notification for branch: $BRANCH"
+                  RESPONSE=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
+                    -H 'Content-Type: application/json' \
+                    -d "$PAYLOAD" \
+                    -w "\n%{http_code}")
+
+                  HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+                  BODY=$(echo "$RESPONSE" | head -n-1)
+
+                  # Power Automate webhooks return 202; standard webhooks return 200
+                  if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "202" ]; then
+                    echo "✅ Teams notification sent successfully (HTTP $HTTP_CODE)"
+                  else
+                    echo "⚠️  Teams notification may have failed (HTTP $HTTP_CODE) — Response: $BODY"
+                  fi
