@@ -1,0 +1,2 @@
+test_data/tenant_service/provisioning_status_test_data.py
+tests/tenant_service/test_tenant_provisioning_status_api.py
