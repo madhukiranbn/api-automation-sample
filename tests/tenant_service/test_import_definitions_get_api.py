@@ -41,9 +41,21 @@ POST 500 DEFECT (pre-existing, documented 2026-09-11):
   GET byid H-case therefore uses an existing definition discovered via GET list.
   If the list is empty, the H-case is skipped gracefully (TEST_DATA_PREREQUISITE).
 
+BACKEND_REGRESSION (documented 2026-12-10 — commit 3ee0cbc3):
+  GET /api/import-definitions — GetDefinitions action broken.
+  In commit 3ee0cbc3 ("Fix namespace declaration and comment formatting") the line
+  `var result = await _service.GetPagedAsync(` was accidentally commented out with
+  a `///` XML-doc prefix inside the GetDefinitions action body. The controller no
+  longer compiles / the action body is incomplete, causing GET /api/import-definitions
+  to fail at runtime. Tests in TestGetImportDefinitionsListAPI are marked TODO(AI)
+  until the backend regression is resolved.
+  Namespace fix in the same commit (/// namespace → namespace) is correct and
+  has no impact on the API surface or these tests.
+  Tracking: backend commit 3ee0cbc3 on QA branch (peaklogix-tenant-onboarding-service).
+
 Developer xUnit scenario reconciliation (ImportDefinitionsControllerTests.cs):
-  GetDefinitions_ReturnsOkWithPagedData        | H | 200 -> COVERED
-  GetDefinitions_WithFilters_PassesCorrectParams | B | filters -> COVERED
+  GetDefinitions_ReturnsOkWithPagedData        | H | 200 -> COVERED (see TODO(AI) below)
+  GetDefinitions_WithFilters_PassesCorrectParams | B | filters -> COVERED (see TODO(AI) below)
   GetSummary_ReturnsOk                          | H | 200 -> COVERED
   GetById_WhenFound_ReturnsOk                   | H | 200 -> COVERED (if list non-empty)
   GetById_WhenNotFound_ReturnsNotFound          | N | 404 -> COVERED
@@ -66,7 +78,6 @@ from test_data.tenant_service.import_definitions_test_data import (
     ImportDefinitionsTestData,
 )
 from utils.validators import ResponseValidator
-
 
 # ======================================================================
 # Shared fixture
@@ -138,6 +149,10 @@ class TestGetImportDefinitionsListAPI:
     # H — Happy path
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - BACKEND_REGRESSION commit 3ee0cbc3 commented out
+    # `var result = await _service.GetPagedAsync(` inside GetDefinitions action body,
+    # breaking GET /api/import-definitions. This test will fail against the 3ee0cbc3
+    # build until the backend regression is fixed. Keep test; do not delete.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -159,13 +174,18 @@ class TestGetImportDefinitionsListAPI:
         ResponseValidator.validate_status_code(
             response, ImportDefinitionsTestData.STATUS_OK
         )
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
     # S — Schema / contract assertions
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - BACKEND_REGRESSION commit 3ee0cbc3 broke
+    # GET /api/import-definitions (GetPagedAsync call commented out). This test
+    # will fail against the 3ee0cbc3 build until the backend regression is fixed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -193,10 +213,13 @@ class TestGetImportDefinitionsListAPI:
                 f"Expected ApiResponse field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
 
+    # TODO(AI): possibly obsolete - BACKEND_REGRESSION commit 3ee0cbc3 broke
+    # GET /api/import-definitions (GetPagedAsync call commented out). This test
+    # will fail against the 3ee0cbc3 build until the backend regression is fixed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -221,17 +244,20 @@ class TestGetImportDefinitionsListAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         data = json_data.get("data")
-        assert isinstance(data, dict), (
-            f"Expected data to be a PagedResult object, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, dict
+        ), f"Expected data to be a PagedResult object, got {type(data).__name__}"
         # PagedResult has page and pageSize fields regardless of items key name
-        assert "page" in data, (
-            f"Expected 'page' field in PagedResult. Keys: {list(data.keys())}"
-        )
-        assert "pageSize" in data, (
-            f"Expected 'pageSize' field in PagedResult. Keys: {list(data.keys())}"
-        )
+        assert (
+            "page" in data
+        ), f"Expected 'page' field in PagedResult. Keys: {list(data.keys())}"
+        assert (
+            "pageSize" in data
+        ), f"Expected 'pageSize' field in PagedResult. Keys: {list(data.keys())}"
 
+    # TODO(AI): possibly obsolete - BACKEND_REGRESSION commit 3ee0cbc3 broke
+    # GET /api/import-definitions (GetPagedAsync call commented out). This test
+    # will fail against the 3ee0cbc3 build until the backend regression is fixed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -271,6 +297,9 @@ class TestGetImportDefinitionsListAPI:
     # B — Boundary: pagination and filtering
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - BACKEND_REGRESSION commit 3ee0cbc3 broke
+    # GET /api/import-definitions (GetPagedAsync call commented out). This test
+    # will fail against the 3ee0cbc3 build until the backend regression is fixed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -296,10 +325,13 @@ class TestGetImportDefinitionsListAPI:
         data = json_data.get("data", {})
         items = data.get("items") or data.get("data") or []
         assert isinstance(items, list), "Expected items to be a list"
-        assert len(items) <= 1, (
-            f"Expected at most 1 item with pageSize=1, got {len(items)}"
-        )
+        assert (
+            len(items) <= 1
+        ), f"Expected at most 1 item with pageSize=1, got {len(items)}"
 
+    # TODO(AI): possibly obsolete - BACKEND_REGRESSION commit 3ee0cbc3 broke
+    # GET /api/import-definitions (GetPagedAsync call commented out). This test
+    # will fail against the 3ee0cbc3 build until the backend regression is fixed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -329,9 +361,9 @@ class TestGetImportDefinitionsListAPI:
         items = data.get("items") or data.get("data") or []
         assert isinstance(items, list), "Expected items to be a list"
         # With a guaranteed non-matching search, items should be empty
-        assert len(items) == 0, (
-            f"Expected empty list for non-matching search, got {len(items)} items"
-        )
+        assert (
+            len(items) == 0
+        ), f"Expected empty list for non-matching search, got {len(items)} items"
 
     # ------------------------------------------------------------------
     # A — Auth: missing token
@@ -353,7 +385,9 @@ class TestGetImportDefinitionsListAPI:
                 ImportDefinitionsTestData.ENDPOINT_LIST,
                 params=ImportDefinitionsTestData.get_default_list_params(),
             )
-            assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+            assert (
+                response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+            ), (
                 f"Expected 401 for unauthenticated request, "
                 f"got {response.status_code}. Response: {response.text[:300]}"
             )
@@ -399,7 +433,9 @@ class TestGetImportDefinitionsSummaryAPI:
         ResponseValidator.validate_status_code(
             response, ImportDefinitionsTestData.STATUS_OK
         )
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -430,9 +466,9 @@ class TestGetImportDefinitionsSummaryAPI:
                 f"Expected ApiResponse field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -456,9 +492,9 @@ class TestGetImportDefinitionsSummaryAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         data = json_data.get("data")
-        assert isinstance(data, dict), (
-            f"Expected data to be a SummaryResponse object, got {type(data).__name__}"
-        )
+        assert isinstance(
+            data, dict
+        ), f"Expected data to be a SummaryResponse object, got {type(data).__name__}"
         for field in ImportDefinitionsTestData.EXPECTED_SUMMARY_FIELDS:
             assert field in data, (
                 f"Expected ImportDefinitionSummaryResponse field '{field}' missing. "
@@ -486,16 +522,21 @@ class TestGetImportDefinitionsSummaryAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         data = json_data.get("data", {})
-        count_fields = ["draft", "active", "disabled", "archived", "categories", "total"]
+        count_fields = [
+            "draft",
+            "active",
+            "disabled",
+            "archived",
+            "categories",
+            "total",
+        ]
         for field in count_fields:
             if field in data:
                 value = data[field]
-                assert isinstance(value, int), (
-                    f"Expected '{field}' to be an int, got {type(value).__name__}"
-                )
-                assert value >= 0, (
-                    f"Expected '{field}' >= 0, got {value}"
-                )
+                assert isinstance(
+                    value, int
+                ), f"Expected '{field}' to be an int, got {type(value).__name__}"
+                assert value >= 0, f"Expected '{field}' >= 0, got {value}"
 
     # ------------------------------------------------------------------
     # A — Auth: missing token
@@ -514,7 +555,9 @@ class TestGetImportDefinitionsSummaryAPI:
         client = APIClient(base_url=config.base_url_tenant_qa)
         try:
             response = client.get(ImportDefinitionsTestData.ENDPOINT_SUMMARY)
-            assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+            assert (
+                response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+            ), (
                 f"Expected 401 for unauthenticated request, "
                 f"got {response.status_code}. Response: {response.text[:300]}"
             )
@@ -591,7 +634,9 @@ class TestGetImportDefinitionByIdAPI:
         ResponseValidator.validate_status_code(
             response, ImportDefinitionsTestData.STATUS_OK
         )
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -614,9 +659,7 @@ class TestGetImportDefinitionByIdAPI:
         """
         first_def = _get_first_definition(imp_def_client)
         if first_def is None:
-            pytest.skip(
-                "TEST_DATA_PREREQUISITE: No valid definition id available."
-            )
+            pytest.skip("TEST_DATA_PREREQUISITE: No valid definition id available.")
 
         definition_id = first_def.get("id") or first_def.get("importDefinitionId")
         tenant_id = first_def.get("tenantId")
@@ -638,9 +681,9 @@ class TestGetImportDefinitionByIdAPI:
                 f"Expected ApiResponse field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
         assert isinstance(json_data.get("data"), dict), (
             f"Expected data to be an ImportDefinitionResponse object, "
             f"got {type(json_data.get('data')).__name__}"
@@ -662,9 +705,7 @@ class TestGetImportDefinitionByIdAPI:
         """
         first_def = _get_first_definition(imp_def_client)
         if first_def is None:
-            pytest.skip(
-                "TEST_DATA_PREREQUISITE: No valid definition id available."
-            )
+            pytest.skip("TEST_DATA_PREREQUISITE: No valid definition id available.")
 
         definition_id = first_def.get("id") or first_def.get("importDefinitionId")
         tenant_id = first_def.get("tenantId")
@@ -737,7 +778,9 @@ class TestGetImportDefinitionByIdAPI:
                 ImportDefinitionsTestData.ENDPOINT_BY_ID,
                 params=ImportDefinitionsTestData.get_nonexistent_id_params(),
             )
-            assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+            assert (
+                response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+            ), (
                 f"Expected 401 for unauthenticated request, "
                 f"got {response.status_code}. Response: {response.text[:300]}"
             )
