@@ -1,0 +1,17 @@
+{
+  "total": 0,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 0,
+  "ai_failed": 0,
+  "duration_seconds": 0,
+  "ai_changed_files": [
+    "test_data/tenant_service/provisioning_status_test_data.py",
+    "test_data/tenant_service/tenants_batch2_test_data.py",
+    "tests/tenant_service/test_import_definitions_get_api.py",
+    "tests/tenant_service/test_provision_tenant_api.py",
+    "tests/tenant_service/test_tenant_provisioning_status_api.py",
+    "tests/tenant_service/test_update_tenant_draft_api.py"
+  ],
+  "failures": []
+}
