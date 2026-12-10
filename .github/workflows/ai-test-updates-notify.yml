@@ -468,7 +468,7 @@ jobs:
                       "style": $header_style,
                       "items": [{
                         "type":   "TextBlock",
-                        "text":   ("🤖 QA AI - suite execution result (qa) — " + $update_date),
+                        "text":   ("QA AI - suite execution result (qa) — " + $update_date),
                         "weight": "Bolder",
                         "size":   "Large",
                         "wrap":   true
