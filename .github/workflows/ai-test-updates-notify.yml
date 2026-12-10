@@ -319,7 +319,7 @@ jobs:
             [ -n "$PR_NUM" ] && echo "${PR_NUM}|${PR_URL}" > out/ai_pr.txt
           fi
 
-          python3 scripts/ai/report.py out/reports out/ai_changed_files.txt out
+          python3 scripts/ai/report.py reports out/ai_changed_files.txt out
 
       # ── Publish report.md to ai/prompts branch ───────────────────────────
       - name: Publish report to ai/prompts branch
