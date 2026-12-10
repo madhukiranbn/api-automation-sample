@@ -32,11 +32,7 @@ Backend contract (RecordProvisioningStatus — POST callback endpoint):
   Returns 401 Unauthorized when X-Callback-Token is missing or invalid.
   Returns 404 Not Found when the request number is not recognised (NOT_FOUND).
 
-  TODO(AI): commit 501b3cf7 commented out the RecordAsync service call in
-  RecordProvisioningStatus. The POST endpoint will not compile/run correctly
-  until that line is restored. POST callback tests are added below but marked
-  xfail pending the service-call being re-enabled. Re-enable when 501b3cf7 is
-  reverted or the service call is restored.
+  Service call restored in commit 1ea47e1a — RecordAsync is now active.
 
 ProvisioningStatusResponse fields (read-only DTO evidence):
   requestNumber (str, required)

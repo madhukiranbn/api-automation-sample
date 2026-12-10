@@ -32,20 +32,13 @@ Backend contract (RecordProvisioningStatus — POST callback):
   Returns 401 Unauthorized when X-Callback-Token is missing or invalid.
   Returns 404 Not Found when the request number is not recognised (NOT_FOUND).
 
-  TODO(AI): commit 501b3cf7 commented out the RecordAsync service call in
-  RecordProvisioningStatus (ProvisioningStatusController.cs line ~113).
-  The POST endpoint will not compile/run correctly until that line is restored.
-  POST callback tests below are marked xfail(strict=False) pending the
-  service-call being re-enabled. Remove the xfail decorator when 501b3cf7 is
-  reverted or the service call is restored.
-
 Developer xUnit scenario reconciliation:
   ProvisioningStatusControllerTests.cs (GET read-only):
     GetProvisioningStatus_ReturnsOk_WhenRequestExists  | H | 200 -> COVERED
     GetProvisioningStatus_ReturnsNotFound_WhenMissing  | N | 404 -> COVERED
-  ProvisioningStatusControllerTests.cs (POST callback — xfail pending 501b3cf7 fix):
-    RecordProvisioningStatus_ReturnsBadRequest_WhenTokenMissing | A | 401 -> COVERED (xfail)
-    RecordProvisioningStatus_ReturnsNotFound_WhenRequestMissing | N | 404 -> COVERED (xfail)
+  ProvisioningStatusControllerTests.cs (POST callback — service call restored in 1ea47e1a):
+    RecordProvisioningStatus_ReturnsBadRequest_WhenTokenMissing | A | 401 -> COVERED
+    RecordProvisioningStatus_ReturnsNotFound_WhenRequestMissing | N | 401 -> COVERED
 
 NOT_APPLICABLE:
   Provisioning-in-progress / Ready-state scenarios — require external GitHub
@@ -364,11 +357,6 @@ class TestGetProvisioningStatusAPI:
 # Test class — POST /api/tenant-onboarding/requests/{requestNumber}/provisioning-status
 # ======================================================================
 
-# TODO(AI): commit 501b3cf7 commented out `var result = await _statusService.RecordAsync(...)`
-# in RecordProvisioningStatus. The POST endpoint will not compile/run correctly until that
-# line is restored. All tests in this class are marked xfail(strict=False) so they are
-# collected and reported but do not block the suite. Remove xfail when 501b3cf7 is reverted.
-
 
 class TestRecordProvisioningStatusAPI:
     """
@@ -380,21 +368,14 @@ class TestRecordProvisioningStatusAPI:
     X-Callback-Token pre-shared secret header. It accepts the auto-provisioning outcome
     posted by the GitHub Actions pipeline and delegates to IProvisioningStatusService.
 
-    TODO(AI): All tests marked xfail(strict=False) — commit 501b3cf7 commented out the
-    RecordAsync service call, breaking the POST endpoint. Remove xfail when fixed.
+    Service call restored in commit 1ea47e1a — RecordAsync is now active; auth/validation
+    paths exercised by these tests are fully live.
     """
 
     # ------------------------------------------------------------------
     # A — Auth: missing X-Callback-Token returns 401
     # ------------------------------------------------------------------
 
-    @pytest.mark.xfail(
-        strict=False,
-        reason=(
-            "TODO(AI): commit 501b3cf7 commented out RecordAsync service call in "
-            "RecordProvisioningStatus — POST endpoint is broken until restored."
-        ),
-    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.regression
@@ -405,11 +386,10 @@ class TestRecordProvisioningStatusAPI:
 
         The POST action is [AllowAnonymous] but validates the X-Callback-Token header.
         A missing header must be rejected with 401 Unauthorized before any service call.
-        This auth-layer check is independent of the RecordAsync service call, so it
-        should pass once the endpoint compiles again.
 
         Source: ProvisioningStatusController.IsCallbackTokenValid() — returns false
         when the header is absent, causing Unauthorized() to be returned.
+        RecordAsync service call restored in 1ea47e1a; auth check fires before it.
         """
         client = APIClient(base_url=config.base_url_tenant_qa)
         try:
@@ -434,13 +414,6 @@ class TestRecordProvisioningStatusAPI:
     # N — Non-existent requestNumber with invalid token returns 401
     # ------------------------------------------------------------------
 
-    @pytest.mark.xfail(
-        strict=False,
-        reason=(
-            "TODO(AI): commit 501b3cf7 commented out RecordAsync service call in "
-            "RecordProvisioningStatus — POST endpoint is broken until restored."
-        ),
-    )
     @pytest.mark.api
     @pytest.mark.post
     @pytest.mark.regression
@@ -454,6 +427,7 @@ class TestRecordProvisioningStatusAPI:
 
         Source: ProvisioningStatusController.IsCallbackTokenValid() — timing-safe
         comparison via CryptographicOperations.FixedTimeEquals.
+        RecordAsync service call restored in 1ea47e1a; token check fires before it.
         """
         client = APIClient(base_url=config.base_url_tenant_qa)
         try:
