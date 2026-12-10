@@ -36,10 +36,11 @@ UNBLOCK STRATEGY (2026-09-15):
 Developer xUnit: StartProvisioning_WhenFound_ReturnsOk → still infra-blocked for 200.
                  This test covers the observable state-error path (Draft → 404).
 
-# TODO(AI): Backend commit 486a284f (2026-12-10) commented out the private field
+# TODO(AI): Backend commit f7b562a9 (2026-12-10) restored the private field
 # declarations _autoProvisioningService and _claims in AutoProvisioningController
-# (POST /api/tenant-onboarding/requests/{requestNumber}/auto-provision).
-# This is an internal C# refactoring note only — the public HTTP contract
+# (POST /api/tenant-onboarding/requests/{requestNumber}/auto-provision) — they
+# were previously commented out (486a284f) and are now uncommented/active again.
+# This is an internal C# refactoring only — the public HTTP contract
 # (routes, status codes, request/response DTOs, error codes) is UNCHANGED.
 # No test changes are required for this diff. This file covers a DIFFERENT
 # controller (POST /api/tenants/{requestNumber}/provision via TenantsController).
