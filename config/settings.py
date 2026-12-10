@@ -1,4 +1,3 @@
-
 """
 Configuration management for PickPro 2.0 API Automation Framework.
 
@@ -46,24 +45,18 @@ class Config:
         # clearly in _get_base_url() when their Order URL is absent.
         self.environment = os.getenv("ENVIRONMENT", "qa").lower()
 
-
         # --------------------------------------------------------------
         # OWASP ZAP Security Testing Configuration
         # --------------------------------------------------------------
 
-        self.use_zap = (
-            os.getenv("USE_ZAP", "false").lower() == "true"
-        )
+        self.use_zap = os.getenv("USE_ZAP", "false").lower() == "true"
 
         self.zap_address = os.getenv(
             "ZAP_ADDRESS",
             "http://127.0.0.1:8081",
         )
 
-        self.zap_ca_bundle = os.getenv(
-            "ZAP_CA_BUNDLE"
-        )
-
+        self.zap_ca_bundle = os.getenv("ZAP_CA_BUNDLE")
 
         # --------------------------------------------------------------
         # PickPro Frontend Authentication URLs
@@ -185,9 +178,7 @@ class Config:
         )
 
         # Never hardcode secret values.
-        self.tenant_client_secret = os.getenv(
-            "TENANT_CLIENT_SECRET"
-        )
+        self.tenant_client_secret = os.getenv("TENANT_CLIENT_SECRET")
 
         self.tenant_scope = os.getenv(
             "TENANT_SCOPE",
@@ -200,13 +191,9 @@ class Config:
         )
 
         # Dedicated Tenant credentials
-        self.tenant_username = os.getenv(
-            "TENANT_USERNAME"
-        )
+        self.tenant_username = os.getenv("TENANT_USERNAME")
 
-        self.tenant_password = os.getenv(
-            "TENANT_PASSWORD"
-        )
+        self.tenant_password = os.getenv("TENANT_PASSWORD")
 
         # Tenant authentication request permits an empty wsid.
         self.tenant_wsid = os.getenv(
@@ -308,26 +295,18 @@ class Config:
             "portal-bff",
         )
 
-        self.bulkpro_client_secret = os.getenv(
-            "BULKPRO_CLIENT_SECRET"
-        )
+        self.bulkpro_client_secret = os.getenv("BULKPRO_CLIENT_SECRET")
 
         self.bulkpro_scope = os.getenv(
             "BULKPRO_SCOPE",
             "app1-api openid profile email roles",
         )
 
-        self.bulkpro_username = os.getenv(
-            "BULKPRO_USERNAME"
-        )
+        self.bulkpro_username = os.getenv("BULKPRO_USERNAME")
 
-        self.bulkpro_password = os.getenv(
-            "BULKPRO_PASSWORD"
-        )
+        self.bulkpro_password = os.getenv("BULKPRO_PASSWORD")
 
-        self.bulkpro_wsid = os.getenv(
-            "BULKPRO_WSID"
-        )
+        self.bulkpro_wsid = os.getenv("BULKPRO_WSID")
 
         # --------------------------------------------------------------
         # PickPro OAuth Authentication Configuration
@@ -382,37 +361,25 @@ class Config:
         # PickPro Credentials
         # --------------------------------------------------------------
 
-        self.username = os.getenv(
-            "PICKPRO_USERNAME"
-        )
+        self.username = os.getenv("PICKPRO_USERNAME")
 
-        self.password = os.getenv(
-            "PICKPRO_PASSWORD"
-        )
+        self.password = os.getenv("PICKPRO_PASSWORD")
 
         # --------------------------------------------------------------
         # Timeout Settings
         # --------------------------------------------------------------
 
-        self.request_timeout = int(
-            os.getenv("REQUEST_TIMEOUT", "30")
-        )
+        self.request_timeout = int(os.getenv("REQUEST_TIMEOUT", "30"))
 
-        self.connection_timeout = int(
-            os.getenv("CONNECTION_TIMEOUT", "10")
-        )
+        self.connection_timeout = int(os.getenv("CONNECTION_TIMEOUT", "10"))
 
         # --------------------------------------------------------------
         # Retry Settings
         # --------------------------------------------------------------
 
-        self.retry_total = int(
-            os.getenv("RETRY_TOTAL", "3")
-        )
+        self.retry_total = int(os.getenv("RETRY_TOTAL", "3"))
 
-        self.retry_backoff_factor = float(
-            os.getenv("RETRY_BACKOFF_FACTOR", "1.0")
-        )
+        self.retry_backoff_factor = float(os.getenv("RETRY_BACKOFF_FACTOR", "1.0"))
 
         # --------------------------------------------------------------
         # Logging
@@ -423,53 +390,35 @@ class Config:
             "INFO",
         ).upper()
 
-        self.log_to_file = (
-            os.getenv("LOG_TO_FILE", "true").lower() == "true"
-        )
+        self.log_to_file = os.getenv("LOG_TO_FILE", "true").lower() == "true"
 
         # --------------------------------------------------------------
         # Performance Thresholds
         # --------------------------------------------------------------
 
-        self.response_time_fast = float(
-            os.getenv("RESPONSE_TIME_FAST", "5")
-        )
+        self.response_time_fast = float(os.getenv("RESPONSE_TIME_FAST", "5"))
 
-        self.response_time_standard = float(
-            os.getenv("RESPONSE_TIME_STANDARD", "10")
-        )
+        self.response_time_standard = float(os.getenv("RESPONSE_TIME_STANDARD", "10"))
 
-        self.response_time_slow = float(
-            os.getenv("RESPONSE_TIME_SLOW", "30")
-        )
+        self.response_time_slow = float(os.getenv("RESPONSE_TIME_SLOW", "30"))
 
         # --------------------------------------------------------------
         # Parallel Execution
         # --------------------------------------------------------------
 
-        self.parallel_tests = (
-            os.getenv("PARALLEL_TESTS", "false").lower() == "true"
-        )
+        self.parallel_tests = os.getenv("PARALLEL_TESTS", "false").lower() == "true"
 
-        self.max_workers = int(
-            os.getenv("MAX_WORKERS", "4")
-        )
+        self.max_workers = int(os.getenv("MAX_WORKERS", "4"))
 
         # --------------------------------------------------------------
         # Database / Cache
         # --------------------------------------------------------------
 
-        self.database_url = os.getenv(
-            "DATABASE_URL"
-        )
+        self.database_url = os.getenv("DATABASE_URL")
 
-        self.redis_url = os.getenv(
-            "REDIS_URL"
-        )
+        self.redis_url = os.getenv("REDIS_URL")
 
-        self.db_connection_string = os.getenv(
-            "DB_CONNECTION_STRING"
-        )
+        self.db_connection_string = os.getenv("DB_CONNECTION_STRING")
 
         # --------------------------------------------------------------
         # DEV environment safety note
@@ -515,9 +464,7 @@ class Config:
         }
 
         missing = [
-            var_name
-            for var_name, value in required_dev_vars.items()
-            if not value
+            var_name for var_name, value in required_dev_vars.items() if not value
         ]
 
         if missing:
@@ -530,20 +477,16 @@ class Config:
                 "See .env.example for the full DEV configuration template."
             )
 
-
     def _get_base_url(self) -> str:
         """Return environment-specific Order Service base URL."""
 
-        env_key = (
-            f"BASE_URL_ORDER_{self.environment.upper()}"
-        )
+        env_key = f"BASE_URL_ORDER_{self.environment.upper()}"
 
         base_url = os.getenv(env_key)
 
         if not base_url:
             raise ValueError(
-                f"{env_key} is not configured in environment "
-                "variables or .env file."
+                f"{env_key} is not configured in environment " "variables or .env file."
             )
 
         return base_url.rstrip("/")
@@ -561,9 +504,7 @@ class Config:
             headers["X-API-Key"] = self.api_key
 
         if self.auth_token:
-            headers["Authorization"] = (
-                f"Bearer {self.auth_token}"
-            )
+            headers["Authorization"] = f"Bearer {self.auth_token}"
 
         return headers
 
@@ -582,8 +523,7 @@ class Config:
 
     def __repr__(self) -> str:
         return (
-            f"Config(environment='{self.environment}', "
-            f"base_url='{self.base_url}')"
+            f"Config(environment='{self.environment}', " f"base_url='{self.base_url}')"
         )
 
 
