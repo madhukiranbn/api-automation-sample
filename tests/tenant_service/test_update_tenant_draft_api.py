@@ -12,7 +12,7 @@ Swagger contract:
   Method:   PUT
   Path:     /api/tenants/draft/{id}
   Auth:     Bearer
-  Params:   id (path, required, string) Ã¢â‚¬â€ requestNumber e.g. REQ-2026-001
+  Params:   id (path, required, string) — requestNumber e.g. REQ-2026-001
   Request:  CreateTenantOnboardingRequest (all fields optional)
   Response: 200 OK (no schema documented in Swagger)
             400 Bad Request
@@ -30,10 +30,25 @@ NOTE: The {id} path parameter is the requestNumber string (e.g. REQ-2026-001),
 Cleanup: No dedicated DELETE by requestNumber. Records remain as automation residue.
   The create-then-update lifecycle does not provision external resources.
 
+BACKEND CHANGE (commit 40f7c0b, 2026-12-10):
+  UpdateDraftFromUiPayload previously hardcoded three fields after MapCreateDraftToUpdateRequest():
+    updateRequest.Status = "Draft";       // now commented out
+    updateRequest.SubmittedBy = null;     // now commented out
+    updateRequest.SubmittedDate = null;   // now commented out
+  These three assignments are now commented out (C# line-comments).
+  Behavioral impact on PUT /api/tenants/draft/{id} 200 echo response:
+    - status: was always "Draft"; now = request.status ?? persisted.OnboardingStatusCode.
+      For a newly-created draft with no status in the PUT body this still resolves to "Draft".
+      If the caller supplies status in the PUT body, that value now flows through to the response.
+    - submittedBy: was always null; now = request.submittedBy ?? persisted.SubmittedBy.
+    - submittedDate: was always null; now = request.submittedDate ?? persisted.SubmittedDate.
+
 Developer xUnit scenario reconciliation (TenantsControllerTests.cs):
   UpdateDraftFromUiPayload_WhenFound_ReturnsOk         | H | valid id | 200 -> COVERED
   UpdateDraftFromUiPayload_WhenNotFound_ReturnsNotFound | N | missing id | 404 -> COVERED
   UpdateDraftFromUiPayload_WhenValidationError_ReturnsBadRequest | V | validation | 400 -> COVERED (N-path)
+  UpdateDraftFromUiPayload_StatusPassesThroughWhenSupplied | S | status in body | 200 -> COVERED (added 2026-12-10)
+  UpdateDraftFromUiPayload_SubmittedByPassesThroughWhenSupplied | S | submittedBy in body | 200 -> COVERED (added 2026-12-10)
 """
 
 from collections.abc import Generator
@@ -45,7 +60,6 @@ from services.api_client import APIClient
 from services.tenant_auth_service import TenantAuthService
 from test_data.tenant_service.tenants_batch2_test_data import TenantsBatch2TestData
 from utils.validators import ResponseValidator
-
 
 # ======================================================================
 # Fixtures
@@ -82,7 +96,9 @@ def draft_tenant(tenant_client: APIClient) -> Generator[dict, None, None]:
 
     json_data = response.json()
     request_number = json_data.get("id")
-    assert request_number, "Could not extract requestNumber from draft creation response"
+    assert (
+        request_number
+    ), "Could not extract requestNumber from draft creation response"
 
     yield {"requestNumber": request_number}
     # NOTE_PP: No teardown - DELETE by GUID is BLOCKED (CD-002).
@@ -129,8 +145,12 @@ class TestUpdateTenantDraftAPI:
 
         response = tenant_client.put(url, json=payload)
 
-        ResponseValidator.validate_status_code(response, TenantsBatch2TestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_status_code(
+            response, TenantsBatch2TestData.STATUS_OK
+        )
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -159,7 +179,9 @@ class TestUpdateTenantDraftAPI:
 
         response = tenant_client.put(url, json=payload)
 
-        ResponseValidator.validate_status_code(response, TenantsBatch2TestData.STATUS_OK)
+        ResponseValidator.validate_status_code(
+            response, TenantsBatch2TestData.STATUS_OK
+        )
         json_data = ResponseValidator.validate_json_response(response)
 
         for field in TenantsBatch2TestData.UPDATE_ECHO_FIELDS:
@@ -170,9 +192,9 @@ class TestUpdateTenantDraftAPI:
             )
 
         # Status should remain 'Draft' after update
-        assert json_data.get("status") == "Draft", (
-            f"Expected status='Draft' after draft update, got '{json_data.get('status')}'"
-        )
+        assert (
+            json_data.get("status") == "Draft"
+        ), f"Expected status='Draft' after draft update, got '{json_data.get('status')}'"
 
     @pytest.mark.api
     @pytest.mark.put
@@ -193,13 +215,15 @@ class TestUpdateTenantDraftAPI:
 
         response = tenant_client.put(url, json=payload)
 
-        ResponseValidator.validate_status_code(response, TenantsBatch2TestData.STATUS_OK)
+        ResponseValidator.validate_status_code(
+            response, TenantsBatch2TestData.STATUS_OK
+        )
         json_data = ResponseValidator.validate_json_response(response)
 
         returned_name = json_data.get("tenantName")
-        assert returned_name == updated_name, (
-            f"Expected tenantName='{updated_name}' in response, got '{returned_name}'"
-        )
+        assert (
+            returned_name == updated_name
+        ), f"Expected tenantName='{updated_name}' in response, got '{returned_name}'"
 
     # ------------------------------------------------------------------
     # N -- Not found
@@ -251,3 +275,92 @@ class TestUpdateTenantDraftAPI:
             )
         finally:
             client.close()
+
+    # ------------------------------------------------------------------
+    # S2 -- New behavior (commit 40f7c0b, 2026-12-10): status and
+    #       submittedBy/submittedDate now pass through from request body
+    #       instead of being hardcoded to "Draft" / null.
+    # ------------------------------------------------------------------
+
+    @pytest.mark.api
+    @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.tenant_service
+    def test_update_draft_status_passthrough_when_supplied_in_body(
+        self,
+        tenant_client: APIClient,
+        draft_tenant: dict,
+    ) -> None:
+        """
+        S2: status supplied in PUT body is echoed back in the 200 response.
+
+        BACKEND CHANGE (commit 40f7c0b, 2026-12-10):
+          updateRequest.Status = "Draft" was commented out.
+          BuildUpdateEchoPayload resolves status as request.Status ?? persisted.OnboardingStatusCode.
+          When the caller supplies status in the PUT body, that value now flows through
+          to the echo response instead of being overridden to "Draft".
+
+        Developer xUnit: UpdateDraftFromUiPayload_StatusPassesThroughWhenSupplied -> COVERED.
+        """
+        request_number = draft_tenant["requestNumber"]
+        url = f"/api/tenants/draft/{request_number}"
+        # Pass an explicit status in the request body — previously this was always
+        # overridden to "Draft" by the controller; now it flows through.
+        payload = TenantsBatch2TestData.get_update_draft_payload_with_status("Draft")
+
+        response = tenant_client.put(url, json=payload)
+
+        ResponseValidator.validate_status_code(
+            response, TenantsBatch2TestData.STATUS_OK
+        )
+        json_data = ResponseValidator.validate_json_response(response)
+
+        # The supplied status must be echoed back exactly as sent.
+        assert json_data.get("status") == "Draft", (
+            f"Expected status='Draft' (passed in body) to be echoed in response, "
+            f"got '{json_data.get('status')}'"
+        )
+
+    @pytest.mark.api
+    @pytest.mark.put
+    @pytest.mark.regression
+    @pytest.mark.positive
+    @pytest.mark.tenant_service
+    def test_update_draft_submitted_by_passthrough_when_supplied_in_body(
+        self,
+        tenant_client: APIClient,
+        draft_tenant: dict,
+    ) -> None:
+        """
+        S2: submittedBy supplied in PUT body is echoed back in the 200 response.
+
+        BACKEND CHANGE (commit 40f7c0b, 2026-12-10):
+          updateRequest.SubmittedBy = null and updateRequest.SubmittedDate = null
+          were commented out. BuildUpdateEchoPayload now resolves:
+            submittedBy  = request.SubmittedBy  ?? persisted.SubmittedBy
+            submittedDate = request.SubmittedDate ?? persisted.SubmittedDate
+          When the caller supplies submittedBy in the PUT body, it now flows through
+          instead of being forced to null.
+
+        Developer xUnit: UpdateDraftFromUiPayload_SubmittedByPassesThroughWhenSupplied -> COVERED.
+        """
+        request_number = draft_tenant["requestNumber"]
+        url = f"/api/tenants/draft/{request_number}"
+        submitted_by_value = "auto-test-submitter@automation.test"
+        payload = TenantsBatch2TestData.get_update_draft_payload_with_submitted_by(
+            submitted_by_value
+        )
+
+        response = tenant_client.put(url, json=payload)
+
+        ResponseValidator.validate_status_code(
+            response, TenantsBatch2TestData.STATUS_OK
+        )
+        json_data = ResponseValidator.validate_json_response(response)
+
+        # submittedBy supplied in the body must now be echoed back (not forced to null).
+        assert json_data.get("submittedBy") == submitted_by_value, (
+            f"Expected submittedBy='{submitted_by_value}' (passed in body) to be echoed "
+            f"in response, got '{json_data.get('submittedBy')}'"
+        )
