@@ -402,8 +402,8 @@ jobs:
           PR_LABEL: ${{ needs.run-tests.outputs.pr-label }}
         run: |
           if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then
-            echo "⚠️  TEAMS_WEBHOOK_URL not set — skipping Teams notification."
-            echo "    Add it at: Settings → Secrets and variables → Actions → New repository secret"
+            echo "TEAMS_WEBHOOK_URL not set — skipping Teams notification."
+            echo "Add it at: Settings -> Secrets and variables -> Actions -> New repository secret"
             exit 0
           fi
 
@@ -414,15 +414,15 @@ jobs:
           # Short commit SHA
           SHORT_SHA=$(echo "$COMMIT" | cut -c1-8)
 
-          # Validation status with icon
+          # Validation status (no emojis)
           if [ "$VALIDATION" = "passed" ]; then
-            VALIDATION_DISPLAY="✅ passed"
+            VALIDATION_DISPLAY="passed"
             HEADER_STYLE="good"
           elif [ "$VALIDATION" = "failed" ]; then
-            VALIDATION_DISPLAY="❌ failed"
+            VALIDATION_DISPLAY="failed"
             HEADER_STYLE="attention"
           else
-            VALIDATION_DISPLAY="⚠️ no tests run"
+            VALIDATION_DISPLAY="no tests run"
             HEADER_STYLE="warning"
           fi
 
@@ -438,20 +438,13 @@ jobs:
             REPORT_BTN_URL="$RUN_URL"
           fi
 
-          # Build Adaptive Card — matches the QA AI suite execution result screenshot:
-          #   Header container (colour-coded), FactSet, Run + Report buttons
+          # Build compact Adaptive Card — colour-coded header + single summary line + buttons
           PAYLOAD=$(jq -n \
             --arg update_date    "$UPDATE_DATE"         \
             --arg header_style   "$HEADER_STYLE"        \
             --arg branch         "$BRANCH"              \
-            --arg pr_label       "$PR_LABEL"            \
-            --arg commit         "$SHORT_SHA"           \
-            --arg actor          "$ACTOR"               \
-            --arg tester         "$TESTER_SLUG"         \
             --arg validation     "$VALIDATION_DISPLAY"  \
             --arg results        "$RESULTS"             \
-            --arg ai_failed      "$AI_FAILED"           \
-            --arg ai_files       "$AI_FILES"            \
             --arg run_url        "$RUN_URL"             \
             --arg report_url     "$REPORT_BTN_URL"      \
             '{
@@ -468,37 +461,29 @@ jobs:
                       "style": $header_style,
                       "items": [{
                         "type":   "TextBlock",
-                        "text":   ("QA AI - suite execution result (qa) — " + $update_date),
+                        "text":   ("QA AI test maintenance result (" + $update_date + ")"),
                         "weight": "Bolder",
-                        "size":   "Large",
+                        "size":   "Medium",
                         "wrap":   true
                       }]
                     },
                     {
-                      "type":    "FactSet",
-                      "spacing": "Medium",
-                      "facts": [
-                        { "title": "Branch:",                        "value": $branch     },
-                        { "title": "Pull request:",                  "value": $pr_label   },
-                        { "title": "Commit:",                        "value": $commit     },
-                        { "title": "Pushed by (QA):",               "value": $actor      },
-                        { "title": "Developer change:",              "value": ($tester + " — AI-modified test push") },
-                        { "title": "Validation:",                    "value": $validation },
-                        { "title": "Results:",                       "value": $results    },
-                        { "title": "Failures in AI-modified tests:", "value": $ai_failed  },
-                        { "title": "AI-modified files:",             "value": $ai_files   }
-                      ]
+                      "type":     "TextBlock",
+                      "text":     ($branch + " | " + $validation + " | " + $results),
+                      "wrap":     true,
+                      "spacing":  "Small",
+                      "isSubtle": true
                     }
                   ],
                   "actions": [
                     {
                       "type":  "Action.OpenUrl",
-                      "title": "Run",
+                      "title": "View Run",
                       "url":   $run_url
                     },
                     {
                       "type":  "Action.OpenUrl",
-                      "title": "Report",
+                      "title": "View Report",
                       "url":   $report_url
                     }
                   ]
@@ -506,7 +491,7 @@ jobs:
               }]
             }')
 
-          echo "📤 Sending Teams notification for branch: $BRANCH"
+          echo "Sending Teams notification for branch: $BRANCH"
           RESPONSE=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-Type: application/json' \
             -d "$PAYLOAD" \
@@ -517,7 +502,7 @@ jobs:
 
           # Power Automate webhooks return 202; standard webhooks return 200
           if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "202" ]; then
-            echo "✅ Teams notification sent successfully (HTTP $HTTP_CODE)"
+            echo "Teams notification sent successfully (HTTP $HTTP_CODE)"
           else
-            echo "⚠️  Teams notification may have failed (HTTP $HTTP_CODE) — Response: $BODY"
+            echo "Teams notification may have failed (HTTP $HTTP_CODE) — Response: $BODY"
           fi
