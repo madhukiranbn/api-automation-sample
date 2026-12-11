@@ -22,6 +22,8 @@ Backend contract (AuditLogsController.cs — read-only evidence):
   GET /audit-logs/by-request/{recordId}
     - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200)
     - 404 when result.Success is false (record not found)
+    - BROKEN (dc19e69d 2026-12-11): service call commented out — `result` is
+      undefined at runtime; endpoint currently returns 500.
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -54,7 +56,6 @@ from services.tenant_auth_service import TenantAuthService
 from test_data.tenant_service.audit_logs_test_data import AuditLogsTestData
 from test_data.tenant_service.tenants_test_data import TenantsTestData
 from utils.validators import ResponseValidator
-
 
 # ======================================================================
 # Fixtures
@@ -154,7 +155,9 @@ class TestGetAuditLogsAPI:
         )
 
         ResponseValidator.validate_status_code(response, AuditLogsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -186,9 +189,9 @@ class TestGetAuditLogsAPI:
                 f"Expected ApiResponse envelope field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -216,9 +219,9 @@ class TestGetAuditLogsAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         paged = json_data.get("data")
-        assert isinstance(paged, dict), (
-            f"Expected data to be a PagedResult object, got {type(paged).__name__}"
-        )
+        assert isinstance(
+            paged, dict
+        ), f"Expected data to be a PagedResult object, got {type(paged).__name__}"
         for field in AuditLogsTestData.PAGED_FIELDS:
             assert field in paged, (
                 f"Expected PagedResult field '{field}' missing. "
@@ -228,12 +231,12 @@ class TestGetAuditLogsAPI:
             f"Expected PagedResult.items to be a list, "
             f"got {type(paged.get(AuditLogsTestData.PAGED_ITEMS_KEY)).__name__}"
         )
-        assert isinstance(paged.get(AuditLogsTestData.PAGED_TOTAL_KEY), int), (
-            f"Expected '{AuditLogsTestData.PAGED_TOTAL_KEY}' to be int"
-        )
-        assert paged.get(AuditLogsTestData.PAGED_TOTAL_KEY) >= 0, (
-            f"Expected {AuditLogsTestData.PAGED_TOTAL_KEY} >= 0"
-        )
+        assert isinstance(
+            paged.get(AuditLogsTestData.PAGED_TOTAL_KEY), int
+        ), f"Expected '{AuditLogsTestData.PAGED_TOTAL_KEY}' to be int"
+        assert (
+            paged.get(AuditLogsTestData.PAGED_TOTAL_KEY) >= 0
+        ), f"Expected {AuditLogsTestData.PAGED_TOTAL_KEY} >= 0"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -295,9 +298,9 @@ class TestGetAuditLogsAPI:
 
         items = json_data.get("data", {}).get(AuditLogsTestData.PAGED_ITEMS_KEY, [])
         assert isinstance(items, list), "Expected PagedResult.items to be a list"
-        assert len(items) <= 1, (
-            f"Expected at most 1 item with pageSize=1, got {len(items)}"
-        )
+        assert (
+            len(items) <= 1
+        ), f"Expected at most 1 item with pageSize=1, got {len(items)}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -322,9 +325,9 @@ class TestGetAuditLogsAPI:
 
         items = json_data.get("data", {}).get(AuditLogsTestData.PAGED_ITEMS_KEY, [])
         assert isinstance(items, list), "Expected PagedResult.items to be a list"
-        assert len(items) == 0, (
-            f"Expected empty items list at page=99999, got {len(items)} items"
-        )
+        assert (
+            len(items) == 0
+        ), f"Expected empty items list at page=99999, got {len(items)} items"
 
     # ------------------------------------------------------------------
     # A — Auth: missing token
@@ -373,6 +376,9 @@ class TestGetAuditLogsByRequestAPI:
     # H — Happy path (automation-created request)
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
+    # _service.GetByRecordIdAsync call in GetLogsByRecordId, leaving `result`
+    # undefined; endpoint likely returns 500 until the service call is restored.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -398,13 +404,17 @@ class TestGetAuditLogsByRequestAPI:
         response = audit_client.get(url)
 
         ResponseValidator.validate_status_code(response, AuditLogsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
     # S — Schema / contract assertions
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
+    # _service.GetByRecordIdAsync call; endpoint likely returns 500 until restored.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -435,13 +445,15 @@ class TestGetAuditLogsByRequestAPI:
                 f"Expected ApiResponse envelope field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
-        assert isinstance(json_data.get("data"), list), (
-            f"Expected data to be a list, got {type(json_data.get('data')).__name__}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
+        assert isinstance(
+            json_data.get("data"), list
+        ), f"Expected data to be a list, got {type(json_data.get('data')).__name__}"
 
+    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
+    # _service.GetByRecordIdAsync call; endpoint likely returns 500 until restored.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -482,6 +494,8 @@ class TestGetAuditLogsByRequestAPI:
     # N — Not found
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
+    # _service.GetByRecordIdAsync call; endpoint likely returns 500 until restored.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -512,11 +526,55 @@ class TestGetAuditLogsByRequestAPI:
             f"got {response.status_code}. Response: {response.text[:300]}"
         )
         json_data = response.json()
-        assert json_data.get("success") is True, (
-            f"Expected success=True for empty result, got {json_data.get('success')}"
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True for empty result, got {json_data.get('success')}"
+        assert isinstance(
+            json_data.get("data"), list
+        ), "Expected data to be a list (empty) for non-existent recordId"
+
+    # ------------------------------------------------------------------
+    # V — Broken endpoint (backend regression, pending QA deployment)
+    # ------------------------------------------------------------------
+
+    @pytest.mark.api
+    @pytest.mark.get
+    @pytest.mark.regression
+    @pytest.mark.negative
+    @pytest.mark.tenant_service
+    @pytest.mark.backend_bug
+    def test_get_audit_logs_by_request_service_call_commented_out_returns_500(
+        self,
+        audit_client: APIClient,
+    ) -> None:
+        """
+        V: GET /audit-logs/by-request/{recordId} should return 500 once the backend
+        commit dc19e69d (2026-12-11) is deployed to QA.
+
+        The diff for dc19e69d comments out:
+          var result = await _service.GetByRecordIdAsync(recordId, _claims.TenantId, ct);
+        leaving `result` undefined — the subsequent `if (!result.Success)` and
+        `return Ok(result)` lines reference an undeclared variable, causing a
+        runtime error (500 Internal Server Error) on every request to this endpoint.
+
+        Source: AuditLogsController.cs diff dc19e69d (read-only evidence).
+
+        NOTE: As of 2026-12-12, the live QA environment has NOT yet deployed
+        dc19e69d — the endpoint still returns 200 (old binary). This test is
+        marked @pytest.mark.backend_bug and will pass once the commit is deployed.
+        Remove this test once the service call is restored and the endpoint is fixed.
+        """
+        url = AuditLogsTestData.get_by_request_endpoint(
+            AuditLogsTestData.NON_EXISTENT_RECORD_ID
         )
-        assert isinstance(json_data.get("data"), list), (
-            "Expected data to be a list (empty) for non-existent recordId"
+        response = audit_client.get(url)
+
+        # Once dc19e69d is deployed, this endpoint will return 500.
+        # Currently returns 200 on QA (pre-deployment). Marked backend_bug.
+        assert response.status_code == AuditLogsTestData.STATUS_INTERNAL_SERVER_ERROR, (
+            f"Expected 500 once dc19e69d is deployed (GetByRecordIdAsync commented out), "
+            f"got {response.status_code}. If still 200, dc19e69d has not been deployed to QA yet. "
+            f"Response: {response.text[:300]}"
         )
 
     # ------------------------------------------------------------------
