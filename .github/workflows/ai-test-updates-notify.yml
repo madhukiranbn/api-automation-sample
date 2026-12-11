@@ -438,7 +438,12 @@ jobs:
             REPORT_BTN_URL="$RUN_URL"
           fi
 
-          # Build compact Adaptive Card — colour-coded header + single summary line + buttons
+          # Collect detail facts for the ShowCard body
+          AI_FILES_LABEL="${AI_FILES:-0} file(s) changed"
+          PR_LABEL_DISPLAY="${PR_LABEL:-none}"
+
+          # Build compact Adaptive Card — colour-coded header + single summary line +
+          # RUN (OpenUrl) + REPORT (ShowCard that expands details inline in Teams)
           PAYLOAD=$(jq -n \
             --arg update_date    "$UPDATE_DATE"         \
             --arg header_style   "$HEADER_STYLE"        \
@@ -447,6 +452,9 @@ jobs:
             --arg results        "$RESULTS"             \
             --arg run_url        "$RUN_URL"             \
             --arg report_url     "$REPORT_BTN_URL"      \
+            --arg ai_files       "$AI_FILES_LABEL"      \
+            --arg pr_label       "$PR_LABEL_DISPLAY"    \
+            --arg actor          "$TESTER_SLUG"         \
             '{
               "type": "message",
               "attachments": [{
@@ -478,13 +486,108 @@ jobs:
                   "actions": [
                     {
                       "type":  "Action.OpenUrl",
-                      "title": "View Run",
+                      "title": "Run",
                       "url":   $run_url
                     },
                     {
-                      "type":  "Action.OpenUrl",
-                      "title": "View Report",
-                      "url":   $report_url
+                      "type":  "Action.ShowCard",
+                      "title": "Report",
+                      "card": {
+                        "type": "AdaptiveCard",
+                        "body": [
+                          {
+                            "type":   "TextBlock",
+                            "text":   "Branch",
+                            "weight": "Bolder",
+                            "wrap":   true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type":    "TextBlock",
+                            "text":    $branch,
+                            "wrap":    true,
+                            "spacing": "None",
+                            "isSubtle": true
+                          },
+                          {
+                            "type":   "TextBlock",
+                            "text":   "Validation",
+                            "weight": "Bolder",
+                            "wrap":   true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type":    "TextBlock",
+                            "text":    $validation,
+                            "wrap":    true,
+                            "spacing": "None",
+                            "isSubtle": true
+                          },
+                          {
+                            "type":   "TextBlock",
+                            "text":   "Results",
+                            "weight": "Bolder",
+                            "wrap":   true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type":    "TextBlock",
+                            "text":    $results,
+                            "wrap":    true,
+                            "spacing": "None",
+                            "isSubtle": true
+                          },
+                          {
+                            "type":   "TextBlock",
+                            "text":   "AI files changed",
+                            "weight": "Bolder",
+                            "wrap":   true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type":    "TextBlock",
+                            "text":    $ai_files,
+                            "wrap":    true,
+                            "spacing": "None",
+                            "isSubtle": true
+                          },
+                          {
+                            "type":   "TextBlock",
+                            "text":   "Pull request",
+                            "weight": "Bolder",
+                            "wrap":   true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type":    "TextBlock",
+                            "text":    $pr_label,
+                            "wrap":    true,
+                            "spacing": "None",
+                            "isSubtle": true
+                          },
+                          {
+                            "type":   "TextBlock",
+                            "text":   "Actor",
+                            "weight": "Bolder",
+                            "wrap":   true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type":    "TextBlock",
+                            "text":    $actor,
+                            "wrap":    true,
+                            "spacing": "None",
+                            "isSubtle": true
+                          }
+                        ],
+                        "actions": [
+                          {
+                            "type":  "Action.OpenUrl",
+                            "title": "Full Report",
+                            "url":   $report_url
+                          }
+                        ]
+                      }
                     }
                   ]
                 }

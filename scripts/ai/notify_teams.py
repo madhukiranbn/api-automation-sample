@@ -2,20 +2,20 @@
 """Post an Adaptive Card to Teams. Env: TEAMS_WEBHOOK_URL. Never fails the pipeline.
 
 Usage:
-  # Default (detailed) — all body-file lines rendered as separate TextBlocks:
   notify_teams.py --title T --body-file F [--link "label=url" ...] [--env-file PATH]
 
-  # Compact — single-line summary card (title + one status line + buttons only):
-  notify_teams.py --title T --body-file F --compact [--link "label=url" ...]
+  --link flags become action buttons on the card.  The LAST --link whose label
+  contains "report" (case-insensitive) is rendered as an Action.ShowCard button
+  that expands the full body inline in Teams.  All other links become
+  Action.OpenUrl buttons.  If no link label contains "report", all links are
+  OpenUrl buttons and the full body is shown as a ShowCard on a generic
+  "Details" button appended automatically.
 
-  --compact  Send a minimal card: bold title + first non-empty line of body-file
-             as a single TextBlock + action buttons. Useful for local runs where
-             a wall-of-facts card is noisy. CI workflows omit --compact to keep
-             the full FactSet card.
+  --compact  Legacy flag: send a minimal card with only the first body line and
+             all links as OpenUrl buttons.  Kept for backwards compatibility.
 
 (body-file is plain text/markdown lines; build it in the workflow.)
-NOTE: uses the Adaptive-Card-in-attachments payload (Teams Workflows webhooks). If your existing
-notification step uses a different payload format, keep that format and just reuse the body text.
+NOTE: uses the Adaptive-Card-in-attachments payload (Teams Workflows webhooks).
 """
 
 import argparse
@@ -38,15 +38,13 @@ ap.add_argument(
     "--compact",
     action="store_true",
     default=False,
-    help="Send a minimal card: title + first non-empty body line + buttons only. "
-    "Recommended for local runs. CI workflows omit this flag to keep the full card.",
+    help="Legacy: send a minimal card — title + first non-empty body line + "
+    "all links as OpenUrl buttons only.  New callers should omit this flag.",
 )
 a = ap.parse_args()
 
 # Load .env so TEAMS_WEBHOOK_URL set in a local .env file is picked up when
-# the script is run locally. --env-file lets the caller point at any .env
-# (e.g. sample-api-automation/.env). Graceful no-op if python-dotenv is not
-# installed — CI runners set env vars directly via secrets.
+# the script is run locally.  Graceful no-op if python-dotenv is not installed.
 try:
     from dotenv import load_dotenv
 
@@ -59,14 +57,30 @@ if not url:
     print("TEAMS_WEBHOOK_URL not set; skipping notification.")
     sys.exit(0)
 
-# Read body lines once — used differently by compact vs detailed modes.
+# Read body lines once.
 body_lines = open(a.body_file, encoding="utf-8").read().splitlines()
 
+# ── Parse --link args ──────────────────────────────────────────────────────────
+# Each is "label=url".  Identify the report link (last one whose label contains
+# "report", case-insensitive) so it can become a ShowCard button.
+parsed_links = []
+for lnk in a.link:
+    label, _, href = lnk.partition("=")
+    if href:
+        parsed_links.append((label.strip(), href.strip()))
+
+report_link_idx = None
+for i, (label, _) in reversed(list(enumerate(parsed_links))):
+    if "report" in label.lower():
+        report_link_idx = i
+        break
+
+# ── Build card ─────────────────────────────────────────────────────────────────
+first_line = next((ln for ln in body_lines if ln.strip()), "")
+
 if a.compact:
-    # Compact card: bold title + first non-empty status line only.
-    # Keeps Teams notifications brief for local / ad-hoc runs.
-    first_line = next((ln for ln in body_lines if ln.strip()), "")
-    body = [
+    # Legacy compact mode: title + first line + all links as OpenUrl.
+    card_body = [
         {
             "type": "TextBlock",
             "text": a.title,
@@ -76,7 +90,7 @@ if a.compact:
         }
     ]
     if first_line:
-        body.append(
+        card_body.append(
             {
                 "type": "TextBlock",
                 "text": first_line,
@@ -85,10 +99,17 @@ if a.compact:
                 "isSubtle": True,
             }
         )
+    actions = [
+        {"type": "Action.OpenUrl", "title": label, "url": href}
+        for label, href in parsed_links
+    ]
+    mode_label = "compact (legacy)"
+
 else:
-    # Detailed card: title + every body line as its own TextBlock.
-    # Used by CI workflows for the full fact-set notification.
-    body = [
+    # Default mode: compact header + summary line + RUN (OpenUrl) + REPORT (ShowCard).
+    #
+    # Card body: bold title + first body line as a subtle summary.
+    card_body = [
         {
             "type": "TextBlock",
             "text": a.title,
@@ -97,20 +118,73 @@ else:
             "wrap": True,
         }
     ]
-    for line in body_lines:
-        body.append(
-            {"type": "TextBlock", "text": line or " ", "wrap": True, "spacing": "Small"}
+    if first_line:
+        card_body.append(
+            {
+                "type": "TextBlock",
+                "text": first_line,
+                "wrap": True,
+                "spacing": "Small",
+                "isSubtle": True,
+            }
         )
 
-actions = []
-for lnk in a.link:
-    label, _, href = lnk.partition("=")
-    if href:
-        actions.append({"type": "Action.OpenUrl", "title": label, "url": href})
+    # Build the ShowCard body from ALL body lines (each line → its own TextBlock).
+    show_card_body = []
+    for line in body_lines:
+        show_card_body.append(
+            {
+                "type": "TextBlock",
+                "text": line if line.strip() else " ",
+                "wrap": True,
+                "spacing": "Small",
+            }
+        )
 
-# Matches the existing repo notification: card v1.2, no external $schema
-# (Power Automate rejects it), contentUrl null.
-card = {"type": "AdaptiveCard", "version": "1.2", "body": body, "actions": actions}
+    # Build actions list.
+    actions = []
+    for i, (label, href) in enumerate(parsed_links):
+        if i == report_link_idx:
+            # This link becomes a ShowCard button — the URL is added as a
+            # "Full Report" OpenUrl button inside the expanded card.
+            actions.append(
+                {
+                    "type": "Action.ShowCard",
+                    "title": label,
+                    "card": {
+                        "type": "AdaptiveCard",
+                        "body": show_card_body,
+                        "actions": [
+                            {
+                                "type": "Action.OpenUrl",
+                                "title": "Full Report",
+                                "url": href,
+                            }
+                        ],
+                    },
+                }
+            )
+        else:
+            actions.append({"type": "Action.OpenUrl", "title": label, "url": href})
+
+    # If no report link was identified among the --link args, append a generic
+    # "Details" ShowCard button so the full body is always accessible.
+    if report_link_idx is None and body_lines:
+        actions.append(
+            {
+                "type": "Action.ShowCard",
+                "title": "Details",
+                "card": {
+                    "type": "AdaptiveCard",
+                    "body": show_card_body,
+                },
+            }
+        )
+
+    mode_label = "compact+ShowCard"
+
+# ── Assemble and send payload ──────────────────────────────────────────────────
+card = {"type": "AdaptiveCard", "version": "1.2", "body": card_body, "actions": actions}
 payload = {
     "type": "message",
     "attachments": [
@@ -122,7 +196,6 @@ payload = {
     ],
 }
 
-mode_label = "compact" if a.compact else "detailed"
 try:
     req = urllib.request.Request(
         url,
