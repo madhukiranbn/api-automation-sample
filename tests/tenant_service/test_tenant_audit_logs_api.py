@@ -22,8 +22,9 @@ Backend contract (AuditLogsController.cs — read-only evidence):
   GET /audit-logs/by-request/{recordId}
     - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200)
     - 404 when result.Success is false (record not found)
-    - BROKEN (dc19e69d 2026-12-11): service call commented out — `result` is
-      undefined at runtime; endpoint currently returns 500.
+    - FIXED (29ae38ca 2026-12-11): namespace and private fields (_service, _claims)
+      restored — endpoint is functional again (dc19e69d had broken it by commenting
+      out the namespace declaration and the two private field declarations).
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -376,9 +377,10 @@ class TestGetAuditLogsByRequestAPI:
     # H — Happy path (automation-created request)
     # ------------------------------------------------------------------
 
-    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
-    # _service.GetByRecordIdAsync call in GetLogsByRecordId, leaving `result`
-    # undefined; endpoint likely returns 500 until the service call is restored.
+    # TODO(AI): previously flagged obsolete due to dc19e69d (2026-12-11) breaking
+    # AuditLogsController by commenting out the namespace and private fields.
+    # 29ae38ca (2026-12-11) restores the namespace and _service/_claims fields —
+    # endpoint is functional again; this test is expected to pass once deployed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -413,8 +415,10 @@ class TestGetAuditLogsByRequestAPI:
     # S — Schema / contract assertions
     # ------------------------------------------------------------------
 
-    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
-    # _service.GetByRecordIdAsync call; endpoint likely returns 500 until restored.
+    # TODO(AI): previously flagged obsolete due to dc19e69d (2026-12-11) breaking
+    # AuditLogsController by commenting out the namespace and private fields.
+    # 29ae38ca (2026-12-11) restores the namespace and _service/_claims fields —
+    # endpoint is functional again; this test is expected to pass once deployed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -452,8 +456,10 @@ class TestGetAuditLogsByRequestAPI:
             json_data.get("data"), list
         ), f"Expected data to be a list, got {type(json_data.get('data')).__name__}"
 
-    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
-    # _service.GetByRecordIdAsync call; endpoint likely returns 500 until restored.
+    # TODO(AI): previously flagged obsolete due to dc19e69d (2026-12-11) breaking
+    # AuditLogsController by commenting out the namespace and private fields.
+    # 29ae38ca (2026-12-11) restores the namespace and _service/_claims fields —
+    # endpoint is functional again; this test is expected to pass once deployed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -494,8 +500,10 @@ class TestGetAuditLogsByRequestAPI:
     # N — Not found
     # ------------------------------------------------------------------
 
-    # TODO(AI): possibly obsolete — dc19e69d (2026-12-11) commented out the
-    # _service.GetByRecordIdAsync call; endpoint likely returns 500 until restored.
+    # TODO(AI): previously flagged obsolete due to dc19e69d (2026-12-11) breaking
+    # AuditLogsController by commenting out the namespace and private fields.
+    # 29ae38ca (2026-12-11) restores the namespace and _service/_claims fields —
+    # endpoint is functional again; this test is expected to pass once deployed.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -537,6 +545,11 @@ class TestGetAuditLogsByRequestAPI:
     # V — Broken endpoint (backend regression, pending QA deployment)
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete — 29ae38ca (2026-12-11) restores the namespace
+    # and private fields (_service, _claims) in AuditLogsController, undoing the
+    # breakage introduced by dc19e69d. Once 29ae38ca is deployed to QA the
+    # endpoint will return 200 again, not 500. This test should be removed after
+    # QA confirms the fix is live and the by-request happy-path tests pass.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -562,7 +575,9 @@ class TestGetAuditLogsByRequestAPI:
         NOTE: As of 2026-12-12, the live QA environment has NOT yet deployed
         dc19e69d — the endpoint still returns 200 (old binary). This test is
         marked @pytest.mark.backend_bug and will pass once the commit is deployed.
-        Remove this test once the service call is restored and the endpoint is fixed.
+        UPDATED (29ae38ca 2026-12-11): the fix commit restores the namespace and
+        private fields, so once 29ae38ca is deployed this endpoint returns 200
+        and this test will fail. Remove after QA confirms the fix is live.
         """
         url = AuditLogsTestData.get_by_request_endpoint(
             AuditLogsTestData.NON_EXISTENT_RECORD_ID
@@ -570,10 +585,12 @@ class TestGetAuditLogsByRequestAPI:
         response = audit_client.get(url)
 
         # Once dc19e69d is deployed, this endpoint will return 500.
-        # Currently returns 200 on QA (pre-deployment). Marked backend_bug.
+        # Once 29ae38ca (the fix) is deployed, it will return 200 again.
+        # Currently returns 200 on QA (pre-deployment of either commit).
         assert response.status_code == AuditLogsTestData.STATUS_INTERNAL_SERVER_ERROR, (
             f"Expected 500 once dc19e69d is deployed (GetByRecordIdAsync commented out), "
             f"got {response.status_code}. If still 200, dc19e69d has not been deployed to QA yet. "
+            f"If 29ae38ca is already deployed, this test is obsolete — see TODO(AI) above. "
             f"Response: {response.text[:300]}"
         )
 
