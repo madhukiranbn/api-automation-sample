@@ -170,7 +170,7 @@ jobs:
           # Write the changed-files list for report.py
           mkdir -p out
           echo "$CHANGED" | grep -v '^$' > out/ai_changed_files.txt || true
-          AI_FILES=$(echo "$CHANGED" | grep -c 'tests/tenant_service/' || echo "0")
+          AI_FILES=$(printf '%s\n' "$CHANGED" | grep -c 'tests/tenant_service/' || true)
           echo "ai_files=$AI_FILES" >> "$GITHUB_OUTPUT"
           echo "Changed test files ($AI_FILES):"
           cat out/ai_changed_files.txt || echo "(none)"
