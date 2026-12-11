@@ -170,7 +170,7 @@ jobs:
           # Write the changed-files list for report.py
           mkdir -p out
           echo "$CHANGED" | grep -v '^$' > out/ai_changed_files.txt || true
-          AI_FILES=$(echo "$CHANGED" | grep -c 'tests/tenant_service/' || echo "0")
+          AI_FILES=$(printf '%s\n' "$CHANGED" | grep -c 'tests/tenant_service/' || true)
           echo "ai_files=$AI_FILES" >> "$GITHUB_OUTPUT"
           echo "Changed test files ($AI_FILES):"
           cat out/ai_changed_files.txt || echo "(none)"
@@ -373,6 +373,8 @@ jobs:
 
   # ───────────────────────────────────────────────────────────────────────────
   # Job 2 — Send Teams notification (waits for run-tests)
+  # Sends a single "QA AI - suite execution result (qa)" card with a FactSet
+  # showing all key metrics. No maintenance result card is sent from this job.
   # ───────────────────────────────────────────────────────────────────────────
   notify:
     name: Notify Teams
@@ -382,7 +384,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Send Teams notification
+      - name: Send Teams notification — QA AI suite execution result
         env:
           TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
           BRANCH: ${{ github.ref_name }}
@@ -407,29 +409,30 @@ jobs:
             exit 0
           fi
 
-          # Extract tester slug and date from branch name
+          # ── Derive display values from branch / env vars ─────────────────
+          # Tester slug = first path segment of branch (e.g. "madhu")
           TESTER_SLUG=$(echo "$BRANCH" | cut -d'/' -f1)
+          # Date extracted from branch name pattern */ai-test-updates-YYYY-MM-DD
           UPDATE_DATE=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1 || echo "unknown")
-
-          # Short commit SHA
+          # Short commit SHA (first 8 chars)
           SHORT_SHA=$(echo "$COMMIT" | cut -c1-8)
 
-          # Validation status (no emojis)
+          # ── Validation status with emoji and Adaptive Card container style ─
           if [ "$VALIDATION" = "passed" ]; then
-            VALIDATION_DISPLAY="passed"
+            VALIDATION_DISPLAY="✅ passed"
             HEADER_STYLE="good"
           elif [ "$VALIDATION" = "failed" ]; then
-            VALIDATION_DISPLAY="failed"
+            VALIDATION_DISPLAY="❌ failed"
             HEADER_STYLE="attention"
           else
-            VALIDATION_DISPLAY="no tests run"
+            VALIDATION_DISPLAY="⚠️ no tests run"
             HEADER_STYLE="warning"
           fi
 
-          # Results summary line
-          RESULTS="${TOTAL} tests, ${PASSED} passed, ${FAILED} failed"
+          # ── Results summary ───────────────────────────────────────────────
+          RESULTS="${TOTAL:-0} tests, ${PASSED:-0} passed, ${FAILED:-0} failed"
 
-          # Report button URL: prefer published report.md, fall back to artifact, then run
+          # ── Report button URL: published report.md → artifact → run page ──
           if [ -n "${REPORT_URL:-}" ]; then
             REPORT_BTN_URL="$REPORT_URL"
           elif [ -n "${ARTIFACT_URL:-}" ]; then
@@ -438,23 +441,34 @@ jobs:
             REPORT_BTN_URL="$RUN_URL"
           fi
 
-          # Collect detail facts for the ShowCard body
-          AI_FILES_LABEL="${AI_FILES:-0} file(s) changed"
+          # ── FactSet field values ──────────────────────────────────────────
           PR_LABEL_DISPLAY="${PR_LABEL:-none}"
+          AI_FILES_COUNT="${AI_FILES:-0}"
+          AI_FAILED_COUNT="${AI_FAILED:-0}"
+          DEV_CHANGE_LABEL="${TESTER_SLUG} — AI-modified test push"
 
-          # Build compact Adaptive Card — colour-coded header + single summary line +
-          # RUN (OpenUrl) + REPORT (ShowCard that expands details inline in Teams)
+          # ── Build Adaptive Card payload ───────────────────────────────────
+          # Card design:
+          #   • Colour-coded header container (good/warning/attention)
+          #   • Title: "QA AI - suite execution result (qa) — YYYY-MM-DD"
+          #   • FactSet with all key fields (Branch, Pull request, Commit,
+          #     Pushed by, Developer change, Validation, Results,
+          #     Failures in AI-modified tests, AI-modified files)
+          #   • Action buttons: Run (OpenUrl) + Report (OpenUrl)
           PAYLOAD=$(jq -n \
             --arg update_date    "$UPDATE_DATE"         \
             --arg header_style   "$HEADER_STYLE"        \
             --arg branch         "$BRANCH"              \
+            --arg pr_label       "$PR_LABEL_DISPLAY"    \
+            --arg short_sha      "$SHORT_SHA"           \
+            --arg actor          "$TESTER_SLUG"         \
+            --arg dev_change     "$DEV_CHANGE_LABEL"    \
             --arg validation     "$VALIDATION_DISPLAY"  \
             --arg results        "$RESULTS"             \
+            --arg ai_failed      "$AI_FAILED_COUNT"     \
+            --arg ai_files       "$AI_FILES_COUNT"      \
             --arg run_url        "$RUN_URL"             \
             --arg report_url     "$REPORT_BTN_URL"      \
-            --arg ai_files       "$AI_FILES_LABEL"      \
-            --arg pr_label       "$PR_LABEL_DISPLAY"    \
-            --arg actor          "$TESTER_SLUG"         \
             '{
               "type": "message",
               "attachments": [{
@@ -469,18 +483,26 @@ jobs:
                       "style": $header_style,
                       "items": [{
                         "type":   "TextBlock",
-                        "text":   ("QA AI test maintenance result (" + $update_date + ")"),
+                        "text":   ("QA AI - suite execution result (qa) \u2014 " + $update_date),
                         "weight": "Bolder",
                         "size":   "Medium",
                         "wrap":   true
                       }]
                     },
                     {
-                      "type":     "TextBlock",
-                      "text":     ($branch + " | " + $validation + " | " + $results),
-                      "wrap":     true,
-                      "spacing":  "Small",
-                      "isSubtle": true
+                      "type":    "FactSet",
+                      "spacing": "Medium",
+                      "facts": [
+                        { "title": "Branch:",                        "value": $branch      },
+                        { "title": "Pull request:",                  "value": $pr_label    },
+                        { "title": "Commit:",                        "value": $short_sha   },
+                        { "title": "Pushed by (QA):",                "value": $actor       },
+                        { "title": "Developer change:",              "value": $dev_change  },
+                        { "title": "Validation:",                    "value": $validation  },
+                        { "title": "Results:",                       "value": $results     },
+                        { "title": "Failures in AI-modified tests:", "value": $ai_failed   },
+                        { "title": "AI-modified files:",             "value": $ai_files    }
+                      ]
                     }
                   ],
                   "actions": [
@@ -490,111 +512,16 @@ jobs:
                       "url":   $run_url
                     },
                     {
-                      "type":  "Action.ShowCard",
+                      "type":  "Action.OpenUrl",
                       "title": "Report",
-                      "card": {
-                        "type": "AdaptiveCard",
-                        "body": [
-                          {
-                            "type":   "TextBlock",
-                            "text":   "Branch",
-                            "weight": "Bolder",
-                            "wrap":   true,
-                            "spacing": "Small"
-                          },
-                          {
-                            "type":    "TextBlock",
-                            "text":    $branch,
-                            "wrap":    true,
-                            "spacing": "None",
-                            "isSubtle": true
-                          },
-                          {
-                            "type":   "TextBlock",
-                            "text":   "Validation",
-                            "weight": "Bolder",
-                            "wrap":   true,
-                            "spacing": "Small"
-                          },
-                          {
-                            "type":    "TextBlock",
-                            "text":    $validation,
-                            "wrap":    true,
-                            "spacing": "None",
-                            "isSubtle": true
-                          },
-                          {
-                            "type":   "TextBlock",
-                            "text":   "Results",
-                            "weight": "Bolder",
-                            "wrap":   true,
-                            "spacing": "Small"
-                          },
-                          {
-                            "type":    "TextBlock",
-                            "text":    $results,
-                            "wrap":    true,
-                            "spacing": "None",
-                            "isSubtle": true
-                          },
-                          {
-                            "type":   "TextBlock",
-                            "text":   "AI files changed",
-                            "weight": "Bolder",
-                            "wrap":   true,
-                            "spacing": "Small"
-                          },
-                          {
-                            "type":    "TextBlock",
-                            "text":    $ai_files,
-                            "wrap":    true,
-                            "spacing": "None",
-                            "isSubtle": true
-                          },
-                          {
-                            "type":   "TextBlock",
-                            "text":   "Pull request",
-                            "weight": "Bolder",
-                            "wrap":   true,
-                            "spacing": "Small"
-                          },
-                          {
-                            "type":    "TextBlock",
-                            "text":    $pr_label,
-                            "wrap":    true,
-                            "spacing": "None",
-                            "isSubtle": true
-                          },
-                          {
-                            "type":   "TextBlock",
-                            "text":   "Actor",
-                            "weight": "Bolder",
-                            "wrap":   true,
-                            "spacing": "Small"
-                          },
-                          {
-                            "type":    "TextBlock",
-                            "text":    $actor,
-                            "wrap":    true,
-                            "spacing": "None",
-                            "isSubtle": true
-                          }
-                        ],
-                        "actions": [
-                          {
-                            "type":  "Action.OpenUrl",
-                            "title": "Full Report",
-                            "url":   $report_url
-                          }
-                        ]
-                      }
+                      "url":   $report_url
                     }
                   ]
                 }
               }]
             }')
 
-          echo "Sending Teams notification for branch: $BRANCH"
+          echo "Sending Teams notification — QA AI suite execution result for branch: $BRANCH"
           RESPONSE=$(curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-Type: application/json' \
             -d "$PAYLOAD" \
