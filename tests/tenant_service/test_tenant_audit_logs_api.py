@@ -20,8 +20,11 @@ Backend contract (AuditLogsController.cs — read-only evidence):
     - Scoped to current tenant via _claims.TenantId
     - Empty data list is valid (no seed assumption)
   GET /audit-logs/by-request/{recordId}
-    - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200)
+    - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200) on success
     - 404 when result.Success is false (record not found)
+    - FIXED (commit 49b6a03): return Ok(result) was previously commented out;
+      now restored — controller now correctly returns 200 on success.
+      CONTRACT_DRIFT between controller code and deployed behaviour is resolved.
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -54,7 +57,6 @@ from services.tenant_auth_service import TenantAuthService
 from test_data.tenant_service.audit_logs_test_data import AuditLogsTestData
 from test_data.tenant_service.tenants_test_data import TenantsTestData
 from utils.validators import ResponseValidator
-
 
 # ======================================================================
 # Fixtures
@@ -154,7 +156,9 @@ class TestGetAuditLogsAPI:
         )
 
         ResponseValidator.validate_status_code(response, AuditLogsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -186,9 +190,9 @@ class TestGetAuditLogsAPI:
                 f"Expected ApiResponse envelope field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -216,9 +220,9 @@ class TestGetAuditLogsAPI:
         json_data = ResponseValidator.validate_json_response(response)
 
         paged = json_data.get("data")
-        assert isinstance(paged, dict), (
-            f"Expected data to be a PagedResult object, got {type(paged).__name__}"
-        )
+        assert isinstance(
+            paged, dict
+        ), f"Expected data to be a PagedResult object, got {type(paged).__name__}"
         for field in AuditLogsTestData.PAGED_FIELDS:
             assert field in paged, (
                 f"Expected PagedResult field '{field}' missing. "
@@ -228,12 +232,12 @@ class TestGetAuditLogsAPI:
             f"Expected PagedResult.items to be a list, "
             f"got {type(paged.get(AuditLogsTestData.PAGED_ITEMS_KEY)).__name__}"
         )
-        assert isinstance(paged.get(AuditLogsTestData.PAGED_TOTAL_KEY), int), (
-            f"Expected '{AuditLogsTestData.PAGED_TOTAL_KEY}' to be int"
-        )
-        assert paged.get(AuditLogsTestData.PAGED_TOTAL_KEY) >= 0, (
-            f"Expected {AuditLogsTestData.PAGED_TOTAL_KEY} >= 0"
-        )
+        assert isinstance(
+            paged.get(AuditLogsTestData.PAGED_TOTAL_KEY), int
+        ), f"Expected '{AuditLogsTestData.PAGED_TOTAL_KEY}' to be int"
+        assert (
+            paged.get(AuditLogsTestData.PAGED_TOTAL_KEY) >= 0
+        ), f"Expected {AuditLogsTestData.PAGED_TOTAL_KEY} >= 0"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -295,9 +299,9 @@ class TestGetAuditLogsAPI:
 
         items = json_data.get("data", {}).get(AuditLogsTestData.PAGED_ITEMS_KEY, [])
         assert isinstance(items, list), "Expected PagedResult.items to be a list"
-        assert len(items) <= 1, (
-            f"Expected at most 1 item with pageSize=1, got {len(items)}"
-        )
+        assert (
+            len(items) <= 1
+        ), f"Expected at most 1 item with pageSize=1, got {len(items)}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -322,9 +326,9 @@ class TestGetAuditLogsAPI:
 
         items = json_data.get("data", {}).get(AuditLogsTestData.PAGED_ITEMS_KEY, [])
         assert isinstance(items, list), "Expected PagedResult.items to be a list"
-        assert len(items) == 0, (
-            f"Expected empty items list at page=99999, got {len(items)} items"
-        )
+        assert (
+            len(items) == 0
+        ), f"Expected empty items list at page=99999, got {len(items)} items"
 
     # ------------------------------------------------------------------
     # A — Auth: missing token
@@ -398,7 +402,9 @@ class TestGetAuditLogsByRequestAPI:
         response = audit_client.get(url)
 
         ResponseValidator.validate_status_code(response, AuditLogsTestData.STATUS_OK)
-        ResponseValidator.validate_response_time(response, performance_threshold_standard)
+        ResponseValidator.validate_response_time(
+            response, performance_threshold_standard
+        )
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
@@ -435,12 +441,12 @@ class TestGetAuditLogsByRequestAPI:
                 f"Expected ApiResponse envelope field '{field}' missing. "
                 f"Keys: {list(json_data.keys())}"
             )
-        assert json_data.get("success") is True, (
-            f"Expected success=True, got {json_data.get('success')}"
-        )
-        assert isinstance(json_data.get("data"), list), (
-            f"Expected data to be a list, got {type(json_data.get('data')).__name__}"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True, got {json_data.get('success')}"
+        assert isinstance(
+            json_data.get("data"), list
+        ), f"Expected data to be a list, got {type(json_data.get('data')).__name__}"
 
     @pytest.mark.api
     @pytest.mark.get
@@ -494,10 +500,13 @@ class TestGetAuditLogsByRequestAPI:
         N: GET /audit-logs/by-request/{recordId} with a non-existent recordId
         returns 200 with an empty list.
 
-        CONTRACT_DRIFT: Controller code says NotFound when result.Success is false,
-        but the deployed QA service returns 200 with success=True and data=[] for
-        any recordId that has no audit entries (idempotent/empty-result behavior).
-        Source: QA probe 2026-10-09 — actual response:
+        Source: AuditLogsController.GetLogsByRecordId (commit 49b6a03 — return Ok
+        restored). The service returns success=True with data=[] when no audit
+        entries exist for the given recordId (idempotent/empty-result behaviour).
+        CONTRACT_DRIFT RESOLVED (2026-12-10): controller now explicitly returns
+        Ok(result) on success; deployed behaviour (200 + empty list) now matches
+        the controller code.
+        Prior note (QA probe 2026-10-09):
           {"success":true,"data":[],"message":null,"errorCode":null}
         """
         url = AuditLogsTestData.get_by_request_endpoint(
@@ -505,19 +514,19 @@ class TestGetAuditLogsByRequestAPI:
         )
         response = audit_client.get(url)
 
-        # CONTRACT_DRIFT: deployed API is idempotent — returns 200 + empty list
-        # (not 404 as the controller code suggests for result.Success=false)
+        # Contract: return Ok(result) — 200 with success=True and data=[] for
+        # a recordId that has no audit entries (controller fix: commit 49b6a03).
         assert response.status_code == AuditLogsTestData.STATUS_OK, (
-            f"Expected 200 for non-existent recordId (idempotent), "
+            f"Expected 200 for non-existent recordId (empty-result), "
             f"got {response.status_code}. Response: {response.text[:300]}"
         )
         json_data = response.json()
-        assert json_data.get("success") is True, (
-            f"Expected success=True for empty result, got {json_data.get('success')}"
-        )
-        assert isinstance(json_data.get("data"), list), (
-            "Expected data to be a list (empty) for non-existent recordId"
-        )
+        assert (
+            json_data.get("success") is True
+        ), f"Expected success=True for empty result, got {json_data.get('success')}"
+        assert isinstance(
+            json_data.get("data"), list
+        ), "Expected data to be a list (empty) for non-existent recordId"
 
     # ------------------------------------------------------------------
     # A — Auth: missing token

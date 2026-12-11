@@ -1,13 +1,16 @@
 """
-Test data for Tenant Onboarding Service - ProvisioningStatus GET endpoint.
+Test data for Tenant Onboarding Service - ProvisioningStatus endpoints.
 
 Batch 4 KEY covered by this module:
   tenant|GET|/api/tenant-onboarding/requests/{requestNumber}/provisioning-status
+  tenant|POST|/api/tenant-onboarding/requests/{requestNumber}/provisioning-status
 
 Swagger: https://pickpro-tenant-onboarding-service-qa.azurewebsites.net/swagger/v1/swagger.json
-Controller: TenantOnboarding.API/Controllers/ProvisioningStatusController.cs (READ ONLY)
+Controller: TenantOnboarding.API/Controllers/ProvisioningStatusController.cs
 Route: api/tenant-onboarding/requests/{requestNumber}/provisioning-status
-Auth: [Authorize] on the GET action (standard JWT bearer, same as UI endpoints)
+Auth (GET):  [Authorize] — standard JWT bearer (same as UI endpoints)
+Auth (POST): [AllowAnonymous] — validated via X-Callback-Token request header
+             (pipeline cannot supply a user JWT; uses a pre-shared secret)
 Owner: piyush-dev
 Branch: piyush-dev
 Batch: 4
@@ -20,6 +23,16 @@ Backend contract (GetProvisioningStatus — read-only evidence):
   onboarding request. It does NOT trigger provisioning. A freshly created
   (Draft) request is a valid, existing request, so the happy path is safely
   executable without any external provisioning / GitHub Actions / Terraform.
+
+Backend contract (RecordProvisioningStatus — POST callback endpoint):
+  POST accepts the auto-provisioning outcome from the GitHub Actions pipeline.
+  Auth: X-Callback-Token header (pre-shared secret; [AllowAnonymous] on the action).
+  Returns 200 OK when the status is recorded.
+  Returns 400 Bad Request when the status value is not recognised (INVALID_STATUS).
+  Returns 401 Unauthorized when X-Callback-Token is missing or invalid.
+  Returns 404 Not Found when the request number is not recognised (NOT_FOUND).
+
+  Service call restored in commit 1ea47e1a — RecordAsync is now active.
 
 ProvisioningStatusResponse fields (read-only DTO evidence):
   requestNumber (str, required)
@@ -41,10 +54,10 @@ NO provisioning is triggered.
 
 
 class ProvisioningStatusTestData:
-    """Test data constants for the ProvisioningStatus GET endpoint."""
+    """Test data constants for the ProvisioningStatus GET and POST (callback) endpoints."""
 
     # ------------------------------------------------------------------
-    # Endpoint
+    # Endpoint (shared by GET and POST — same path, different verbs)
     # ------------------------------------------------------------------
     ENDPOINT_PROVISIONING_STATUS = (
         "/api/tenant-onboarding/requests/{requestNumber}/provisioning-status"
@@ -54,6 +67,7 @@ class ProvisioningStatusTestData:
     # HTTP status codes (from Swagger contract + controller evidence)
     # ------------------------------------------------------------------
     STATUS_OK = 200
+    STATUS_BAD_REQUEST = 400
     STATUS_UNAUTHORIZED = 401
     STATUS_FORBIDDEN = 403
     STATUS_NOT_FOUND = 404
@@ -80,7 +94,27 @@ class ProvisioningStatusTestData:
     NON_EXISTENT_REQUEST_NUMBER = "REQ-AUTO-PROVSTATUS-NONEXISTENT-99999"
 
     # ------------------------------------------------------------------
-    # Endpoint builder
+    # POST callback: X-Callback-Token header name
+    # Source: ProvisioningStatusController.CallbackTokenHeader (read-only evidence).
+    # ------------------------------------------------------------------
+    CALLBACK_TOKEN_HEADER = "X-Callback-Token"
+
+    # ------------------------------------------------------------------
+    # POST callback: known valid status values
+    # Source: ProvisioningStatusController / IProvisioningStatusService contract.
+    # ------------------------------------------------------------------
+    CALLBACK_STATUS_SUCCESS = "success"
+    CALLBACK_STATUS_FAILED = "failed"
+    CALLBACK_STATUS_INVALID = "INVALID_STATUS_VALUE_FOR_TESTING"
+
+    # ------------------------------------------------------------------
+    # POST callback: error codes returned in ApiResponse.errorCode
+    # ------------------------------------------------------------------
+    ERROR_CODE_NOT_FOUND = "NOT_FOUND"
+    ERROR_CODE_INVALID_STATUS = "INVALID_STATUS"
+
+    # ------------------------------------------------------------------
+    # Endpoint builders
     # ------------------------------------------------------------------
 
     @staticmethod
@@ -89,3 +123,30 @@ class ProvisioningStatusTestData:
         return ProvisioningStatusTestData.ENDPOINT_PROVISIONING_STATUS.format(
             requestNumber=request_number
         )
+
+    @staticmethod
+    def get_record_provisioning_status_endpoint(request_number: str) -> str:
+        """Build the provisioning-status POST (callback) endpoint for a given requestNumber."""
+        return ProvisioningStatusTestData.ENDPOINT_PROVISIONING_STATUS.format(
+            requestNumber=request_number
+        )
+
+    @staticmethod
+    def get_callback_payload(
+        request_number: str,
+        status: str = "success",
+        message: str = "Provisioning completed successfully.",
+    ) -> dict:
+        """
+        Build a minimal ProvisioningStatusCallbackRequest payload.
+
+        Source: ProvisioningStatusCallbackRequest DTO
+        (RequestNumber, Status, Message, Extra1/2/3 optional).
+        The route-parameter requestNumber is authoritative; the body value
+        is included for completeness per the controller's normalisation logic.
+        """
+        return {
+            "requestNumber": request_number,
+            "status": status,
+            "message": message,
+        }

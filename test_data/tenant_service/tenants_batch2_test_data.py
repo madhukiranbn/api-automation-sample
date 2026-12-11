@@ -196,3 +196,43 @@ class TenantsBatch2TestData:
             "additionalReason": None,
             "notes": "Cancelled by automation test lifecycle",
         }
+
+    @staticmethod
+    def get_update_draft_payload_with_status(status: str) -> dict:
+        """
+        Return a CreateTenantOnboardingRequest payload for PUT /draft/{id} that
+        explicitly includes the status field.
+
+        BACKEND CHANGE (commit 40f7c0b, 2026-12-10):
+          updateRequest.Status = "Draft" was commented out in UpdateDraftFromUiPayload.
+          The echo response now resolves status as request.Status ?? persisted.OnboardingStatusCode.
+          This builder supplies status so the passthrough behaviour can be asserted.
+        """
+        updated_name = f"Auto Draft Updated {TenantsBatch2TestData.unique_code()}"
+        return {
+            "tenantName": updated_name,
+            "legalName": updated_name,
+            "status": status,
+            "onboardingNotes": "Draft updated by automation test (status passthrough)",
+        }
+
+    @staticmethod
+    def get_update_draft_payload_with_submitted_by(submitted_by: str) -> dict:
+        """
+        Return a CreateTenantOnboardingRequest payload for PUT /draft/{id} that
+        explicitly includes the submittedBy field.
+
+        BACKEND CHANGE (commit 40f7c0b, 2026-12-10):
+          updateRequest.SubmittedBy = null and updateRequest.SubmittedDate = null were
+          commented out in UpdateDraftFromUiPayload. The echo response now resolves:
+            submittedBy   = request.SubmittedBy  ?? persisted.SubmittedBy
+            submittedDate = request.SubmittedDate ?? persisted.SubmittedDate
+          This builder supplies submittedBy so the passthrough behaviour can be asserted.
+        """
+        updated_name = f"Auto Draft Updated {TenantsBatch2TestData.unique_code()}"
+        return {
+            "tenantName": updated_name,
+            "legalName": updated_name,
+            "submittedBy": submitted_by,
+            "onboardingNotes": "Draft updated by automation test (submittedBy passthrough)",
+        }

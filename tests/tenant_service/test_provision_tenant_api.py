@@ -28,13 +28,24 @@ UNBLOCK STRATEGY (2026-09-15):
   A Draft-state tenant cannot be provisioned (wrong state); the service returns
   NOT_FOUND and the controller returns 404. This is observable, real,
   contract-compliant behaviour that does NOT trigger GitHub Actions.
-  Strategy: create a Draft-state tenant, call provision Ã¢â€ â€™ assert 404.
+  Strategy: create a Draft-state tenant, call provision → assert 404.
 
   SAFETY: This test does NOT trigger GitHub Actions or real infrastructure.
   The Draft-state tenant is rejected by the service before any workflow is started.
 
-Developer xUnit: StartProvisioning_WhenFound_ReturnsOk Ã¢â€ â€™ still infra-blocked for 200.
-                 This test covers the observable state-error path (Draft Ã¢â€ â€™ 404).
+Developer xUnit: StartProvisioning_WhenFound_ReturnsOk → still infra-blocked for 200.
+                 This test covers the observable state-error path (Draft → 404).
+
+# TODO(AI): Backend commit f7b562a9 (2026-12-10) restored the private field
+# declarations _autoProvisioningService and _claims in AutoProvisioningController
+# (POST /api/tenant-onboarding/requests/{requestNumber}/auto-provision) — they
+# were previously commented out (486a284f) and are now uncommented/active again.
+# This is an internal C# refactoring only — the public HTTP contract
+# (routes, status codes, request/response DTOs, error codes) is UNCHANGED.
+# No test changes are required for this diff. This file covers a DIFFERENT
+# controller (POST /api/tenants/{requestNumber}/provision via TenantsController).
+# A dedicated test file for AutoProvisioningController does not yet exist in
+# this suite; if one is created in future, reconcile against this commit.
 """
 
 from collections.abc import Generator
@@ -47,7 +58,6 @@ from services.tenant_auth_service import TenantAuthService
 from test_data.tenant_service.tenants_batch2_test_data import TenantsBatch2TestData
 from test_data.tenant_service.tenants_batch3_test_data import TenantsBatch3TestData
 from test_data.tenant_service.tenants_test_data import TenantsTestData
-
 
 # ======================================================================
 # Fixtures
@@ -83,13 +93,19 @@ def created_tenant(tenant_client: APIClient) -> Generator[tuple[str, str], None,
     )
     data = response.json()
     guid = data.get("id") or data.get("data", {}).get("id")
-    request_number = data.get("requestNumber") or data.get("data", {}).get("requestNumber") or data.get("id")
+    request_number = (
+        data.get("requestNumber")
+        or data.get("data", {}).get("requestNumber")
+        or data.get("id")
+    )
     assert guid, f"Setup failed: no 'id' in POST /api/tenants response: {data}"
-    assert request_number, f"Setup failed: no 'requestNumber' in POST /api/tenants response: {data}"
+    assert (
+        request_number
+    ), f"Setup failed: no 'requestNumber' in POST /api/tenants response: {data}"
 
     yield guid, request_number
 
-    # Teardown Ã¢â‚¬â€ best-effort cleanup
+    # Teardown — best-effort cleanup
     try:
         tenant_client.delete(f"/api/tenants/{guid}")
     except Exception:
@@ -113,14 +129,14 @@ class TestProvisionTenantAPI:
     Tests for POST /api/tenants/{requestNumber}/provision.
     KEY: tenant|POST|/api/tenants/{requestnumber}/provision
 
-    H-case (200) triggers GitHub Actions + real infra Ã¢â‚¬â€ not automatable without
+    H-case (200) triggers GitHub Actions + real infra — not automatable without
     isolated environment and proven cleanup capability.
-    Observable state-error path (Draft Ã¢â€ â€™ 404) is fully testable and COVERED.
+    Observable state-error path (Draft → 404) is fully testable and COVERED.
     N and A cases COVERED.
     """
 
     # ------------------------------------------------------------------
-    # N (state-error) Ã¢â‚¬â€ Draft tenant cannot be provisioned Ã¢â€ â€™ 404
+    # N (state-error) — Draft tenant cannot be provisioned → 404
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -135,7 +151,7 @@ class TestProvisionTenantAPI:
         """
         N (state-error): POST provision on Draft-state tenant returns 404.
 
-        Original skip reason: BLOCKED (2026-09-11) Ã¢â‚¬â€ POST /provision triggers
+        Original skip reason: BLOCKED (2026-09-11) — POST /provision triggers
         GitHub Actions + real infrastructure. Cannot execute without isolated env.
         Unblocked 2026-09-15 by testing the observable state-error path:
         a Draft tenant cannot be provisioned; the service returns NOT_FOUND
@@ -144,7 +160,7 @@ class TestProvisionTenantAPI:
         SAFETY: This test does NOT trigger GitHub Actions or real infrastructure.
         The Draft-state tenant is rejected before any workflow is started.
 
-        Developer xUnit: StartProvisioning_WhenFound_ReturnsOk Ã¢â€ â€™ still infra-blocked.
+        Developer xUnit: StartProvisioning_WhenFound_ReturnsOk → still infra-blocked.
         See rulebook: 'Destructive and lifecycle safety for Tenant'.
         """
         _, request_number = created_tenant
@@ -174,9 +190,9 @@ class TestProvisionTenantAPI:
         payload = TenantsBatch3TestData.get_provision_payload()
         response = tenant_client.post(url, json=payload)
 
-        assert response.status_code == TenantsBatch3TestData.STATUS_NOT_FOUND, (
-            f"Expected 404, got {response.status_code}. Response: {response.text[:300]}"
-        )
+        assert (
+            response.status_code == TenantsBatch3TestData.STATUS_NOT_FOUND
+        ), f"Expected 404, got {response.status_code}. Response: {response.text[:300]}"
 
     # ------------------------------------------------------------------
     # A -- Auth: missing token (COVERED)
@@ -193,8 +209,8 @@ class TestProvisionTenantAPI:
             url = f"/api/tenants/{TenantsBatch3TestData.NON_EXISTENT_REQUEST_NUMBER}/provision"
             payload = TenantsBatch3TestData.get_provision_payload()
             response = client.post(url, json=payload)
-            assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
-                f"Expected 401, got {response.status_code}."
-            )
+            assert (
+                response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED
+            ), f"Expected 401, got {response.status_code}."
         finally:
             client.close()

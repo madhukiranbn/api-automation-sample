@@ -18,7 +18,11 @@ Batch: 3
 
 Backend contract (LookupsController.cs — read-only evidence):
   All endpoints return ApiResponse<object>.Ok(data, message) on success.
-  All endpoints return StatusCode(500, ApiResponse<object>.Fail(...)) on DB error.
+  All endpoints return StatusCode(500, ApiResponse<object>.Fail(...)) on DB error,
+    EXCEPT GetStatuses: as of commit 85faf4a7 (2026-12-10) the 500 return statement
+    in its catch block was commented out (empty catch). The 500 error path for
+    GetStatuses is therefore unobservable — tests continue to assert the 200 happy path
+    only (the NOT_APPLICABLE note in test_tenant_lookups_api.py already covers this).
   All endpoints query only IsActive=true records.
   No query parameters. No path parameters (for this batch).
 
@@ -38,7 +42,9 @@ class LookupsTestData:
     ENDPOINT_LOOKUPS_ALL = "/api/tenant-onboarding/lookups"
     ENDPOINT_LOOKUPS_MODULES = "/api/tenant-onboarding/lookups/modules"
     ENDPOINT_LOOKUPS_APPLICATIONS = "/api/tenant-onboarding/lookups/applications"
-    ENDPOINT_LOOKUPS_SUBSCRIPTION_TIERS = "/api/tenant-onboarding/lookups/subscription-tiers"
+    ENDPOINT_LOOKUPS_SUBSCRIPTION_TIERS = (
+        "/api/tenant-onboarding/lookups/subscription-tiers"
+    )
     ENDPOINT_LOOKUPS_STATUSES = "/api/tenant-onboarding/lookups/statuses"
 
     # ------------------------------------------------------------------
