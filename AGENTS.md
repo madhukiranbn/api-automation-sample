@@ -723,6 +723,41 @@ trigger the workflow on 2026-12-12.
 
 ---
 
+## Task: AI Test Maintenance — Backend Regression (2026-12-12)
+**Date:** 2026-12-12
+**Branch:** `ai-test-updates-2026-12-12`
+**Commit:** `AI test updates 2026-12-12`
+
+### Backend change analysed
+
+| Repo | Commit | Author | Message |
+|---|---|---|---|
+| `peaklogix-tenant-onboarding-service` | `79188e83` | madhukiranbn | Comment out namespace and log retrieval line |
+
+**Diff summary:** `AuditLogsController.cs` — two lines re-commented out (regression relative to `883bc6d7`):
+1. `namespace TenantOnboarding.API.Controllers;` → `/// namespace ...` — controller no longer routable.
+2. `var result = await _service.GetByRecordIdAsync(...)` → `/// var result = ...` — `GetLogsByRecordId` throws `NullReferenceException` on every call.
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `tests/tenant_service/test_tenant_audit_logs_api.py` | Added REGRESSION note to module docstring for commit `79188e83`; added `TODO(AI)` comments to 6 of 12 test methods that call the now-broken endpoints |
+
+### What was NOT changed
+
+- No assertions were modified — the tests target the correct post-fix contract.
+- 2 auth (401) tests were NOT flagged — the 401 is returned by auth middleware before the broken controller code is reached.
+- No new tests were added — the diff is an infrastructure regression with no contract change.
+
+### Notes
+
+- `out/ai_changed_files.txt` and `out/notify.txt` written and committed.
+- GitHub Actions workflow `ai-test-updates-notify.yml` triggered automatically on push to `ai-test-updates-2026-12-12`.
+- PR creation URL: `https://github.com/madhukiranbn/api-automation-sample/compare/main...ai-test-updates-2026-12-12?expand=1`
+
+---
+
 ## Historical Task Log
 
 ---
