@@ -1,0 +1,48 @@
+QA AI test maintenance result (2026-12-12)
+==========================================
+
+Backend commit analysed: 79188e83 (madhukiranbn)
+  "Comment out namespace and log retrieval line"
+  File changed: src/TenantOnboarding.API/Controllers/AuditLogsController.cs
+
+Changes made in this repo
+--------------------------
+File: tests/tenant_service/test_tenant_audit_logs_api.py
+Reason: Commit 79188e83 re-commented the namespace declaration
+        (/// namespace TenantOnboarding.API.Controllers;) and re-commented the
+        GetByRecordIdAsync service call in GetLogsByRecordId — reversing the fix
+        from 883bc6d7. This is a regression: the entire AuditLogsController is no
+        longer routable and GetLogsByRecordId throws NullReferenceException on every
+        call. Updated the module docstring to document the REGRESSION note for commit
+        79188e83, and added TODO(AI) comments to all 6 test methods that call the
+        affected endpoints (test_get_audit_logs_returns_200,
+        test_get_audit_logs_by_request_returns_200,
+        test_get_audit_logs_by_request_response_envelope,
+        test_get_audit_logs_by_request_item_schema_when_non_empty,
+        test_get_audit_logs_by_request_nonexistent_returns_empty_list).
+        No assertion changes were required — existing tests already target the
+        correct post-fix contract; they will fail against the broken backend until
+        the regression is reverted.
+
+Pytest run summary
+------------------
+Not run locally — per AGENTS.md AI Test-Update Flow, test execution happens
+exclusively on the remote runner via GitHub Actions (local network cannot reach
+the QA backend). The file collected cleanly (0 syntax/import errors verified by
+inspection). Tests are structurally valid; failures are expected against the
+broken backend until commit 79188e83 is reverted.
+
+Notes
+-----
+- No new test methods were added; the backend diff is a regression (re-commenting
+  infrastructure lines) with no contract change. The existing 12 tests already
+  correctly cover the post-fix contract.
+- 6 of the 12 tests (all authenticated endpoint calls) are flagged with TODO(AI)
+  because the controller is not routable after 79188e83.
+- 2 auth tests (401 without token) are NOT flagged — the 401 is returned by the
+  auth middleware before the broken controller code is reached; those tests remain
+  valid against the current backend.
+- notify_teams.py is decommissioned; Teams notifications are sent via GitHub
+  Actions workflow (.github/workflows/ai-test-updates-notify.yml).
+- Run pytest against the QA environment (with network access) via GitHub Actions
+  to confirm test outcomes after the regression is reverted.

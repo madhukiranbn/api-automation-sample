@@ -19,7 +19,7 @@ Backend contract (AuditLogsController.cs — read-only evidence):
     - Returns ApiResponse<PagedResult<AuditLogResponse>> (200)
     - Scoped to current tenant via _claims.TenantId
     - Empty data list is valid (no seed assumption)
-   GET /audit-logs/by-request/{recordId}
+ GET /audit-logs/by-request/{recordId}
      - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200) on success
      - 404 when result.Success is false (record not found)
      - FIXED (commit 49b6a03): return Ok(result) was previously commented out;
@@ -30,6 +30,14 @@ Backend contract (AuditLogsController.cs — read-only evidence):
        commented out (NullReferenceException on every call). Both now uncommented —
        endpoint is fully operational. No assertion changes required; existing tests
        already target the correct post-fix contract.
+     - REGRESSION (commit 79188e83, 2026-12-12): namespace declaration re-commented
+       out (/// namespace TenantOnboarding.API.Controllers;) — controller is NOT
+       routable again. Additionally, var result = await _service.GetByRecordIdAsync(...)
+       re-commented out — GetLogsByRecordId throws NullReferenceException on every
+       call. Both the GET /audit-logs and GET /audit-logs/by-request/{recordId}
+       endpoints are broken. No assertion changes required; tests target the correct
+       post-fix contract and will fail against the broken backend until the regression
+       is reverted. See TODO(AI) comments on affected test methods.
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -141,6 +149,10 @@ class TestGetAuditLogsAPI:
     # H — Happy path
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - commit 79188e83 re-commented the namespace
+    # declaration (/// namespace TenantOnboarding.API.Controllers;), making the
+    # entire AuditLogsController not routable. This test will fail against the
+    # broken backend until the regression is reverted.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -154,6 +166,8 @@ class TestGetAuditLogsAPI:
         H: GET /api/tenant-onboarding/audit-logs with default params returns 200.
 
         Source: AuditLogsController.GetLogs (read-only evidence).
+        TODO(AI): controller not routable — commit 79188e83 re-commented namespace
+        declaration. Expect failures until regression is reverted.
         """
         response = audit_client.get(
             AuditLogsTestData.ENDPOINT_AUDIT_LOGS,
@@ -382,6 +396,10 @@ class TestGetAuditLogsByRequestAPI:
     # H — Happy path (automation-created request)
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - commit 79188e83 re-commented the namespace
+    # declaration and var result = await _service.GetByRecordIdAsync(...), making
+    # the entire AuditLogsController not routable and GetLogsByRecordId throw
+    # NullReferenceException. This test will fail until the regression is reverted.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.smoke
@@ -416,6 +434,9 @@ class TestGetAuditLogsByRequestAPI:
     # S — Schema / contract assertions
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - commit 79188e83 re-commented namespace and
+    # GetByRecordIdAsync service call; controller not routable / NullReferenceException.
+    # Test will fail until regression is reverted.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -453,6 +474,9 @@ class TestGetAuditLogsByRequestAPI:
             json_data.get("data"), list
         ), f"Expected data to be a list, got {type(json_data.get('data')).__name__}"
 
+    # TODO(AI): possibly obsolete - commit 79188e83 re-commented namespace and
+    # GetByRecordIdAsync service call; controller not routable / NullReferenceException.
+    # Test will fail until regression is reverted.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
@@ -493,6 +517,9 @@ class TestGetAuditLogsByRequestAPI:
     # N — Not found
     # ------------------------------------------------------------------
 
+    # TODO(AI): possibly obsolete - commit 79188e83 re-commented namespace and
+    # GetByRecordIdAsync service call; controller not routable / NullReferenceException.
+    # Test will fail until regression is reverted.
     @pytest.mark.api
     @pytest.mark.get
     @pytest.mark.regression
