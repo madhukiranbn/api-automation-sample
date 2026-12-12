@@ -19,12 +19,17 @@ Backend contract (AuditLogsController.cs — read-only evidence):
     - Returns ApiResponse<PagedResult<AuditLogResponse>> (200)
     - Scoped to current tenant via _claims.TenantId
     - Empty data list is valid (no seed assumption)
-  GET /audit-logs/by-request/{recordId}
-    - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200) on success
-    - 404 when result.Success is false (record not found)
-    - FIXED (commit 49b6a03): return Ok(result) was previously commented out;
-      now restored — controller now correctly returns 200 on success.
-      CONTRACT_DRIFT between controller code and deployed behaviour is resolved.
+   GET /audit-logs/by-request/{recordId}
+     - Returns ApiResponse<IReadOnlyList<AuditLogResponse>> (200) on success
+     - 404 when result.Success is false (record not found)
+     - FIXED (commit 49b6a03): return Ok(result) was previously commented out;
+       now restored — controller now correctly returns 200 on success.
+       CONTRACT_DRIFT between controller code and deployed behaviour is resolved.
+     - FIXED (commit 883bc6d7): namespace declaration was commented out (controller
+       not routable) and var result = await _service.GetByRecordIdAsync(...) was
+       commented out (NullReferenceException on every call). Both now uncommented —
+       endpoint is fully operational. No assertion changes required; existing tests
+       already target the correct post-fix contract.
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -506,6 +511,9 @@ class TestGetAuditLogsByRequestAPI:
         CONTRACT_DRIFT RESOLVED (2026-12-10): controller now explicitly returns
         Ok(result) on success; deployed behaviour (200 + empty list) now matches
         the controller code.
+        FURTHER FIXED (commit 883bc6d7, 2026-12-12): namespace declaration and
+        service call (GetByRecordIdAsync) were commented out — both now uncommented,
+        making the endpoint fully operational end-to-end. Assertion unchanged: 200.
         Prior note (QA probe 2026-10-09):
           {"success":true,"data":[],"message":null,"errorCode":null}
         """
