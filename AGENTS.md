@@ -4464,6 +4464,78 @@ git diff --check: PASSED
 
 ---
 
+## AI Maintenance Workflow — Branch, Commit & Push (Phase 3)
+
+After Atonis completes automation script modifications from an AI maintenance prompt,
+follow these steps **in order** to trigger remote test execution and the Teams
+"QA AI - suite execution result (qa)" notification.
+
+> **Why this matters:** The `ai-test-updates-notify.yml` workflow in
+> `api-automation-sample` triggers ONLY on pushes to branches matching
+> `<tester>/ai-test-updates-YYYY-MM-DD` or `ai-test-updates-YYYY-MM-DD`.
+> Pushing to `main` or any other branch will NOT trigger the suite execution
+> workflow and no notification will be sent.
+
+### Step 1 — Create a unique feature branch
+
+```bash
+# Always branch from the latest main
+git checkout main
+git pull origin main
+git checkout -b <your-name>/ai-test-updates-$(date +%Y-%m-%d)
+# Example result: madhu/ai-test-updates-2026-12-11
+```
+
+The branch name format `<tester>/ai-test-updates-YYYY-MM-DD` is **required** —
+it is the trigger pattern for `ai-test-updates-notify.yml`.
+
+### Step 2 — Stage only the AI-modified test files
+
+```bash
+# Stage only the files Atonis modified — never use git add .
+git add tests/tenant_service/
+git add test_data/tenant_service/
+
+# Verify what will be committed before proceeding
+git status --short
+git diff --check
+```
+
+Do NOT stage `.env`, `reports/`, `__pycache__/`, `*.pyc`, or any unrelated files.
+
+### Step 3 — Commit with a descriptive message
+
+```bash
+git commit -m "AI test maintenance: update tenant_service tests $(date +%Y-%m-%d)"
+```
+
+### Step 4 — Push to the remote feature branch
+
+```bash
+git push origin <your-name>/ai-test-updates-$(date +%Y-%m-%d)
+# Example: git push origin madhu/ai-test-updates-2026-12-11
+```
+
+### What happens after the push
+
+1. `ai-test-updates-notify.yml` triggers automatically in `api-automation-sample`
+2. pytest runs remotely on `tests/tenant_service/`
+3. A test report is generated and published to the `ai/prompts` branch under `ai-reports/`
+4. A Teams Adaptive Card is sent: **"QA AI - suite execution result (qa) — YYYY-MM-DD"**
+   with RUN and REPORT buttons
+
+### Important rules
+
+- **Never push AI test changes directly to `main` or `Development`** — those branches
+  trigger `api-tenant-service-tests.yml` (the standard regression workflow), not the
+  AI maintenance notification workflow.
+- **One branch per maintenance run** — if Atonis runs again on the same day, use
+  `<your-name>/ai-test-updates-YYYY-MM-DD-v2` to keep branch names unique.
+- **Do not run pytest locally** after Atonis finishes — remote execution via GitHub
+  Actions is the intended and controlled execution environment.
+
+---
+
 ## Task: Tenant Service — Batch 9 (ImportDefinitions Utility: clone + auto-map + run-preview + publish-validation)
 **Date:** 2026-10-09
 **Playbook:** `api-automation-coverage-playbook-v4.2-FINAL.md`

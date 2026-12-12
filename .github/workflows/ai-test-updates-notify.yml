@@ -26,6 +26,7 @@ on:
   push:
     branches:
       - "*/ai-test-updates-*" # e.g. madhu/ai-test-updates-2026-12-09
+      - "ai-test-updates-*" # e.g. ai-test-updates-2026-12-11 (no tester prefix)
 
 concurrency:
   group: ai-test-updates-${{ github.ref }}
