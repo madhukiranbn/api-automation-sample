@@ -661,6 +661,68 @@ playbook, **the current state + V4.2 playbook wins**.
 
 ---
 
+## AI Test-Update Flow (Authoritative — 2026-12-12)
+
+This section documents the **correct end-to-end flow** for Atonis-driven AI test maintenance
+tasks (backend diff → test update → push → remote CI → Teams notification).
+It supersedes any conflicting instructions in the task prompt.
+
+### Correct Flow
+
+| Step | Actor | Action |
+|---|---|---|
+| 1 | Atonis | Explore repo, read affected test files and test data |
+| 2 | Atonis | Analyze backend diff — determine what assertions/docstrings need changing |
+| 3 | Atonis | Edit only allowed files (`tests/tenant_service/*.py`, `test_data/tenant_service/*.py`) |
+| 4 | Atonis | Write `out/ai_changed_files.txt` (one relative path per line) |
+| 5 | Atonis | Write `out/notify.txt` (plain-text summary) |
+| 6 | Atonis | `git checkout -b ai-test-updates-YYYY-MM-DD` |
+| 7 | Atonis | `git add <changed files>` + `git commit -m "AI test updates YYYY-MM-DD"` |
+| 8 | Atonis | `git push origin ai-test-updates-YYYY-MM-DD` **← no HITL confirmation gate** |
+| 9 | GitHub Actions | Workflow `ai-test-updates-notify.yml` triggers automatically on push |
+| 10 | GitHub Actions | Runs `pytest tests/tenant_service/` on remote runner with QA credentials |
+| 11 | GitHub Actions | Generates `report.md`, publishes to `ai/prompts` branch |
+| 12 | GitHub Actions | Sends Teams Adaptive Card notification (Run + Report buttons) |
+| 13 | Atonis | Compose PR creation URL and present it to user (manual step) |
+
+### Rules for Atonis
+
+- **Never run pytest locally.** Test execution happens exclusively on the remote runner
+  via GitHub Actions. Local network cannot reach the QA backend.
+- **No HITL confirmation gate before push.** Push immediately after commit.
+- **PR creation:** `gh` CLI is not installed and `GITHUB_TOKEN` is not set locally.
+  Atonis must compose the GitHub "Create PR" URL and present it to the user:
+  `https://github.com/madhukiranbn/api-automation-sample/compare/main...ai-test-updates-YYYY-MM-DD?expand=1`
+  The user opens this URL to create the PR manually.
+- **report.py and notify_teams.py:** Run `scripts/ai/report.py` using the existing XML
+  in `reports/` only if a prior run's XML is available. `notify_teams.py` is decommissioned
+  (no-op). Teams notification is handled by the GitHub Actions workflow.
+- **Branch naming:** `ai-test-updates-YYYY-MM-DD` (matches the workflow trigger pattern
+  `ai-test-updates-*` in `ai-test-updates-notify.yml`).
+- **Base branch:** `main` (this repo's default branch; `Development` does not exist here).
+
+### Workflow trigger (confirmed working)
+
+The workflow `ai-test-updates-notify.yml` triggers on:
+```yaml
+on:
+  push:
+    branches:
+      - "*/ai-test-updates-*"   # e.g. madhu/ai-test-updates-2026-12-09
+      - "ai-test-updates-*"     # e.g. ai-test-updates-2026-12-12
+```
+Branch `ai-test-updates-2026-12-12` matches the second pattern and was confirmed to
+trigger the workflow on 2026-12-12.
+
+### What Atonis does NOT do
+
+- Does NOT run pytest locally (no local test execution)
+- Does NOT ask for CONFIRM/CANCEL before pushing
+- Does NOT raise a PR automatically (gh CLI not installed, GITHUB_TOKEN not set)
+- Does NOT send Teams notifications directly (decommissioned; handled by GitHub Actions)
+
+---
+
 ## Historical Task Log
 
 ---
