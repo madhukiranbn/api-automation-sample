@@ -1,0 +1,6610 @@
+# Automation test report (qa)
+
+| | |
+|---|---|
+| **Branch** | ai-test-updates-2026-12-13 |
+| **Pull request (QA tests)** | none found (branch pushed without a pull request) |
+| **Head commit (QA push)** | [`920df7d2`](https://github.com/madhukiranbn/api-automation-sample/commit/920df7d20ea0fb701077f84a08f2e0101be007d8) |
+| **Pushed / triggered by (QA)** | madhukiranbn |
+| **Trigger** | push of test changes |
+| **Generated (UTC)** | 2026-12-13 07:02 |
+| **Run** | https://github.com/madhukiranbn/api-automation-sample/actions/runs/49079592478 |
+
+## Developer change under test (code commits and pull requests analysed)
+
+_Not available: no analysis record was found for this branch (the branch name must be `ai/test-updates-YYYY-MM-DD` matching the analysis date), or this is a baseline run._
+
+## Test-change push by QA (commits on this branch not on Development)
+
+_No commits ahead of Development (baseline run)._
+
+## Summary
+
+| Total | Passed | Failed | Skipped | Duration | **Failed in AI-modified tests** |
+|---|---|---|---|---|---|
+| 305 | 0 | 295 | 10 | 55.46s | **12** |
+
+## AI-modified test files
+
+- `tests/tenant_service/test_tenant_audit_logs_api.py`
+
+## :rotating_light: Failures likely caused by AI-generated updates (review first)
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_response_envelope_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_paged_result_structure** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_item_schema_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_page_size_1_returns_at_most_1_item** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_high_page_returns_empty_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI.test_get_audit_logs_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = AuditLogsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:364: in test_get_audit_logs_without_token_returns_401
+      assert response.status_code == AuditLogsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = AuditLogsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI.test_get_audit_logs_by_request_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI.test_get_audit_logs_by_request_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI.test_get_audit_logs_by_request_item_schema_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI.test_get_audit_logs_by_request_nonexistent_returns_empty_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:84: in audit_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI.test_get_audit_logs_by_request_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = AuditLogsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_audit_logs_api.py:578: in test_get_audit_logs_by_request_without_token_returns_401
+      assert response.status_code == AuditLogsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = AuditLogsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+## Other failures (possible regressions or pre-existing)
+
+- **tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI.test_approve_tenant_returns_200** (0.59s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_approve_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI.test_approve_tenant_response_fields** (0.32s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_approve_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI.test_approve_tenant_status_changes_to_approved** (0.42s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_approve_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI.test_approve_tenant_with_null_notes_returns_200** (0.36s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_approve_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI.test_approve_tenant_nonexistent_returns_400_or_404** (0.51s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_approve_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI.test_approve_tenant_without_token_returns_401** (0.30s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated approve, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_approve_tenant_api.py:285: in test_approve_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated approve, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI.test_cancel_tenant_returns_200** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_cancel_tenant_api.py:60: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI.test_cancel_tenant_response_fields** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_cancel_tenant_api.py:60: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI.test_cancel_tenant_status_changes_to_cancelled** (0.42s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_cancel_tenant_api.py:60: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI.test_cancel_tenant_response_id_matches_request_number** (0.32s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_cancel_tenant_api.py:60: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI.test_cancel_tenant_nonexistent_returns_404** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_cancel_tenant_api.py:60: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI.test_cancel_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated cancel, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_cancel_tenant_api.py:267: in test_cancel_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated cancel, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_returns_201** (0.31s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:69: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_without_tenant_code_returns_201** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:69: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_response_contains_expected_fields** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:69: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_location_header_present** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:69: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_duplicate_code_returns_400** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:69: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_without_token_returns_401** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated POST /api/tenants, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:439: in test_create_tenant_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated POST /api/tenants, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI.test_create_tenant_cleanup_verified** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_api.py:69: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI.test_create_draft_returns_201** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_draft_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI.test_create_draft_with_empty_body_returns_201** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_draft_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI.test_create_draft_response_has_draft_status** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_draft_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI.test_create_draft_location_header_present** (2.57s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_draft_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI.test_create_draft_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated POST /api/tenants/draft, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_draft_api.py:274: in test_create_draft_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated POST /api/tenants/draft, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI.test_create_draft_cleanup_verified** (0.37s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_create_tenant_draft_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI.test_delete_tenant_nonexistent_guid_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_delete_tenant_api.py:82: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI.test_delete_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated DELETE /api/tenants/{id}, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_delete_tenant_api.py:347: in test_delete_tenant_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated DELETE /api/tenants/{id}, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI.test_get_tenant_by_id_nonexistent_guid_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_id_api.py:84: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI.test_get_tenant_by_id_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated GET /api/tenants/{id}, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_id_api.py:340: in test_get_tenant_by_id_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated GET /api/tenants/{id}, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI.test_get_tenant_by_request_number_returns_200** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_request_number_api.py:59: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI.test_get_tenant_by_request_number_response_fields** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_request_number_api.py:59: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI.test_get_tenant_by_request_number_returns_correct_id** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_request_number_api.py:59: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI.test_get_tenant_by_request_number_nonexistent_returns_404** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_request_number_api.py:59: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI.test_get_tenant_by_request_number_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_by_request_number_api.py:256: in test_get_tenant_by_request_number_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI.test_get_tenant_status_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_status_api.py:53: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI.test_get_tenant_status_response_fields** (0.32s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_status_api.py:53: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI.test_get_tenant_status_returns_draft_for_new_tenant** (1.07s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_status_api.py:53: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI.test_get_tenant_status_nonexistent_returns_404** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_status_api.py:53: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI.test_get_tenant_status_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenant_status_api.py:245: in test_get_tenant_status_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_returns_200** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_response_envelope_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_data_is_array** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated GET /api/tenants, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:222: in test_get_tenants_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated GET /api/tenants, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_with_page_size_1_returns_at_most_1_item** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_with_status_filter_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_with_on_hold_status_filter_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_with_sort_params_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_with_filter_tenant_name_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_with_search_term_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_pagination_page_and_total_pages_consistent** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_pagination_respects_page_size_25** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_empty_page_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI.test_get_tenants_item_schema** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_get_tenants_api.py:62: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI.test_hold_tenant_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_hold_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI.test_hold_tenant_response_fields** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_hold_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI.test_hold_tenant_status_changes_to_on_hold** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_hold_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI.test_hold_tenant_nonexistent_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_hold_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI.test_hold_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated hold, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_hold_tenant_api.py:255: in test_hold_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated hold, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_returns_200** (0.31s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_data_is_paged_result** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_item_schema_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_page_size_1_returns_at_most_1_item** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_search_nonexistent_returns_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI.test_get_import_definitions_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:388: in test_get_import_definitions_without_token_returns_401
+      assert (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI.test_get_import_definitions_summary_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI.test_get_import_definitions_summary_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI.test_get_import_definitions_summary_data_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI.test_get_import_definitions_summary_counts_are_non_negative** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI.test_get_import_definitions_summary_without_token_returns_401** (0.26s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:558: in test_get_import_definitions_summary_without_token_returns_401
+      assert (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI.test_get_import_definition_byid_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI.test_get_import_definition_byid_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI.test_get_import_definition_byid_data_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI.test_get_import_definition_byid_nonexistent_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:97: in imp_def_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI.test_get_import_definition_byid_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_get_api.py:781: in test_get_import_definition_byid_without_token_returns_401
+      assert (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI.test_save_draft_returns_200** (1.33s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI.test_save_draft_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI.test_save_draft_status_remains_draft** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI.test_save_draft_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI.test_save_draft_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI.test_publish_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI.test_publish_response_status_is_active** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI.test_publish_persists_via_get** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI.test_publish_validation_fails_returns_400** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI.test_publish_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI.test_publish_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI.test_disable_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI.test_disable_response_status_is_disabled** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI.test_disable_persists_via_get** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI.test_disable_non_active_returns_400** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI.test_disable_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI.test_disable_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI.test_enable_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI.test_enable_response_status_is_active** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI.test_enable_non_disabled_returns_400** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI.test_enable_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI.test_enable_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI.test_archive_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI.test_archive_response_status_is_archived** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI.test_archive_delete_fails_on_archived** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI.test_archive_draft_returns_400** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI.test_archive_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI.test_archive_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_lifecycle_api.py:114: in lc_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_returns_201** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_data_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_status_is_draft** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_persists_via_get** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_invalid_import_type_id_returns_error** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_missing_tenant_id_uses_null_guid** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI.test_post_import_definition_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI.test_patch_import_definition_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI.test_patch_import_definition_response_envelope** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI.test_patch_import_definition_name_persists_via_get** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI.test_patch_import_definition_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI.test_patch_import_definition_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI.test_delete_import_definition_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI.test_delete_import_definition_response_success_true** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI.test_delete_import_definition_not_accessible_after_delete** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI.test_delete_import_definition_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI.test_delete_import_definition_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_mutations_api.py:120: in imp_mut_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI.test_get_reference_tenants_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI.test_get_reference_tenants_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI.test_get_reference_tenants_data_is_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI.test_get_reference_tenants_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:242: in test_get_reference_tenants_without_token_returns_401
+      assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI.test_get_reference_import_types_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI.test_get_reference_import_types_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI.test_get_reference_import_types_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI.test_get_reference_import_types_known_type_present_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI.test_get_reference_import_types_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:396: in test_get_reference_import_types_without_token_returns_401
+      assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI.test_get_reference_source_formats_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI.test_get_reference_source_formats_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI.test_get_reference_source_formats_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI.test_get_reference_source_formats_known_format_present_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI.test_get_reference_source_formats_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:550: in test_get_reference_source_formats_without_token_returns_401
+      assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI.test_get_reference_source_schemas_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI.test_get_reference_source_schemas_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI.test_get_reference_source_schemas_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:650: in test_get_reference_source_schemas_without_token_returns_401
+      assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI.test_get_target_fields_with_valid_int_id_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI.test_get_target_fields_response_envelope_and_catalog_shape** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI.test_get_target_fields_item_schema_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI.test_get_target_fields_nonexistent_int_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI.test_get_target_fields_string_value_returns_400** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:84: in ref_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI.test_get_target_fields_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_reference_api.py:894: in test_get_target_fields_without_token_returns_401
+      assert response.status_code == ImportDefinitionsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ImportDefinitionsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI.test_clone_returns_201** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI.test_clone_response_is_draft_with_copy_suffix** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI.test_clone_has_different_id_and_code** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI.test_clone_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI.test_clone_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI.test_auto_map_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI.test_auto_map_response_contains_expected_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI.test_auto_map_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI.test_auto_map_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI.test_run_preview_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI.test_run_preview_response_contains_expected_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI.test_run_preview_with_is_test_true_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI.test_run_preview_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI.test_run_preview_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI.test_publish_validation_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI.test_publish_validation_response_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI.test_publish_validation_all_pass_for_pickpro_api_draft** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI.test_publish_validation_nonexistent_id_returns_404** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI.test_publish_validation_without_token_returns_401** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_import_definitions_utility_api.py:115: in util_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI.test_mark_failed_tenant_returns_200_and_failed_status** (1.18s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_failed_tenant_api.py:72: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI.test_mark_failed_tenant_response_contains_lifecycle_fields** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_failed_tenant_api.py:72: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI.test_mark_failed_tenant_nonexistent_returns_404** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_failed_tenant_api.py:72: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI.test_mark_failed_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 without Bearer token, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_failed_tenant_api.py:274: in test_mark_failed_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 without Bearer token, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI.test_mark_live_tenant_returns_200** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_live_tenant_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI.test_mark_live_tenant_response_contains_lifecycle_fields** (0.31s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_live_tenant_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI.test_mark_live_tenant_wrong_state_returns_400** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_live_tenant_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI.test_mark_live_tenant_nonexistent_returns_400** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_live_tenant_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI.test_mark_live_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_live_tenant_api.py:341: in test_mark_live_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI.test_mark_ready_tenant_returns_200_and_ready_status** (0.35s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_ready_tenant_api.py:66: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI.test_mark_ready_tenant_response_contains_lifecycle_fields** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_ready_tenant_api.py:66: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI.test_mark_ready_tenant_nonexistent_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_ready_tenant_api.py:66: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI.test_mark_ready_tenant_without_token_returns_401** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 401 without Bearer token, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_mark_ready_tenant_api.py:264: in test_mark_ready_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 without Bearer token, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_prov_notes_api.TestProvNotesAPI.test_prov_notes_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_prov_notes_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_prov_notes_api.TestProvNotesAPI.test_prov_notes_response_fields** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_prov_notes_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_prov_notes_api.TestProvNotesAPI.test_prov_notes_response_id_matches_request_number** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_prov_notes_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_prov_notes_api.TestProvNotesAPI.test_prov_notes_with_empty_string_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_prov_notes_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_prov_notes_api.TestProvNotesAPI.test_prov_notes_nonexistent_returns_404** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_prov_notes_api.py:54: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_prov_notes_api.TestProvNotesAPI.test_prov_notes_without_token_returns_401** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated prov-notes, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_prov_notes_api.py:254: in test_prov_notes_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated prov-notes, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI.test_provision_tenant_draft_state_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_provision_tenant_api.py:73: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI.test_provision_tenant_nonexistent_returns_404** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_provision_tenant_api.py:73: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI.test_provision_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_provision_tenant_api.py:212: in test_provision_tenant_without_token_returns_401
+      assert (
+  E   AssertionError: Expected 401, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI.test_resume_tenant_returns_200** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_resume_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI.test_resume_tenant_response_fields** (0.33s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_resume_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI.test_resume_tenant_status_restores_to_previous** (0.45s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_resume_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI.test_resume_tenant_nonexistent_returns_404** (0.40s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_resume_tenant_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI.test_resume_tenant_without_token_returns_401** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated resume, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_resume_tenant_api.py:258: in test_resume_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated resume, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI.test_retry_tenant_wrong_state_returns_404** (0.39s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_retry_tenant_api.py:58: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI.test_retry_tenant_nonexistent_returns_404** (0.36s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_retry_tenant_api.py:58: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI.test_retry_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_retry_tenant_api.py:187: in test_retry_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI.test_return_draft_returns_200** (0.32s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_return_draft_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI.test_return_draft_response_fields** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_return_draft_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI.test_return_draft_status_changes_to_draft** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_return_draft_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI.test_return_draft_nonexistent_returns_404** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_return_draft_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI.test_return_draft_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated return-draft, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_return_draft_tenant_api.py:247: in test_return_draft_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated return-draft, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI.test_submit_tenant_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_submit_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI.test_submit_tenant_response_fields** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_submit_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI.test_submit_tenant_status_changes_to_submitted** (0.31s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_submit_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI.test_submit_tenant_nonexistent_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_submit_tenant_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI.test_submit_tenant_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated submit, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_submit_tenant_api.py:242: in test_submit_tenant_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated submit, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI.test_get_all_lookups_returns_200** (0.27s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI.test_get_all_lookups_response_envelope_fields** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI.test_get_all_lookups_message_matches_contract** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI.test_get_all_lookups_data_contains_required_keys** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI.test_get_all_lookups_data_values_are_lists** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI.test_get_all_lookups_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:307: in test_get_all_lookups_without_token_returns_401
+      assert response.status_code == LookupsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI.test_get_lookups_modules_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI.test_get_lookups_modules_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI.test_get_lookups_modules_data_is_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI.test_get_lookups_modules_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI.test_get_lookups_modules_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:455: in test_get_lookups_modules_without_token_returns_401
+      assert response.status_code == LookupsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI.test_get_lookups_applications_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI.test_get_lookups_applications_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI.test_get_lookups_applications_data_is_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI.test_get_lookups_applications_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI.test_get_lookups_applications_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:603: in test_get_lookups_applications_without_token_returns_401
+      assert response.status_code == LookupsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI.test_get_lookups_subscription_tiers_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI.test_get_lookups_subscription_tiers_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI.test_get_lookups_subscription_tiers_data_is_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI.test_get_lookups_subscription_tiers_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI.test_get_lookups_subscription_tiers_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:753: in test_get_lookups_subscription_tiers_without_token_returns_401
+      assert response.status_code == LookupsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI.test_get_lookups_statuses_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI.test_get_lookups_statuses_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI.test_get_lookups_statuses_data_is_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI.test_get_lookups_statuses_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI.test_get_lookups_statuses_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:901: in test_get_lookups_statuses_without_token_returns_401
+      assert response.status_code == LookupsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI.test_get_lookups_contact_types_returns_200** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI.test_get_lookups_contact_types_response_envelope_and_success** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI.test_get_lookups_contact_types_data_is_list** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI.test_get_lookups_contact_types_item_fields_when_non_empty** (0.00s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:108: in lookups_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI.test_get_lookups_contact_types_without_token_returns_401** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_lookups_api.py:1050: in test_get_lookups_contact_types_without_token_returns_401
+      assert response.status_code == LookupsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = LookupsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI.test_get_provisioning_status_returns_200** (0.34s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:80: in prov_status_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI.test_get_provisioning_status_response_envelope** (0.39s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:80: in prov_status_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI.test_get_provisioning_status_data_fields** (0.48s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:80: in prov_status_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI.test_get_provisioning_status_request_number_matches** (0.38s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:80: in prov_status_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI.test_get_provisioning_status_nonexistent_returns_404** (0.37s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:80: in prov_status_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI.test_get_provisioning_status_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ProvisioningStatusTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:346: in test_get_provisioning_status_without_token_returns_401
+      assert (
+  E   AssertionError: Expected 401 for unauthenticated request, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ProvisioningStatusTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestRecordProvisioningStatusAPI.test_record_provisioning_status_missing_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 when X-Callback-Token is missing, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ProvisioningStatusTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:404: in test_record_provisioning_status_missing_token_returns_401
+      assert (
+  E   AssertionError: Expected 401 when X-Callback-Token is missing, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ProvisioningStatusTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_provisioning_status_api.TestRecordProvisioningStatusAPI.test_record_provisioning_status_invalid_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for invalid X-Callback-Token, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = ProvisioningStatusTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_provisioning_status_api.py:448: in test_record_provisioning_status_invalid_token_returns_401
+      assert (
+  E   AssertionError: Expected 401 for invalid X-Callback-Token, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = ProvisioningStatusTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_root_api.TestTenantRootAPI.test_root_returns_200** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 200 for GET /, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 200
+   +  where 403 = <Response [403]>.status_code
+   +  and   200 = <tests.tenant_service.test_tenant_root_api.TestTenantRootAPI object at 0x7e4229d50910>._STATUS_OK
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_root_api.py:113: in test_root_returns_200
+      assert response.status_code == self._STATUS_OK, (
+  E   AssertionError: Expected 200 for GET /, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 200
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   200 = <tests.tenant_service.test_tenant_root_api.TestTenantRootAPI object at 0x7e4229d50910>._STATUS_OK
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_root_api.TestTenantRootAPI.test_root_body_contains_running_message** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 200 for GET /, got 403.
+  assert 403 == 200
+   +  where 403 = <Response [403]>.status_code
+   +  and   200 = <tests.tenant_service.test_tenant_root_api.TestTenantRootAPI object at 0x7e4229d52dd0>._STATUS_OK
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_root_api.py:140: in test_root_body_contains_running_message
+      assert response.status_code == self._STATUS_OK, (
+  E   AssertionError: Expected 200 for GET /, got 403.
+  E   assert 403 == 200
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   200 = <tests.tenant_service.test_tenant_root_api.TestTenantRootAPI object at 0x7e4229d52dd0>._STATUS_OK
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_root_api.TestTenantRootAPI.test_root_also_accessible_with_auth_token** (0.38s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_root_api.py:67: in authenticated_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_tenant_root_api.TestTenantRootAPI.test_root_is_publicly_accessible** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 200 for unauthenticated GET / (public endpoint), got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 200
+   +  where 403 = <Response [403]>.status_code
+   +  and   200 = <tests.tenant_service.test_tenant_root_api.TestTenantRootAPI object at 0x7e4229d53010>._STATUS_OK
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_tenant_root_api.py:192: in test_root_is_publicly_accessible
+      assert response.status_code == self._STATUS_OK, (
+  E   AssertionError: Expected 200 for unauthenticated GET / (public endpoint), got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 200
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   200 = <tests.tenant_service.test_tenant_root_api.TestTenantRootAPI object at 0x7e4229d53010>._STATUS_OK
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_returns_200** (0.41s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_with_empty_list_returns_200** (0.41s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_response_contains_expected_fields** (0.34s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_response_id_matches_request_number** (0.34s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_with_multiple_items_returns_200** (0.92s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_nonexistent_request_number_returns_404** (0.48s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:55: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI.test_update_checklist_without_token_returns_401** (0.25s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated PATCH checklist, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_checklist_api.py:311: in test_update_checklist_without_token_returns_401
+      assert response.status_code == TenantsTestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated PATCH checklist, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsTestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI.test_update_tenant_by_id_nonexistent_guid_returns_404** (0.38s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_id_api.py:78: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI.test_update_tenant_by_id_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated PUT /api/tenants/{id}, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_id_api.py:305: in test_update_tenant_by_id_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated PUT /api/tenants/{id}, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI.test_update_tenant_by_request_number_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_request_number_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI.test_update_tenant_by_request_number_response_fields** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_request_number_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI.test_update_tenant_by_request_number_reflects_update** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_request_number_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI.test_update_tenant_by_request_number_nonexistent_returns_404** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_request_number_api.py:56: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI.test_update_tenant_by_request_number_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated PUT /api/tenants/{requestNumber}, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_by_request_number_api.py:236: in test_update_tenant_by_request_number_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated PUT /api/tenants/{requestNumber}, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_returns_200** (0.33s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_response_contains_expected_fields** (0.34s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_name_is_reflected_in_response** (0.36s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_nonexistent_id_returns_404** (0.33s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated PUT /api/tenants/draft/{id}, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:272: in test_update_draft_without_token_returns_401
+      assert response.status_code == TenantsBatch2TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated PUT /api/tenants/draft/{id}, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch2TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_status_passthrough_when_supplied_in_body** (0.31s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI.test_update_draft_submitted_by_passthrough_when_supplied_in_body** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_update_tenant_draft_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_returns_200** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_response_envelope_fields** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_response_contains_available_field** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_empty_string_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_empty_body_returns_200** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_without_bearer_token_returns_200** (0.27s)
+
+  ~~~text
+  AssertionError: CONTRACT_DRIFT CD-001: Expected 200 for AllowAnonymous endpoint without Bearer token, got 403. Response: <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Web App - Unavailable</title>
+        <style type="text/css">
+            html {
+                height: 100%;
+                width: 100%;
+            }
+    
+            #feature {
+                width: 960px;
+                margin: 95px auto 0 auto;
+                overflow: auto;
+  assert 403 == 200
+   +  where 403 = <Response [403]>.status_code
+   +  and   200 = ValidateCodeTestData.STATUS_OK
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:326: in test_validate_code_without_bearer_token_returns_200
+      assert response.status_code == ValidateCodeTestData.STATUS_OK, (
+  E   AssertionError: CONTRACT_DRIFT CD-001: Expected 200 for AllowAnonymous endpoint without Bearer token, got 403. Response: <!DOCTYPE html>
+  E     <html>
+  E     <head>
+  E         <title>Web App - Unavailable</title>
+  E         <style type="text/css">
+  E             html {
+  E                 height: 100%;
+  E                 width: 100%;
+  E             }
+  E     
+  E             #feature {
+  E                 width: 960px;
+  E                 margin: 95px auto 0 auto;
+  E                 overflow: auto;
+  E   assert 403 == 200
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   200 = ValidateCodeTestData.STATUS_OK
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_validate_code_api.TestValidateCodeAPI.test_validate_code_with_bearer_token_also_returns_200** (0.35s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_validate_code_api.py:75: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI.test_verify_customer_login_missing_fields_returns_400** (0.41s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_customer_login_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI.test_verify_customer_login_wrong_state_returns_400** (0.30s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_customer_login_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI.test_verify_customer_login_nonexistent_returns_404** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_customer_login_api.py:68: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI.test_verify_customer_login_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+   +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_customer_login_api.py:265: in test_verify_customer_login_without_token_returns_401
+      assert response.status_code == TenantsBatch3TestData.STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  E    +  and   401 = TenantsBatch3TestData.STATUS_UNAUTHORIZED
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI.test_verify_url_missing_app_id_returns_400** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_url_api.py:86: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI.test_verify_url_null_app_id_returns_400** (0.28s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_url_api.py:86: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI.test_verify_url_wrong_state_returns_400** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_url_api.py:86: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI.test_verify_url_nonexistent_returns_404** (0.29s)
+
+  ~~~text
+  failed on setup with "AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token"
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_url_api.py:86: in tenant_client
+      token = auth.generate_token()
+  services/tenant_auth_service.py:91: in generate_token
+      raise AssertionError(
+  E   AssertionError: Tenant Service QA token generation failed. HTTP status: 400. Endpoint: https://peaklogix-tenant-frontend-qa.azurewebsites.net/auth-api/connect/token
+  ~~~
+
+  </details>
+
+- **tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI.test_verify_url_without_token_returns_401** (0.24s)
+
+  ~~~text
+  AssertionError: Expected 401 for unauthenticated verify-url, got 403.
+  assert 403 == 401
+   +  where 403 = <Response [403]>.status_code
+  ~~~
+
+  <details><summary>Stack trace</summary>
+
+  ~~~text
+  tests/tenant_service/test_verify_url_api.py:307: in test_verify_url_without_token_returns_401
+      assert response.status_code == STATUS_UNAUTHORIZED, (
+  E   AssertionError: Expected 401 for unauthenticated verify-url, got 403.
+  E   assert 403 == 401
+  E    +  where 403 = <Response [403]>.status_code
+  ~~~
+
+  </details>
+
+## Results by test class
+
+| Class | Total | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI :x: | 14 | 0 | 14 | 0 | 0.53s |
+| tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI :x: | 8 | 0 | 8 | 0 | 0.28s |
+| tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI :x: | 7 | 0 | 7 | 0 | 1.98s |
+| tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI :x: | 7 | 0 | 7 | 0 | 0.55s |
+| tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI :x: | 7 | 0 | 7 | 0 | 0.53s |
+| tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI :x: | 7 | 0 | 7 | 0 | 3.16s |
+| tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI :x: | 7 | 0 | 7 | 0 | 2.20s |
+| tests.tenant_service.test_validate_code_api.TestValidateCodeAPI :x: | 7 | 0 | 7 | 0 | 2.06s |
+| tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI :x: | 6 | 0 | 6 | 0 | 2.50s |
+| tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI :x: | 6 | 0 | 6 | 0 | 1.87s |
+| tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI :x: | 6 | 0 | 6 | 0 | 4.03s |
+| tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI :x: | 6 | 0 | 6 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI :x: | 6 | 0 | 6 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI :x: | 6 | 0 | 6 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI :x: | 6 | 0 | 6 | 0 | 0.24s |
+| tests.tenant_service.test_prov_notes_api.TestProvNotesAPI :x: | 6 | 0 | 6 | 0 | 1.70s |
+| tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI :x: | 6 | 0 | 6 | 0 | 0.52s |
+| tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI :x: | 6 | 0 | 6 | 0 | 2.21s |
+| tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI :x: | 5 | 0 | 5 | 0 | 1.40s |
+| tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI :x: | 5 | 0 | 5 | 0 | 2.21s |
+| tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI :x: | 5 | 0 | 5 | 0 | 1.38s |
+| tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI :x: | 5 | 0 | 5 | 0 | 0.26s |
+| tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI :x: | 5 | 0 | 5 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI :x: | 5 | 0 | 5 | 0 | 1.33s |
+| tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI :x: | 5 | 0 | 5 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI :x: | 5 | 0 | 5 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI :x: | 5 | 0 | 5 | 0 | 0.30s |
+| tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI :x: | 5 | 0 | 5 | 0 | 0.00s |
+| tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI :x: | 5 | 0 | 5 | 0 | 0.00s |
+| tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI :x: | 5 | 0 | 5 | 0 | 1.44s |
+| tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI :x: | 5 | 0 | 5 | 0 | 1.71s |
+| tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI :x: | 5 | 0 | 5 | 0 | 1.42s |
+| tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI :x: | 5 | 0 | 5 | 0 | 1.41s |
+| tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI :x: | 5 | 0 | 5 | 0 | 0.25s |
+| tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI :x: | 5 | 0 | 5 | 0 | 0.24s |
+| tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI :x: | 5 | 0 | 5 | 0 | 1.38s |
+| tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI :x: | 5 | 0 | 5 | 0 | 1.39s |
+| tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI :x: | 4 | 0 | 4 | 0 | 0.52s |
+| tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI :x: | 4 | 0 | 4 | 0 | 0.00s |
+| tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI :x: | 4 | 0 | 4 | 0 | 2.01s |
+| tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI :x: | 4 | 0 | 4 | 0 | 1.17s |
+| tests.tenant_service.test_tenant_root_api.TestTenantRootAPI :x: | 4 | 0 | 4 | 0 | 1.12s |
+| tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI :x: | 4 | 0 | 4 | 0 | 1.23s |
+| tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI :x: | 3 | 0 | 3 | 0 | 0.24s |
+| tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI :x: | 3 | 0 | 3 | 0 | 0.81s |
+| tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI :x: | 3 | 0 | 3 | 0 | 0.99s |
+| tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI :x: | 6 | 0 | 2 | 4 | 1.65s |
+| tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI :x: | 6 | 0 | 2 | 4 | 1.68s |
+| tests.tenant_service.test_tenant_provisioning_status_api.TestRecordProvisioningStatusAPI :x: | 2 | 0 | 2 | 0 | 0.49s |
+| tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI :x: | 4 | 0 | 2 | 2 | 1.37s |
+
+<details><summary>All tests (305)</summary>
+
+| Test | Class | Outcome | Time |
+|---|---|---|---|
+| test_approve_tenant_nonexistent_returns_400_or_404 | tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI | :x: Failed | 0.51s |
+| test_approve_tenant_response_fields | tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI | :x: Failed | 0.32s |
+| test_approve_tenant_returns_200 | tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI | :x: Failed | 0.59s |
+| test_approve_tenant_status_changes_to_approved | tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI | :x: Failed | 0.42s |
+| test_approve_tenant_with_null_notes_returns_200 | tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI | :x: Failed | 0.36s |
+| test_approve_tenant_without_token_returns_401 | tests.tenant_service.test_approve_tenant_api.TestApproveTenantAPI | :x: Failed | 0.30s |
+| test_cancel_tenant_nonexistent_returns_404 | tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI | :x: Failed | 0.30s |
+| test_cancel_tenant_response_fields | tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI | :x: Failed | 0.29s |
+| test_cancel_tenant_response_id_matches_request_number | tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI | :x: Failed | 0.32s |
+| test_cancel_tenant_returns_200 | tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI | :x: Failed | 0.29s |
+| test_cancel_tenant_status_changes_to_cancelled | tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI | :x: Failed | 0.42s |
+| test_cancel_tenant_without_token_returns_401 | tests.tenant_service.test_cancel_tenant_api.TestCancelTenantAPI | :x: Failed | 0.24s |
+| test_create_tenant_cleanup_verified | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.29s |
+| test_create_tenant_duplicate_code_returns_400 | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.28s |
+| test_create_tenant_location_header_present | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.28s |
+| test_create_tenant_response_contains_expected_fields | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.29s |
+| test_create_tenant_returns_201 | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.31s |
+| test_create_tenant_without_tenant_code_returns_201 | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.28s |
+| test_create_tenant_without_token_returns_401 | tests.tenant_service.test_create_tenant_api.TestCreateTenantAPI | :x: Failed | 0.25s |
+| test_create_draft_cleanup_verified | tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI | :x: Failed | 0.37s |
+| test_create_draft_location_header_present | tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI | :x: Failed | 2.57s |
+| test_create_draft_response_has_draft_status | tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI | :x: Failed | 0.28s |
+| test_create_draft_returns_201 | tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI | :x: Failed | 0.28s |
+| test_create_draft_with_empty_body_returns_201 | tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI | :x: Failed | 0.29s |
+| test_create_draft_without_token_returns_401 | tests.tenant_service.test_create_tenant_draft_api.TestCreateTenantDraftAPI | :x: Failed | 0.24s |
+| test_delete_tenant_nonexistent_guid_returns_404 | tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI | :x: Failed | 0.28s |
+| test_delete_tenant_without_token_returns_401 | tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI | :x: Failed | 0.24s |
+| test_get_tenant_by_id_nonexistent_guid_returns_404 | tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI | :x: Failed | 0.28s |
+| test_get_tenant_by_id_without_token_returns_401 | tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI | :x: Failed | 0.24s |
+| test_get_tenant_by_request_number_nonexistent_returns_404 | tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI | :x: Failed | 0.30s |
+| test_get_tenant_by_request_number_response_fields | tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI | :x: Failed | 0.28s |
+| test_get_tenant_by_request_number_returns_200 | tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI | :x: Failed | 0.29s |
+| test_get_tenant_by_request_number_returns_correct_id | tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI | :x: Failed | 0.29s |
+| test_get_tenant_by_request_number_without_token_returns_401 | tests.tenant_service.test_get_tenant_by_request_number_api.TestGetTenantByRequestNumberAPI | :x: Failed | 0.24s |
+| test_get_tenant_status_nonexistent_returns_404 | tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI | :x: Failed | 0.29s |
+| test_get_tenant_status_response_fields | tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI | :x: Failed | 0.32s |
+| test_get_tenant_status_returns_200 | tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI | :x: Failed | 0.28s |
+| test_get_tenant_status_returns_draft_for_new_tenant | tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI | :x: Failed | 1.07s |
+| test_get_tenant_status_without_token_returns_401 | tests.tenant_service.test_get_tenant_status_api.TestGetTenantStatusAPI | :x: Failed | 0.24s |
+| test_get_tenants_data_is_array | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_empty_page_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_item_schema | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_pagination_page_and_total_pages_consistent | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_pagination_respects_page_size_25 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_response_envelope_fields | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.29s |
+| test_get_tenants_with_filter_tenant_name_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_with_on_hold_status_filter_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_with_page_size_1_returns_at_most_1_item | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_with_search_term_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_with_sort_params_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_with_status_filter_returns_200 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.00s |
+| test_get_tenants_without_token_returns_401 | tests.tenant_service.test_get_tenants_api.TestGetTenantsAPI | :x: Failed | 0.24s |
+| test_hold_tenant_nonexistent_returns_404 | tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI | :x: Failed | 0.28s |
+| test_hold_tenant_response_fields | tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI | :x: Failed | 0.28s |
+| test_hold_tenant_returns_200 | tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI | :x: Failed | 0.28s |
+| test_hold_tenant_status_changes_to_on_hold | tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI | :x: Failed | 0.29s |
+| test_hold_tenant_without_token_returns_401 | tests.tenant_service.test_hold_tenant_api.TestHoldTenantAPI | :x: Failed | 0.24s |
+| test_get_import_definition_byid_data_fields | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI | :x: Failed | 0.00s |
+| test_get_import_definition_byid_nonexistent_returns_404 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI | :x: Failed | 0.00s |
+| test_get_import_definition_byid_response_envelope | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI | :x: Failed | 0.00s |
+| test_get_import_definition_byid_returns_200 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI | :x: Failed | 0.00s |
+| test_get_import_definition_byid_without_token_returns_401 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionByIdAPI | :x: Failed | 0.24s |
+| test_get_import_definitions_data_is_paged_result | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_item_schema_when_non_empty | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_page_size_1_returns_at_most_1_item | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_response_envelope | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_returns_200 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.31s |
+| test_get_import_definitions_search_nonexistent_returns_empty | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_without_token_returns_401 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsListAPI | :x: Failed | 0.24s |
+| test_get_import_definitions_summary_counts_are_non_negative | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_summary_data_fields | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_summary_response_envelope | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_summary_returns_200 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI | :x: Failed | 0.00s |
+| test_get_import_definitions_summary_without_token_returns_401 | tests.tenant_service.test_import_definitions_get_api.TestGetImportDefinitionsSummaryAPI | :x: Failed | 0.26s |
+| test_archive_delete_fails_on_archived | tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI | :x: Failed | 0.00s |
+| test_archive_draft_returns_400 | tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI | :x: Failed | 0.00s |
+| test_archive_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI | :x: Failed | 0.00s |
+| test_archive_response_status_is_archived | tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI | :x: Failed | 0.00s |
+| test_archive_returns_200 | tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI | :x: Failed | 0.00s |
+| test_archive_without_token_returns_401 | tests.tenant_service.test_import_definitions_lifecycle_api.TestArchiveImportDefinitionAPI | :x: Failed | 0.00s |
+| test_disable_non_active_returns_400 | tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_disable_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_disable_persists_via_get | tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_disable_response_status_is_disabled | tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_disable_returns_200 | tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_disable_without_token_returns_401 | tests.tenant_service.test_import_definitions_lifecycle_api.TestDisableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_enable_non_disabled_returns_400 | tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_enable_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_enable_response_status_is_active | tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_enable_returns_200 | tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_enable_without_token_returns_401 | tests.tenant_service.test_import_definitions_lifecycle_api.TestEnableImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_persists_via_get | tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_response_status_is_active | tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_returns_200 | tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_validation_fails_returns_400 | tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_without_token_returns_401 | tests.tenant_service.test_import_definitions_lifecycle_api.TestPublishImportDefinitionAPI | :x: Failed | 0.00s |
+| test_save_draft_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI | :x: Failed | 0.00s |
+| test_save_draft_response_envelope | tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI | :x: Failed | 0.00s |
+| test_save_draft_returns_200 | tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI | :x: Failed | 1.33s |
+| test_save_draft_status_remains_draft | tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI | :x: Failed | 0.00s |
+| test_save_draft_without_token_returns_401 | tests.tenant_service.test_import_definitions_lifecycle_api.TestSaveDraftImportDefinitionAPI | :x: Failed | 0.00s |
+| test_delete_import_definition_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_delete_import_definition_not_accessible_after_delete | tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_delete_import_definition_response_success_true | tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_delete_import_definition_returns_200 | tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_delete_import_definition_without_token_returns_401 | tests.tenant_service.test_import_definitions_mutations_api.TestDeleteImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_patch_import_definition_name_persists_via_get | tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_patch_import_definition_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_patch_import_definition_response_envelope | tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_patch_import_definition_returns_200 | tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_patch_import_definition_without_token_returns_401 | tests.tenant_service.test_import_definitions_mutations_api.TestPatchImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_data_fields | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_invalid_import_type_id_returns_error | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_missing_tenant_id_uses_null_guid | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_persists_via_get | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_response_envelope | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_returns_201 | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.28s |
+| test_post_import_definition_status_is_draft | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_post_import_definition_without_token_returns_401 | tests.tenant_service.test_import_definitions_mutations_api.TestPostImportDefinitionsAPI | :x: Failed | 0.00s |
+| test_get_reference_import_types_item_fields_when_non_empty | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI | :x: Failed | 0.00s |
+| test_get_reference_import_types_known_type_present_when_non_empty | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI | :x: Failed | 0.00s |
+| test_get_reference_import_types_response_envelope_and_success | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI | :x: Failed | 0.00s |
+| test_get_reference_import_types_returns_200 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI | :x: Failed | 0.00s |
+| test_get_reference_import_types_without_token_returns_401 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceImportTypesAPI | :x: Failed | 0.24s |
+| test_get_reference_source_formats_item_fields_when_non_empty | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI | :x: Failed | 0.00s |
+| test_get_reference_source_formats_known_format_present_when_non_empty | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI | :x: Failed | 0.00s |
+| test_get_reference_source_formats_response_envelope_and_success | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI | :x: Failed | 0.00s |
+| test_get_reference_source_formats_returns_200 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI | :x: Failed | 0.00s |
+| test_get_reference_source_formats_without_token_returns_401 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceFormatsAPI | :x: Failed | 0.24s |
+| test_get_reference_source_schemas_response_envelope_and_success | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI | :x: Failed | 0.00s |
+| test_get_reference_source_schemas_returns_200 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI | :x: Failed | 0.00s |
+| test_get_reference_source_schemas_without_token_returns_401 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceSourceSchemasAPI | :x: Failed | 0.24s |
+| test_get_target_fields_item_schema_when_non_empty | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI | :x: Failed | 0.00s |
+| test_get_target_fields_nonexistent_int_id_returns_404 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI | :x: Failed | 0.00s |
+| test_get_target_fields_response_envelope_and_catalog_shape | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI | :x: Failed | 0.00s |
+| test_get_target_fields_string_value_returns_400 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI | :x: Failed | 0.00s |
+| test_get_target_fields_with_valid_int_id_returns_200 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI | :x: Failed | 0.00s |
+| test_get_target_fields_without_token_returns_401 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTargetFieldsAPI | :x: Failed | 0.24s |
+| test_get_reference_tenants_data_is_list | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI | :x: Failed | 0.00s |
+| test_get_reference_tenants_response_envelope_and_success | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI | :x: Failed | 0.00s |
+| test_get_reference_tenants_returns_200 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI | :x: Failed | 0.28s |
+| test_get_reference_tenants_without_token_returns_401 | tests.tenant_service.test_import_definitions_reference_api.TestGetReferenceTenantsAPI | :x: Failed | 0.24s |
+| test_auto_map_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI | :x: Failed | 0.00s |
+| test_auto_map_response_contains_expected_fields | tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI | :x: Failed | 0.00s |
+| test_auto_map_returns_200 | tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI | :x: Failed | 0.00s |
+| test_auto_map_without_token_returns_401 | tests.tenant_service.test_import_definitions_utility_api.TestAutoMapImportDefinitionAPI | :x: Failed | 0.00s |
+| test_clone_has_different_id_and_code | tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI | :x: Failed | 0.00s |
+| test_clone_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI | :x: Failed | 0.00s |
+| test_clone_response_is_draft_with_copy_suffix | tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI | :x: Failed | 0.00s |
+| test_clone_returns_201 | tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI | :x: Failed | 0.30s |
+| test_clone_without_token_returns_401 | tests.tenant_service.test_import_definitions_utility_api.TestCloneImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_validation_all_pass_for_pickpro_api_draft | tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_validation_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_validation_response_fields | tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_validation_returns_200 | tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI | :x: Failed | 0.00s |
+| test_publish_validation_without_token_returns_401 | tests.tenant_service.test_import_definitions_utility_api.TestPublishValidationImportDefinitionAPI | :x: Failed | 0.00s |
+| test_run_preview_nonexistent_id_returns_404 | tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI | :x: Failed | 0.00s |
+| test_run_preview_response_contains_expected_fields | tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI | :x: Failed | 0.00s |
+| test_run_preview_returns_200 | tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI | :x: Failed | 0.00s |
+| test_run_preview_with_is_test_true_returns_200 | tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI | :x: Failed | 0.00s |
+| test_run_preview_without_token_returns_401 | tests.tenant_service.test_import_definitions_utility_api.TestRunPreviewImportDefinitionAPI | :x: Failed | 0.00s |
+| test_mark_failed_tenant_nonexistent_returns_404 | tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI | :x: Failed | 0.30s |
+| test_mark_failed_tenant_response_contains_lifecycle_fields | tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI | :x: Failed | 0.29s |
+| test_mark_failed_tenant_returns_200_and_failed_status | tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI | :x: Failed | 1.18s |
+| test_mark_failed_tenant_without_token_returns_401 | tests.tenant_service.test_mark_failed_tenant_api.TestMarkFailedTenantAPI | :x: Failed | 0.24s |
+| test_mark_live_tenant_nonexistent_returns_400 | tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI | :x: Failed | 0.30s |
+| test_mark_live_tenant_response_contains_lifecycle_fields | tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI | :x: Failed | 0.31s |
+| test_mark_live_tenant_returns_200 | tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI | :x: Failed | 0.30s |
+| test_mark_live_tenant_without_token_returns_401 | tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI | :x: Failed | 0.24s |
+| test_mark_live_tenant_wrong_state_returns_400 | tests.tenant_service.test_mark_live_tenant_api.TestMarkLiveTenantAPI | :x: Failed | 0.28s |
+| test_mark_ready_tenant_nonexistent_returns_404 | tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI | :x: Failed | 0.28s |
+| test_mark_ready_tenant_response_contains_lifecycle_fields | tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI | :x: Failed | 0.29s |
+| test_mark_ready_tenant_returns_200_and_ready_status | tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI | :x: Failed | 0.35s |
+| test_mark_ready_tenant_without_token_returns_401 | tests.tenant_service.test_mark_ready_tenant_api.TestMarkReadyTenantAPI | :x: Failed | 0.25s |
+| test_prov_notes_nonexistent_returns_404 | tests.tenant_service.test_prov_notes_api.TestProvNotesAPI | :x: Failed | 0.30s |
+| test_prov_notes_response_fields | tests.tenant_service.test_prov_notes_api.TestProvNotesAPI | :x: Failed | 0.30s |
+| test_prov_notes_response_id_matches_request_number | tests.tenant_service.test_prov_notes_api.TestProvNotesAPI | :x: Failed | 0.29s |
+| test_prov_notes_returns_200 | tests.tenant_service.test_prov_notes_api.TestProvNotesAPI | :x: Failed | 0.28s |
+| test_prov_notes_with_empty_string_returns_200 | tests.tenant_service.test_prov_notes_api.TestProvNotesAPI | :x: Failed | 0.28s |
+| test_prov_notes_without_token_returns_401 | tests.tenant_service.test_prov_notes_api.TestProvNotesAPI | :x: Failed | 0.25s |
+| test_provision_tenant_draft_state_returns_404 | tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI | :x: Failed | 0.28s |
+| test_provision_tenant_nonexistent_returns_404 | tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI | :x: Failed | 0.29s |
+| test_provision_tenant_without_token_returns_401 | tests.tenant_service.test_provision_tenant_api.TestProvisionTenantAPI | :x: Failed | 0.24s |
+| test_resume_tenant_nonexistent_returns_404 | tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI | :x: Failed | 0.40s |
+| test_resume_tenant_response_fields | tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI | :x: Failed | 0.33s |
+| test_resume_tenant_returns_200 | tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI | :x: Failed | 0.29s |
+| test_resume_tenant_status_restores_to_previous | tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI | :x: Failed | 0.45s |
+| test_resume_tenant_without_token_returns_401 | tests.tenant_service.test_resume_tenant_api.TestResumeTenantAPI | :x: Failed | 0.25s |
+| test_retry_tenant_nonexistent_returns_404 | tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI | :x: Failed | 0.36s |
+| test_retry_tenant_without_token_returns_401 | tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI | :x: Failed | 0.24s |
+| test_retry_tenant_wrong_state_returns_404 | tests.tenant_service.test_retry_tenant_api.TestRetryTenantAPI | :x: Failed | 0.39s |
+| test_return_draft_nonexistent_returns_404 | tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI | :x: Failed | 0.29s |
+| test_return_draft_response_fields | tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI | :x: Failed | 0.28s |
+| test_return_draft_returns_200 | tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI | :x: Failed | 0.32s |
+| test_return_draft_status_changes_to_draft | tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI | :x: Failed | 0.29s |
+| test_return_draft_without_token_returns_401 | tests.tenant_service.test_return_draft_tenant_api.TestReturnDraftTenantAPI | :x: Failed | 0.24s |
+| test_submit_tenant_nonexistent_returns_404 | tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI | :x: Failed | 0.28s |
+| test_submit_tenant_response_fields | tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI | :x: Failed | 0.30s |
+| test_submit_tenant_returns_200 | tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI | :x: Failed | 0.28s |
+| test_submit_tenant_status_changes_to_submitted | tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI | :x: Failed | 0.31s |
+| test_submit_tenant_without_token_returns_401 | tests.tenant_service.test_submit_tenant_api.TestSubmitTenantAPI | :x: Failed | 0.24s |
+| test_get_audit_logs_high_page_returns_empty_list | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_item_schema_when_non_empty | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_page_size_1_returns_at_most_1_item | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_paged_result_structure | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_response_envelope_fields | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_returns_200 | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.28s |
+| test_get_audit_logs_without_token_returns_401 | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsAPI | :x: Failed | 0.24s |
+| test_get_audit_logs_by_request_item_schema_when_non_empty | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_by_request_nonexistent_returns_empty_list | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_by_request_response_envelope | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_by_request_returns_200 | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI | :x: Failed | 0.00s |
+| test_get_audit_logs_by_request_without_token_returns_401 | tests.tenant_service.test_tenant_audit_logs_api.TestGetAuditLogsByRequestAPI | :x: Failed | 0.24s |
+| test_get_all_lookups_data_contains_required_keys | tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI | :x: Failed | 0.00s |
+| test_get_all_lookups_data_values_are_lists | tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI | :x: Failed | 0.00s |
+| test_get_all_lookups_message_matches_contract | tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI | :x: Failed | 0.00s |
+| test_get_all_lookups_response_envelope_fields | tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI | :x: Failed | 0.00s |
+| test_get_all_lookups_returns_200 | tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI | :x: Failed | 0.27s |
+| test_get_all_lookups_without_token_returns_401 | tests.tenant_service.test_tenant_lookups_api.TestGetAllLookupsAPI | :x: Failed | 0.24s |
+| test_get_lookups_applications_data_is_list | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI | :x: Failed | 0.00s |
+| test_get_lookups_applications_item_fields_when_non_empty | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI | :x: Failed | 0.00s |
+| test_get_lookups_applications_response_envelope_and_success | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI | :x: Failed | 0.00s |
+| test_get_lookups_applications_returns_200 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI | :x: Failed | 0.00s |
+| test_get_lookups_applications_without_token_returns_401 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsApplicationsAPI | :x: Failed | 0.24s |
+| test_get_lookups_contact_types_data_is_list | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI | :x: Failed | 0.00s |
+| test_get_lookups_contact_types_item_fields_when_non_empty | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI | :x: Failed | 0.00s |
+| test_get_lookups_contact_types_response_envelope_and_success | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI | :x: Failed | 0.00s |
+| test_get_lookups_contact_types_returns_200 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI | :x: Failed | 0.00s |
+| test_get_lookups_contact_types_without_token_returns_401 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsContactTypesAPI | :x: Failed | 0.25s |
+| test_get_lookups_modules_data_is_list | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI | :x: Failed | 0.00s |
+| test_get_lookups_modules_item_fields_when_non_empty | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI | :x: Failed | 0.00s |
+| test_get_lookups_modules_response_envelope_and_success | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI | :x: Failed | 0.00s |
+| test_get_lookups_modules_returns_200 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI | :x: Failed | 0.00s |
+| test_get_lookups_modules_without_token_returns_401 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsModulesAPI | :x: Failed | 0.24s |
+| test_get_lookups_statuses_data_is_list | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI | :x: Failed | 0.00s |
+| test_get_lookups_statuses_item_fields_when_non_empty | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI | :x: Failed | 0.00s |
+| test_get_lookups_statuses_response_envelope_and_success | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI | :x: Failed | 0.00s |
+| test_get_lookups_statuses_returns_200 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI | :x: Failed | 0.00s |
+| test_get_lookups_statuses_without_token_returns_401 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsStatusesAPI | :x: Failed | 0.24s |
+| test_get_lookups_subscription_tiers_data_is_list | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI | :x: Failed | 0.00s |
+| test_get_lookups_subscription_tiers_item_fields_when_non_empty | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI | :x: Failed | 0.00s |
+| test_get_lookups_subscription_tiers_response_envelope_and_success | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI | :x: Failed | 0.00s |
+| test_get_lookups_subscription_tiers_returns_200 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI | :x: Failed | 0.00s |
+| test_get_lookups_subscription_tiers_without_token_returns_401 | tests.tenant_service.test_tenant_lookups_api.TestGetLookupsSubscriptionTiersAPI | :x: Failed | 0.24s |
+| test_get_provisioning_status_data_fields | tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI | :x: Failed | 0.48s |
+| test_get_provisioning_status_nonexistent_returns_404 | tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI | :x: Failed | 0.37s |
+| test_get_provisioning_status_request_number_matches | tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI | :x: Failed | 0.38s |
+| test_get_provisioning_status_response_envelope | tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI | :x: Failed | 0.39s |
+| test_get_provisioning_status_returns_200 | tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI | :x: Failed | 0.34s |
+| test_get_provisioning_status_without_token_returns_401 | tests.tenant_service.test_tenant_provisioning_status_api.TestGetProvisioningStatusAPI | :x: Failed | 0.24s |
+| test_record_provisioning_status_invalid_token_returns_401 | tests.tenant_service.test_tenant_provisioning_status_api.TestRecordProvisioningStatusAPI | :x: Failed | 0.24s |
+| test_record_provisioning_status_missing_token_returns_401 | tests.tenant_service.test_tenant_provisioning_status_api.TestRecordProvisioningStatusAPI | :x: Failed | 0.24s |
+| test_root_also_accessible_with_auth_token | tests.tenant_service.test_tenant_root_api.TestTenantRootAPI | :x: Failed | 0.38s |
+| test_root_body_contains_running_message | tests.tenant_service.test_tenant_root_api.TestTenantRootAPI | :x: Failed | 0.25s |
+| test_root_is_publicly_accessible | tests.tenant_service.test_tenant_root_api.TestTenantRootAPI | :x: Failed | 0.25s |
+| test_root_returns_200 | tests.tenant_service.test_tenant_root_api.TestTenantRootAPI | :x: Failed | 0.24s |
+| test_update_checklist_nonexistent_request_number_returns_404 | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.48s |
+| test_update_checklist_response_contains_expected_fields | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.34s |
+| test_update_checklist_response_id_matches_request_number | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.34s |
+| test_update_checklist_returns_200 | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.41s |
+| test_update_checklist_with_empty_list_returns_200 | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.41s |
+| test_update_checklist_with_multiple_items_returns_200 | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.92s |
+| test_update_checklist_without_token_returns_401 | tests.tenant_service.test_update_checklist_api.TestUpdateChecklistAPI | :x: Failed | 0.25s |
+| test_update_tenant_by_id_nonexistent_guid_returns_404 | tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI | :x: Failed | 0.38s |
+| test_update_tenant_by_id_without_token_returns_401 | tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI | :x: Failed | 0.24s |
+| test_update_tenant_by_request_number_nonexistent_returns_404 | tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI | :x: Failed | 0.29s |
+| test_update_tenant_by_request_number_reflects_update | tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI | :x: Failed | 0.28s |
+| test_update_tenant_by_request_number_response_fields | tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI | :x: Failed | 0.28s |
+| test_update_tenant_by_request_number_returns_200 | tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI | :x: Failed | 0.28s |
+| test_update_tenant_by_request_number_without_token_returns_401 | tests.tenant_service.test_update_tenant_by_request_number_api.TestUpdateTenantByRequestNumberAPI | :x: Failed | 0.24s |
+| test_update_draft_name_is_reflected_in_response | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.36s |
+| test_update_draft_nonexistent_id_returns_404 | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.33s |
+| test_update_draft_response_contains_expected_fields | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.34s |
+| test_update_draft_returns_200 | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.33s |
+| test_update_draft_status_passthrough_when_supplied_in_body | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.31s |
+| test_update_draft_submitted_by_passthrough_when_supplied_in_body | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.30s |
+| test_update_draft_without_token_returns_401 | tests.tenant_service.test_update_tenant_draft_api.TestUpdateTenantDraftAPI | :x: Failed | 0.24s |
+| test_validate_code_empty_body_returns_200 | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.28s |
+| test_validate_code_empty_string_returns_200 | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.28s |
+| test_validate_code_response_contains_available_field | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.29s |
+| test_validate_code_response_envelope_fields | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.30s |
+| test_validate_code_returns_200 | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.30s |
+| test_validate_code_with_bearer_token_also_returns_200 | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.35s |
+| test_validate_code_without_bearer_token_returns_200 | tests.tenant_service.test_validate_code_api.TestValidateCodeAPI | :x: Failed | 0.27s |
+| test_verify_customer_login_missing_fields_returns_400 | tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI | :x: Failed | 0.41s |
+| test_verify_customer_login_nonexistent_returns_404 | tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI | :x: Failed | 0.28s |
+| test_verify_customer_login_without_token_returns_401 | tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI | :x: Failed | 0.24s |
+| test_verify_customer_login_wrong_state_returns_400 | tests.tenant_service.test_verify_customer_login_api.TestVerifyCustomerLoginAPI | :x: Failed | 0.30s |
+| test_verify_url_missing_app_id_returns_400 | tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI | :x: Failed | 0.28s |
+| test_verify_url_nonexistent_returns_404 | tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI | :x: Failed | 0.29s |
+| test_verify_url_null_app_id_returns_400 | tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI | :x: Failed | 0.28s |
+| test_verify_url_without_token_returns_401 | tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI | :x: Failed | 0.24s |
+| test_verify_url_wrong_state_returns_400 | tests.tenant_service.test_verify_url_api.TestVerifyUrlAPI | :x: Failed | 0.29s |
+| test_delete_tenant_get_after_delete_returns_404 | tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI | :fast_forward: Skipped | 0.29s |
+| test_delete_tenant_response_is_json | tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI | :fast_forward: Skipped | 0.28s |
+| test_delete_tenant_returns_200 | tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI | :fast_forward: Skipped | 0.28s |
+| test_delete_tenant_second_delete_returns_404 | tests.tenant_service.test_delete_tenant_api.TestDeleteTenantAPI | :fast_forward: Skipped | 0.28s |
+| test_get_tenant_by_id_data_contains_expected_fields | tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI | :fast_forward: Skipped | 0.30s |
+| test_get_tenant_by_id_response_envelope_fields | tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI | :fast_forward: Skipped | 0.28s |
+| test_get_tenant_by_id_returns_200 | tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI | :fast_forward: Skipped | 0.29s |
+| test_get_tenant_by_id_returns_correct_id | tests.tenant_service.test_get_tenant_by_id_api.TestGetTenantByIdAPI | :fast_forward: Skipped | 0.29s |
+| test_update_tenant_by_id_returns_200 | tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI | :fast_forward: Skipped | 0.36s |
+| test_update_tenant_by_id_validation_error_returns_400 | tests.tenant_service.test_update_tenant_by_id_api.TestUpdateTenantByIdAPI | :fast_forward: Skipped | 0.39s |
+
+</details>
+
