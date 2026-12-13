@@ -33,6 +33,11 @@ Backend contract (AuditLogsController.cs — read-only evidence):
       endpoints are broken. No assertion changes required; tests target the correct
       post-fix contract and will fail against the broken backend until the regression
       is reverted. See TODO(AI) comments on affected test methods.
+    - FIXED (commit 56d1fe0a, 2026-12-13): namespace declaration and
+      GetByRecordIdAsync service call both uncommented — controller is routable
+      again and GetLogsByRecordId works correctly. The 8353d822 regression is
+      resolved. All TODO(AI) REGRESSION warnings below are updated accordingly;
+      tests are expected to PASS against the fixed backend.
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -158,8 +163,9 @@ class TestGetAuditLogsAPI:
 
         Source: AuditLogsController.GetLogs (read-only evidence).
         TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
-        commented out; controller is NOT routable. This test is expected to FAIL
-        against the broken backend until the regression is reverted.
+        commented out; controller was NOT routable. FIXED by commit 56d1fe0a
+        (2026-12-13) — namespace restored; controller is routable again. This
+        test is expected to PASS against the fixed backend.
         """
         response = audit_client.get(
             AuditLogsTestData.ENDPOINT_AUDIT_LOGS,
@@ -173,7 +179,7 @@ class TestGetAuditLogsAPI:
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
-    # S — Schema / contract assertions
+    # S — Schema/contract assertions
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -405,9 +411,10 @@ class TestGetAuditLogsByRequestAPI:
         Source: AuditLogsController.GetLogsByRecordId (read-only evidence).
         Uses the automation-created tenant's requestNumber as recordId.
         TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
-        and GetByRecordIdAsync service call both commented out; controller is NOT
-        routable and GetLogsByRecordId throws NullReferenceException. This test is
-        expected to FAIL against the broken backend until the regression is reverted.
+        and GetByRecordIdAsync service call both commented out; controller was NOT
+        routable and GetLogsByRecordId threw NullReferenceException. FIXED by
+        commit 56d1fe0a (2026-12-13) — both uncommented; endpoint works correctly
+        again. This test is expected to PASS against the fixed backend.
         """
         record_id = created_tenant_for_audit.get("requestNumber")
         if not record_id:
@@ -423,7 +430,7 @@ class TestGetAuditLogsByRequestAPI:
         ResponseValidator.validate_json_response(response)
 
     # ------------------------------------------------------------------
-    # S — Schema / contract assertions
+    # S — Schema/contract assertions
     # ------------------------------------------------------------------
 
     @pytest.mark.api
@@ -441,9 +448,9 @@ class TestGetAuditLogsByRequestAPI:
         Source: ApiResponse<IReadOnlyList<AuditLogResponse>> in
         AuditLogsController.GetLogsByRecordId.
         TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
-        and GetByRecordIdAsync service call both commented out; endpoint is broken.
-        This test is expected to FAIL against the broken backend until the regression
-        is reverted.
+        and GetByRecordIdAsync service call both commented out; endpoint was broken.
+        FIXED by commit 56d1fe0a (2026-12-13) — both uncommented; endpoint works
+        correctly again. This test is expected to PASS against the fixed backend.
         """
         record_id = created_tenant_for_audit.get("requestNumber")
         if not record_id:
@@ -482,9 +489,9 @@ class TestGetAuditLogsByRequestAPI:
         Source: AuditLogResponse DTO (read-only evidence).
         NOTE_PP: Only asserts item schema when data is non-empty.
         TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
-        and GetByRecordIdAsync service call both commented out; endpoint is broken.
-        This test is expected to FAIL against the broken backend until the regression
-        is reverted.
+        and GetByRecordIdAsync service call both commented out; endpoint was broken.
+        FIXED by commit 56d1fe0a (2026-12-13) — both uncommented; endpoint works
+        correctly again. This test is expected to PASS against the fixed backend.
         """
         record_id = created_tenant_for_audit.get("requestNumber")
         if not record_id:
@@ -532,9 +539,9 @@ class TestGetAuditLogsByRequestAPI:
         Prior note (QA probe 2026-10-09):
           {"success":true,"data":[],"message":null,"errorCode":null}
         TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
-        and GetByRecordIdAsync service call both commented out; endpoint is broken.
-        This test is expected to FAIL against the broken backend until the regression
-        is reverted.
+        and GetByRecordIdAsync service call both commented out; endpoint was broken.
+        FIXED by commit 56d1fe0a (2026-12-13) — both uncommented; endpoint works
+        correctly again. This test is expected to PASS against the fixed backend.
         """
         url = AuditLogsTestData.get_by_request_endpoint(
             AuditLogsTestData.NON_EXISTENT_RECORD_ID
