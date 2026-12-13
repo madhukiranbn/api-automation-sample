@@ -1,0 +1,39 @@
+AI Test Maintenance Summary — 2026-12-13
+=========================================
+
+Backend commits analysed: f96ddc36 → 8353d822 (peaklogix-tenant-onboarding-service, RC branch)
+Automation repo: api-automation-sample (sample-api-automation)
+Branch: ai-test-updates-2026-12-13
+
+CHANGED FILES
+-------------
+1. tests/tenant_service/test_tenant_audit_logs_api.py
+   Reason: commit 8353d822 re-comments out the namespace declaration
+   (/// namespace TenantOnboarding.API.Controllers;) and the
+   GetByRecordIdAsync service call in AuditLogsController.cs, re-introducing
+   the same regression as commit 79188e83. Both the GET /audit-logs and
+   GET /audit-logs/by-request/{recordId} endpoints are broken (controller not
+   routable; NullReferenceException on every GetLogsByRecordId call).
+   Module docstring updated to record the 8353d822 regression. TODO(AI)
+   warnings added to test_get_audit_logs_returns_200,
+   test_get_audit_logs_by_request_returns_200,
+   test_get_audit_logs_by_request_response_envelope,
+   test_get_audit_logs_by_request_item_schema_when_non_empty, and
+   test_get_audit_logs_by_request_nonexistent_returns_empty_list.
+   No assertion changes required — all tests already target the correct
+   post-fix contract (200) and will correctly fail against the broken backend.
+
+NO CHANGES REQUIRED
+-------------------
+- test_data/tenant_service/audit_logs_test_data.py: no endpoint, field, or
+  status code changed in the diff; test data constants remain correct.
+
+NOTES
+-----
+- No new tests added: commit 8353d822 re-introduces an existing regression;
+  no new code paths, error codes, or endpoints were introduced.
+- No test deletions: rule prohibits deleting tests; none were deleted.
+- test_data/tenant_service/audit_logs_test_data.py: unchanged — no contract
+  changes in the diff affect endpoint constants or payload builders.
+- Local pytest execution skipped per AI workflow rules (remote runner only).
+- Teams notification will be sent automatically by GitHub Actions after push.

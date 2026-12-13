@@ -25,6 +25,14 @@ Backend contract (AuditLogsController.cs — read-only evidence):
     - FIXED (commit 49b6a03): return Ok(result) was previously commented out;
       now restored — controller now correctly returns 200 on success.
       CONTRACT_DRIFT between controller code and deployed behaviour is resolved.
+    - REGRESSION (commit 8353d822, 2026-12-13): namespace declaration re-commented
+      out (/// namespace TenantOnboarding.API.Controllers;) — controller is NOT
+      routable again. Additionally, var result = await _service.GetByRecordIdAsync(...)
+      re-commented out — GetLogsByRecordId throws NullReferenceException on every
+      call. Both the GET /audit-logs and GET /audit-logs/by-request/{recordId}
+      endpoints are broken. No assertion changes required; tests target the correct
+      post-fix contract and will fail against the broken backend until the regression
+      is reverted. See TODO(AI) comments on affected test methods.
 
 PagedResult<T> (PaginatedResponse) shape:
   { data: list, total: int, page: int, pageSize: int, totalPages: int, statusCounts: dict? }
@@ -149,6 +157,9 @@ class TestGetAuditLogsAPI:
         H: GET /api/tenant-onboarding/audit-logs with default params returns 200.
 
         Source: AuditLogsController.GetLogs (read-only evidence).
+        TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
+        commented out; controller is NOT routable. This test is expected to FAIL
+        against the broken backend until the regression is reverted.
         """
         response = audit_client.get(
             AuditLogsTestData.ENDPOINT_AUDIT_LOGS,
@@ -393,6 +404,10 @@ class TestGetAuditLogsByRequestAPI:
 
         Source: AuditLogsController.GetLogsByRecordId (read-only evidence).
         Uses the automation-created tenant's requestNumber as recordId.
+        TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
+        and GetByRecordIdAsync service call both commented out; controller is NOT
+        routable and GetLogsByRecordId throws NullReferenceException. This test is
+        expected to FAIL against the broken backend until the regression is reverted.
         """
         record_id = created_tenant_for_audit.get("requestNumber")
         if not record_id:
@@ -425,6 +440,10 @@ class TestGetAuditLogsByRequestAPI:
 
         Source: ApiResponse<IReadOnlyList<AuditLogResponse>> in
         AuditLogsController.GetLogsByRecordId.
+        TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
+        and GetByRecordIdAsync service call both commented out; endpoint is broken.
+        This test is expected to FAIL against the broken backend until the regression
+        is reverted.
         """
         record_id = created_tenant_for_audit.get("requestNumber")
         if not record_id:
@@ -462,6 +481,10 @@ class TestGetAuditLogsByRequestAPI:
 
         Source: AuditLogResponse DTO (read-only evidence).
         NOTE_PP: Only asserts item schema when data is non-empty.
+        TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
+        and GetByRecordIdAsync service call both commented out; endpoint is broken.
+        This test is expected to FAIL against the broken backend until the regression
+        is reverted.
         """
         record_id = created_tenant_for_audit.get("requestNumber")
         if not record_id:
@@ -508,6 +531,10 @@ class TestGetAuditLogsByRequestAPI:
         the controller code.
         Prior note (QA probe 2026-10-09):
           {"success":true,"data":[],"message":null,"errorCode":null}
+        TODO(AI): REGRESSION commit 8353d822 (2026-12-13) — namespace declaration
+        and GetByRecordIdAsync service call both commented out; endpoint is broken.
+        This test is expected to FAIL against the broken backend until the regression
+        is reverted.
         """
         url = AuditLogsTestData.get_by_request_endpoint(
             AuditLogsTestData.NON_EXISTENT_RECORD_ID
