@@ -43,7 +43,7 @@ from utils.validators import ResponseValidator
 
 
 # ======================================================================
-# Fixtures Testing Updated \\
+# Fixtures Testing Updated
 # ======================================================================
 
 
