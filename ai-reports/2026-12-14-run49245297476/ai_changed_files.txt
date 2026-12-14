@@ -1,0 +1,2 @@
+tests/tenant_service/test_approve_tenant_api.py
+tests/tenant_service/test_tenant_audit_logs_api.py
